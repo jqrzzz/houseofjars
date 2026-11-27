@@ -22,6 +22,8 @@ const art: Readonly<Record<string, GuideArt>> = {
   "vientiane-to-thailand": { header: "bridge", scene: true },
   "whats-nearby": { header: "riverside", scene: true, sections: { "further-afield": "plain" } },
   "quiet-hostel-vientiane": { header: "pod-plain", sections: { "good-to-know": "luggage" } },
+  "best-time-to-visit-vientiane": { header: "riverside", scene: true },
+  "money-in-vientiane": { header: "cafe" },
 };
 
 export function guideArt(slug: string): GuideArt {

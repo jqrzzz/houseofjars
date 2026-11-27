@@ -8,6 +8,13 @@ export const SEEN_ON = "2026-09-25";
  */
 export const TRAVEL_CHECKED = "2026-10-04";
 
+/**
+ * When the planning guides' sources were checked (content/travel.ts: the
+ * seasons and festivals, and money). Read through search results like the
+ * travel guides', so each fact's note says what to re-check on the page.
+ */
+export const PLANNING_CHECKED = "2026-11-27";
+
 export const sources = {
   booking: `Booking.com listing, seen ${SEEN_ON}`,
   agoda: `Agoda listing, seen ${SEEN_ON}`,
@@ -45,6 +52,17 @@ export const sources = {
   museumNews: "The Laotian Times, 2020-10-08: the new Lao National Museum opens",
   cope: `COPE Visitor Centre’s website (copelaos.org), seen ${TRAVEL_CHECKED}`,
   visitorPractice: "General practice for visitors in Laos",
+
+  // The planning guides (content/travel.ts: seasons, money)
+  climateSites: `Weather and travel sites on Vientiane’s climate (WeatherSpark, weather2travel, Meteostat), seen ${PLANNING_CHECKED}`,
+  tourismLaos: `Tourism Laos, the national tourism website (tourismlaos.org): its events calendar, seen ${PLANNING_CHECKED}`,
+  festivalNews: "The Star (Xinhua and the Vientiane Times), November 2025 and 2026: the That Luang festival and its trade fair",
+  festivalGuides: `Travel guides and reference works on Lao festivals (Wikipedia, holiday calendars), seen ${PLANNING_CHECKED}`,
+  kipRule:
+    "Tilleke & Gibbins (law firm), 2025: the Bank of the Lao PDR’s Decision No. 11/BOL on foreign currency, in force from 3 January 2025",
+  embassyMoney: `Australian Embassy in Laos: Banking and Currency (laos.embassy.gov.au), seen ${PLANNING_CHECKED}`,
+  moneyGuides: `Travel guides on money in Laos (Agoda, Bamboo Travel, World Travel Guide, Wise) and BCEL’s fees for foreign cards, seen ${PLANNING_CHECKED}`,
+  qrLink: "Bank of Thailand and Bank of the Lao PDR, 2024-04-03, and Tourism Laos, 2024-07-17: QR payments between Thailand and Laos",
 } as const;
 
 /**
@@ -103,4 +121,12 @@ export const sourceKinds: Readonly<Record<string, SourceKind>> = {
   [sources.museumNews]: "press",
   [sources.cope]: "official",
   [sources.visitorPractice]: "practice",
+  [sources.climateSites]: "travel-guide",
+  [sources.tourismLaos]: "official",
+  [sources.festivalNews]: "press",
+  [sources.festivalGuides]: "travel-guide",
+  [sources.kipRule]: "press",
+  [sources.embassyMoney]: "official",
+  [sources.moneyGuides]: "travel-guide",
+  [sources.qrLink]: "official",
 };

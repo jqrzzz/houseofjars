@@ -3,9 +3,9 @@ import type { Fact } from "./fact";
 import { identity, whatsappUrl } from "./identity";
 import type { Inline } from "./inline";
 import { honestNotes, praise, ratings } from "./reviews";
-import { SEEN_ON, TRAVEL_CHECKED } from "./sources";
+import { PLANNING_CHECKED, SEEN_ON, TRAVEL_CHECKED } from "./sources";
 import { amenities, atmosphere, bathrooms, beds, rules, services, staff, times } from "./stay";
-import { gettingAround, railway, sights, toThailand } from "./travel";
+import { gettingAround, money, railway, seasons, sights, toThailand } from "./travel";
 import { formatDate, joinList, lowerFirst } from "./text";
 
 /*
@@ -419,14 +419,14 @@ const quietStay: Guide = {
 
 
 /** Where a travel guide's facts were last checked, and what to check again before going. */
-function lastChecked(what: string): GuideSection {
+function lastChecked(what: string, checked: string = TRAVEL_CHECKED): GuideSection {
   return {
     kind: "text",
     id: "checked",
     title: "When we last checked",
     paragraphs: [
       [
-        `We last checked these sources on ${formatDate(TRAVEL_CHECKED)}. ${what} If something has changed, `,
+        `We last checked these sources on ${formatDate(checked)}. ${what} If something has changed, `,
         { text: "tell the team", href: "/book#contact" },
         ", and we will put it right.",
       ],
@@ -857,12 +857,185 @@ const toThailandGuide: Guide = {
   reviewed: TRAVEL_CHECKED,
 };
 
+const { cool, hot, rainy, newYear, boatRaces, thatLuang, calendar } = seasons;
+
+const bestTime: Guide = {
+  slug: "best-time-to-visit-vientiane",
+  name: "When to come",
+  teaser: "The cool, dry months, the April heat, the rains, and the festivals worth timing a trip around.",
+  title: "The best time to visit Vientiane",
+  description: `When to visit Vientiane: the cool, dry season, the hot months, the rains, and the festivals to plan around, from ${identity.name.value}.`,
+  question: "When is the best time to visit Vientiane?",
+  answer: [
+    `${cool.value.months}, weather and travel sites say: the days are dry and at their coolest. ${hot.value.months} is hot, and the rains fall from ${rainy.value.months}. Time a trip for a festival too: the boat races, That Luang or Lao New Year.`,
+  ],
+  glance: {
+    variant: "standards",
+    rows: [
+      { term: "Cool and dry", value: cool.value.months, note: "The coolest days of the year, weather and travel sites say." },
+      { term: "Hot", value: hot.value.months, note: "Hottest in April, weather and travel sites say." },
+      { term: "Rainy", value: rainy.value.months, note: "Wettest around August and September, weather and travel sites say." },
+      { term: "Boat races", value: "October", note: "On the Mekong, as Buddhist Lent ends." },
+      { term: "That Luang festival", value: "November", note: `At the full moon, at ${thatLuang.value.where}.` },
+      { term: "Lao New Year", value: "Mid-April", note: `${newYear.value.dates}, the Lao news agency KPL reported.` },
+    ],
+  },
+  sections: [
+    {
+      kind: "list",
+      id: "seasons",
+      title: "The seasons",
+      aside: "As weather and travel sites describe them: their edges move by a few weeks from year to year.",
+      items: [
+        [`${cool.value.months}: ${lowerFirst(cool.value.what)}. Good weather for walking the city and for sunsets by the Mekong.`],
+        [
+          `${hot.value.months}: ${lowerFirst(hot.value.what)}. See the sights early and rest in the middle of the day; guests say the house’s air-conditioning is strong.`,
+        ],
+        [`${rainy.value.months}: ${lowerFirst(rainy.value.what)}. Pack a light rain jacket.`],
+      ],
+    },
+    {
+      kind: "list",
+      id: "festivals",
+      title: "Festivals to plan around",
+      aside: "In the order they come round, from October.",
+      items: [
+        [
+          `${boatRaces.value.name}, in ${boatRaces.value.when}: ${lowerFirst(boatRaces.value.what)}. They fell on ${boatRaces.value.dates}.`,
+        ],
+        [
+          `${thatLuang.value.name}, in ${thatLuang.value.when}, at ${thatLuang.value.where}: ${lowerFirst(seasons.thatLuangFair.value)}, news reports say. It ran from ${thatLuang.value.dates}.`,
+        ],
+        [
+          `${newYear.value.name}, in ${newYear.value.when}: ${lowerFirst(seasons.water.value)}, travel guides say. The holiday ran from ${newYear.value.dates}, the Lao news agency KPL reported.`,
+        ],
+        [`${seasons.lunarDates.value}, travel guides say: check each year’s dates on `, { text: calendar.value.name, href: calendar.value.url }, " before you book."],
+      ],
+    },
+    {
+      kind: "text",
+      id: "book-ahead",
+      title: "Booking around the holidays",
+      paragraphs: [
+        [
+          `${railway.sellOut.value}, travel sites report, and ${lowerFirst(railway.onSale.value.rule)}. ${services.bookingHelp.value}: `,
+          { text: "send them your trip", href: "/trips?kind=train" },
+          ". For your own bed, ",
+          { text: "book with us", href: "/book" },
+          ".",
+        ],
+      ],
+    },
+    lastChecked("Festival dates are set each year, so check them before you book.", PLANNING_CHECKED),
+  ],
+  related: ["/guides/one-day-in-vientiane", "/guides/laos-china-railway-tickets", "/vientiane"],
+  facts: [
+    cool,
+    hot,
+    rainy,
+    newYear,
+    seasons.water,
+    boatRaces,
+    thatLuang,
+    seasons.thatLuangFair,
+    seasons.lunarDates,
+    calendar,
+    airConditioning,
+    railway.sellOut,
+    railway.onSale,
+    services.bookingHelp,
+  ],
+  reviewed: PLANNING_CHECKED,
+};
+
+const { currency, exchange, thaiQr } = money;
+
+const moneyGuide: Guide = {
+  slug: "money-in-vientiane",
+  name: "Money",
+  teaser: "Kip in cash for markets and tuk-tuks, cash machines, where to change money safely, and where cards and QR codes work.",
+  title: "Money in Vientiane: cash and cards",
+  description: `How to pay in Vientiane: the Lao kip, cash machines, changing money safely, and where cards and QR codes work, from ${identity.name.value}.`,
+  question: "How should I pay for things in Vientiane?",
+  answer: [
+    `Mostly in ${currency.value.name}, in cash. Take it from a cash machine, or change money at a bank or an official exchange counter, never at an unofficial one. Cards work mainly in bigger hotels, restaurants and shops, travel guides say.`,
+  ],
+  glance: {
+    variant: "standards",
+    rows: [
+      { term: "Currency", value: `${currency.value.name} (${currency.value.code})` },
+      { term: "Pay in", value: "Kip, mostly in cash", note: "The rules ask for kip, a law firm reports." },
+      { term: "Cash machines", value: "Plenty in the centre", note: "With a fee and a limit, travel guides say." },
+      { term: "Changing money", value: "Banks and official counters", note: "Unofficial ones are illegal.", href: exchange.value.url },
+      { term: "Cards", value: "Bigger places", note: "Some add a fee, travel guides say." },
+      { term: "QR codes", value: "Lao banking apps", note: "And some Thai banks’ apps, since 2024." },
+    ],
+  },
+  sections: [
+    {
+      kind: "text",
+      id: "carry-kip",
+      title: "Carry kip",
+      paragraphs: [
+        [
+          `${money.kipOnly.value}, the law firm Tilleke & Gibbins reports. ${money.cashFor.value}, travel guides say, so keep some small notes.`,
+        ],
+      ],
+    },
+    {
+      kind: "text",
+      id: "cash-machines",
+      title: "Cash machines",
+      paragraphs: [
+        [
+          `${money.atms.value}, travel guides say. ${money.atmLimits.value}. Read the screen before you confirm, and ask at the desk for the nearest machine.`,
+        ],
+      ],
+    },
+    {
+      kind: "text",
+      id: "changing-money",
+      title: "Changing money",
+      paragraphs: [[`${exchange.value.rule}, the Australian Embassy in Laos says: `, { text: "its advice on money", href: exchange.value.url }, "."]],
+    },
+    {
+      kind: "text",
+      id: "cards-and-qr",
+      title: "Cards and QR codes",
+      paragraphs: [
+        [`${money.cards.value}, travel guides say.`],
+        [
+          `In Laos, ${lowerFirst(money.laoQr.value)}. ${thaiQr.value.rule}, the Bank of Thailand says: `,
+          { text: "its announcement", href: thaiQr.value.url },
+          ". Ask your own bank whether it takes part.",
+        ],
+      ],
+    },
+    lastChecked("Rules, fees and which banks take part change, so check before you rely on them.", PLANNING_CHECKED),
+  ],
+  related: ["/guides/from-wattay-airport", "/guides/getting-around-vientiane", "/guides/vientiane-to-thailand"],
+  facts: [
+    currency,
+    money.kipOnly,
+    money.cashFor,
+    money.atms,
+    money.atmLimits,
+    exchange,
+    money.cards,
+    money.laoQr,
+    thaiQr,
+  ],
+  reviewed: PLANNING_CHECKED,
+};
+
 export const guides = {
   fromTheAirport,
   immigrationForm,
+  money: moneyGuide,
   trainTickets,
   gettingAround: gettingAroundTown,
   oneDay,
+  bestTime,
   toThailand: toThailandGuide,
   nearby,
   quietStay,

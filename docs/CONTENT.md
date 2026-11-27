@@ -9,7 +9,7 @@ Everything the site says about the house comes from a few TypeScript files in `c
 | `content/identity.ts` | Name, address, phone and WhatsApp, email, booking and social links, the story behind the name and the mark. The site names no owner: the house speaks as a brand |
 | `content/stay.ts` | Check-in and check-out times, quiet hours, beds and dorms, bathrooms, breakfast, staff, amenities, atmosphere, house rules |
 | `content/area.ts` | Neighbourhood and walking distances, map position, airport transport, the Lao Digital Immigration Form, the Plain of Jars |
-| `content/travel.ts` | Facts for the travel guides: Laos–China Railway tickets, getting around Vientiane, a day in the city, crossing to Thailand. From official pages, news reports and travel guides, with the date they were checked; no prices, fares or disputed opening hours |
+| `content/travel.ts` | Facts for the travel guides: Laos–China Railway tickets, getting around Vientiane, a day in the city, crossing to Thailand, the seasons and festivals, and money. From official pages, news reports and travel guides, with the date they were checked; no prices, fares, fees or disputed opening hours |
 | `content/reviews.ts` | Ratings on other sites (with the date they were read), what guests praise, honest notes |
 | `content/faq.ts` | The questions and answers on /faq (answers are built from the facts above) |
 | `content/privacy.ts` | Statements in the privacy notice the house must decide, such as how long messages are kept |

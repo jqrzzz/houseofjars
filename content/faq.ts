@@ -3,7 +3,7 @@ import { identity } from "./identity";
 import type { Inline } from "./inline";
 import { atmosphere, bathrooms, beds, breakfast, policies, services, staff, times } from "./stay";
 import { joinList, lowerFirst } from "./text";
-import { gettingAround, railway, sights, toThailand } from "./travel";
+import { gettingAround, money, railway, seasons, sights, toThailand } from "./travel";
 
 export interface FaqEntry {
   readonly id: string;
@@ -52,6 +52,15 @@ export const faq: readonly FaqGroup[] = [
         question: "Is there a deposit?",
         answer: [
           `Yes: ${policies.deposit.value.amount} for ${policies.deposit.value.covers}, refunded at reception when you return them at check-out. A second towel is ${policies.secondTowel.value}, not refunded.`,
+        ],
+      },
+      {
+        id: "money",
+        question: "Where can I get cash in Vientiane?",
+        answer: [
+          `From cash machines in the centre, or at a bank or an official exchange counter. Carry ${money.currency.value.name} in cash for markets, street food and tuk-tuks, travel guides say. `,
+          { text: "Money in Vientiane", href: "/guides/money-in-vientiane" },
+          ".",
         ],
       },
       {
@@ -235,6 +244,15 @@ export const faq: readonly FaqGroup[] = [
         answer: [
           `Temples in the morning, the ${sights.cope.value.name} at midday (${lowerFirst(sights.cope.value.entry)}), Patuxai and Pha That Luang in the afternoon, and sunset by the Mekong. `,
           { text: "A day in Vientiane, step by step", href: "/guides/one-day-in-vientiane" },
+          ".",
+        ],
+      },
+      {
+        id: "best-time",
+        question: "When is the best time to visit Vientiane?",
+        answer: [
+          `${seasons.cool.value.months}, weather and travel sites say: the days are dry and at their coolest. The rains fall from ${seasons.rainy.value.months}. `,
+          { text: "The best time to visit Vientiane", href: "/guides/best-time-to-visit-vientiane" },
           ".",
         ],
       },
