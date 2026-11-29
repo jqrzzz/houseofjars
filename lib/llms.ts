@@ -10,6 +10,7 @@ import { agodaScores, honestNotes, honestReplies, praise, ratings } from "@/cont
 import { amenities, atmosphere, bathrooms, beds, breakfast, building, policies, rules, staff, times } from "@/content/stay";
 import { countWord, joinList, lowerFirst, orList } from "@/content/text";
 import { collectFacts, factsMentionedIn } from "./content-audit";
+import { menuInWords } from "./menu/words";
 import { metaTitle, sitePages } from "./pages";
 import { pages } from "./site";
 
@@ -55,7 +56,7 @@ export interface LlmsOptions {
 function availabilityText(url: (path: string) => string, onlineBooking: boolean | undefined): string {
   return onlineBooking
     ? `Free beds for any dates, with prices where the house has set them, are on the booking page (${url(pages.book.path)}), not in this file; Booking.com and Agoda show live prices too.`
-    : "Prices and availability are not published here: ask the team (book direct), or see Booking.com or Agoda.";
+    : "Bed prices and availability are not published here: ask the team (book direct), or see Booking.com or Agoda.";
 }
 
 function summary(): string {
@@ -181,7 +182,7 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     "",
     summary(),
     "",
-    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Prices and availability are not published here."} Last reviewed ${lastReviewed}.`,
+    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Bed prices and availability are not published here."} Last reviewed ${lastReviewed}.`,
     "",
     "## The house",
     ...bullets([
@@ -221,6 +222,9 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
       `Coffee and tea in the café: ${building.cafeDrinks.value}`,
       ...amenities.map((amenity) => `Amenity: ${amenity.value.name}`),
     ]),
+    "",
+    "## Café menu",
+    ...bullets(menuInWords(url(pages.menu.path))),
     "",
     "## Times",
     ...bullets([

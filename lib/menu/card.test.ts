@@ -99,7 +99,7 @@ describe("the menu card's words", () => {
       "Breakfast 08:00–10:30 · Coffee and tea 08:00–19:00",
       "Coffee and tea",
       "Hot Iced",
-      "Espresso single 26,000 –",
+      "Espresso single 30,000 –",
     ]);
     expect(cardText("back").slice(-3)).toEqual([
       "If you prefer your eggs well-done, tell the team when you order.",

@@ -172,7 +172,7 @@ export function nameText(item: CardName): string {
   return item.detail ? `${item.name} ${item.detail}` : item.name;
 }
 
-/** "+10,000", or "26,000". */
+/** "+10,000", or "30,000". */
 export function priceText(value: CardPrice): string {
   return `${value.sign}${value.amount}`;
 }
