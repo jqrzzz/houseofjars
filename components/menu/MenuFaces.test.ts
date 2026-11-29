@@ -100,7 +100,11 @@ describe("the menu card's faces", () => {
     expect(frontLink).toBeGreaterThan(front.indexOf("_board_"));
     expect(frontLink).toBeLessThan(front.indexOf("<footer"));
     expect(front).toMatch(/<a href="#cafe" class="[^"]+" data-side-link="back"><span>on the other side<\/span><\/a>/);
-    expect(back.indexOf('<a href="#breakfast"')).toBeGreaterThan(back.indexOf("<footer"));
+    // Under the Breakfast head, before its prices: a staying guest pays none of them.
+    const backLink = back.indexOf('<a href="#breakfast"');
+    expect(backLink).toBeGreaterThan(back.indexOf('id="menu-breakfast"'));
+    expect(backLink).toBeLessThan(back.indexOf("<ul"));
+    expect(backLink).toBeLessThan(back.indexOf("<footer"));
     expect(back).toMatch(/<a href="#breakfast" class="[^"]+" data-side-link="front"><span>on the other side<\/span><\/a>/);
   });
 

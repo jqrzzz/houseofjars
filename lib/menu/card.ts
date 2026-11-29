@@ -40,6 +40,10 @@ export interface PriceRow extends CardName {
 export interface DrinkRow extends CardName {
   readonly hot: CardPrice | null;
   readonly iced: CardPrice | null;
+  /** The first of its family, under another family: the card leaves a little air above it. */
+  readonly opens?: true;
+  /** The last of its family, over another: the same air below it. */
+  readonly closes?: true;
 }
 
 /** Words that send the guest to the other side of the card. On screen the phrase is a link to it. */
@@ -55,7 +59,7 @@ export interface FrontFace {
   readonly side: "front";
   readonly title: string;
   readonly kicker: string;
-  /** The hours, a time with its label in each part: shown joined by " · " (HOURS_JOIN), each part kept on one line. */
+  /** The hours, a time with its label in each part: shown joined by " · " (HOURS_JOIN), each part kept on one line. The back gives each section its own hours, beside its head. */
   readonly hours: readonly string[];
   /** What a staying guest's breakfast is: one paragraph set as two lines, then the eggs note. */
   readonly plate: { readonly title: string; readonly lines: readonly [string, string]; readonly note: string };
@@ -72,18 +76,27 @@ export interface BackFace {
   readonly side: "back";
   readonly title: string;
   readonly kicker: string;
-  /** As on the front: "Breakfast 08:00–10:30" and "Coffee and tea 08:00–19:00". */
-  readonly hours: readonly string[];
   readonly drinks: {
     readonly title: string;
+    /** When coffee and tea are served, beside the head: "08:00–19:00". */
+    readonly hours: string;
     /** The column heads. The first is read out but not shown: the names need no heading on the card. */
     readonly columns: { readonly drink: string; readonly hot: string; readonly iced: string };
     /** Read out where a dash is shown. */
     readonly missing: { readonly hot: string; readonly iced: string };
+    /** In the menu's order, with the families marked where one meets the next (FAMILIES). */
     readonly rows: readonly DrinkRow[];
   };
-  readonly breakfast: { readonly title: string; readonly rows: readonly PriceRow[]; readonly note: string };
-  readonly foot: { readonly included: OtherSide; readonly footnote: string };
+  readonly breakfast: {
+    readonly title: string;
+    /** When breakfast is served, beside the head: "08:00–10:30". */
+    readonly hours: string;
+    /** Under the head, before the prices: a staying guest pays none of them. */
+    readonly included: OtherSide;
+    readonly rows: readonly PriceRow[];
+    readonly note: string;
+  };
+  readonly foot: { readonly footnote: string };
 }
 
 export interface MenuCard {
@@ -109,6 +122,37 @@ const row = (item: MenuItem, sign: CardPrice["sign"] = ""): PriceRow => ({
 });
 
 const { stayingGuests } = menu;
+
+/*
+ * The families the back sets a little apart, in the menu's own order: the
+ * coffees, then chocolate and the teas, then milk. They are the card's
+ * arrangement, not the menu's words, so they are named here and print no
+ * heading. A drink in none of them (a new line on the menu) stands alone
+ * until it is given a family.
+ */
+export const FAMILIES: readonly (readonly string[])[] = [
+  ["Espresso", "Americano", "Cappuccino", "Latte", "Mocha"],
+  ["Chocolate", "Lipton tea", "Honey ginger tea"],
+  ["Fresh milk"],
+];
+
+const familyOf = (name: string): number | string => {
+  const index = FAMILIES.findIndex((names) => names.includes(name));
+  return index < 0 ? name : index;
+};
+
+const drinkRows: readonly DrinkRow[] = menu.drinks.value.map((drink, index, all) => {
+  const family = familyOf(drink.name);
+  const [above, below] = [all[index - 1], all[index + 1]];
+  return {
+    name: drink.name,
+    ...(drink.detail ? { detail: drink.detail } : {}),
+    hot: drink.hot === null ? null : price(drink.hot),
+    iced: drink.iced === null ? null : price(drink.iced),
+    ...(above && familyOf(above.name) !== family ? { opens: true as const } : {}),
+    ...(below && familyOf(below.name) !== family ? { closes: true as const } : {}),
+  };
+});
 
 // The menu prints bare numbers; the house's room rate sign names the currency (LAK). Both sides end on it.
 const footnote = `Prices in Lao kip (LAK).${menu.cashOnly.value ? " Cash only." : ""}`;
@@ -142,23 +186,21 @@ const card: MenuCard = {
     side: "back",
     title: "Café",
     kicker: "Coffee, tea and breakfast",
-    hours: [`Breakfast ${breakfast.hours.value}`, `Coffee and tea ${building.cafeDrinks.value}`],
     drinks: {
       title: "Coffee and tea",
+      hours: building.cafeDrinks.value,
       columns: { drink: "Drink", hot: "Hot", iced: "Iced" },
       missing: { hot: "no hot price", iced: "no iced price" },
-      rows: menu.drinks.value.map((drink) => ({
-        name: drink.name,
-        ...(drink.detail ? { detail: drink.detail } : {}),
-        hot: drink.hot === null ? null : price(drink.hot),
-        iced: drink.iced === null ? null : price(drink.iced),
-      })),
+      rows: drinkRows,
     },
-    breakfast: { title: "Breakfast", rows: menu.breakfast.value.map((item) => row(item)), note: menu.eggs.value },
-    foot: {
+    breakfast: {
+      title: "Breakfast",
+      hours: breakfast.hours.value,
       included: { before: "Staying guests: your breakfast is included, ", phrase: "on the other side", after: ".", to: "front" },
-      footnote,
+      rows: menu.breakfast.value.map((item) => row(item)),
+      note: menu.eggs.value,
     },
+    foot: { footnote },
   },
 };
 
@@ -215,18 +257,19 @@ export function cardText(side: Side): string[] {
     ];
   }
   const { back } = card;
-  const { drinks, foot } = back;
+  const { drinks, breakfast: food, foot } = back;
   return [
     back.title,
     back.kicker,
-    back.hours.join(HOURS_JOIN),
     drinks.title,
+    drinks.hours,
     `${drinks.columns.hot} ${drinks.columns.iced}`,
     ...drinks.rows.map((drink) => `${nameText(drink)} ${cellText(drink.hot)} ${cellText(drink.iced)}`),
-    back.breakfast.title,
-    ...back.breakfast.rows.map(rowText),
-    back.breakfast.note,
-    otherSideText(foot.included),
+    food.title,
+    food.hours,
+    otherSideText(food.included),
+    ...food.rows.map(rowText),
+    food.note,
     foot.footnote,
   ];
 }

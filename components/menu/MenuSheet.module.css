@@ -58,7 +58,7 @@
     --card-small-size: 11pt;
     --card-small-leading: 15.5pt;
 
-    /* Prices: 15 pt lines; the drinks in rows 1.85 mm apart, with 30 mm price columns and 0.6 pt hairlines. */
+    /* Prices: 15 pt lines; the drinks in rows 1.85 mm apart (1.6 mm more where one family meets the next), with 30 mm price columns and 0.6 pt hairlines. */
     --card-line-size: 15pt;
     --card-line-leading: 21pt;
     --card-list-gap: 0;
@@ -69,6 +69,7 @@
     --card-col-icon-gap: 1.4mm;
     --card-col-pad: 1.2mm;
     --card-hairline: 0.6pt;
+    --card-family-gap: 1.6mm;
 
     /* The board: padded 6 mm by 7 mm, with its cut-paper edge 1.2 mm right and down. */
     --card-board-pad-y: 6mm;

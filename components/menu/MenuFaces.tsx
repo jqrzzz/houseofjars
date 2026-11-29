@@ -111,12 +111,15 @@ function Back({ medium }: { medium: Medium }) {
   return (
     <article id={IDS.back.face} className={`${styles.face} ${styles.back} ${sheet.sheet}`} data-face="back" aria-labelledby={IDS.back.title}>
       <Top id={IDS.back.title} title={back.title} kicker={back.kicker} mark={styles.markOrange} />
-      <Hours parts={back.hours} />
 
+      {/* Each section says when it is served, beside its head. */}
       <section className={styles.part}>
-        <h3 id="menu-drinks" className={styles.head}>
-          {drinks.title}
-        </h3>
+        <div className={styles.head}>
+          <h3 id="menu-drinks" className={styles.headTitle}>
+            {drinks.title}
+          </h3>
+          <p className={styles.note}>{drinks.hours}</p>
+        </div>
         <table className={styles.drinks} aria-labelledby="menu-drinks">
           <thead>
             <tr>
@@ -143,7 +146,7 @@ function Back({ medium }: { medium: Medium }) {
           </thead>
           <tbody>
             {drinks.rows.map((drink) => (
-              <tr key={nameText(drink)}>
+              <tr key={nameText(drink)} className={[drink.opens ? styles.opens : "", drink.closes ? styles.closes : ""].filter(Boolean).join(" ") || undefined}>
                 <th scope="row" className={styles.name}>
                   <Name item={drink} />
                 </th>
@@ -156,17 +159,21 @@ function Back({ medium }: { medium: Medium }) {
       </section>
 
       <section className={styles.part}>
-        <h3 id="menu-breakfast" className={styles.head}>
-          {breakfast.title}
-        </h3>
+        <div className={styles.head}>
+          <h3 id="menu-breakfast" className={styles.headTitle}>
+            {breakfast.title}
+          </h3>
+          <p className={styles.note}>{breakfast.hours}</p>
+        </div>
+        {/* Before the prices: a staying guest pays none of them. */}
+        <p className={styles.small}>
+          <SideWords text={breakfast.included} medium={medium} />
+        </p>
         <PriceList rows={breakfast.rows} labelledBy="menu-breakfast" />
         <p className={styles.small}>{breakfast.note}</p>
       </section>
 
       <footer className={styles.foot}>
-        <p>
-          <SideWords text={foot.included} medium={medium} />
-        </p>
         <p className={styles.footnote}>{foot.footnote}</p>
       </footer>
     </article>

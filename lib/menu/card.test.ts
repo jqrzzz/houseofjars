@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { kip, menu } from "@/content/menu";
 import { breakfast, building } from "@/content/stay";
 import { mappedCharacters, woff2Tables } from "@/lib/fonts/woff2";
-import { cardPrices, cardText, menuCard, nameText, NO_PRICE, PLUS_WORD, type Side } from "./card";
+import { cardPrices, cardText, FAMILIES, menuCard, nameText, NO_PRICE, PLUS_WORD, type Side } from "./card";
 
 const sides: readonly Side[] = ["front", "back"];
 const card = menuCard();
@@ -63,13 +63,39 @@ describe("the menu card's prices", () => {
   });
 });
 
+describe("the drinks' families on the back", () => {
+  const { rows } = card.back.drinks;
+
+  it("puts every drink on the menu in one family, in the menu's own order", () => {
+    const families = menu.drinks.value.map((drink) => FAMILIES.findIndex((names) => names.includes(drink.name)));
+    expect(families.every((family) => family >= 0), "a drink has no family: add it to FAMILIES in lib/menu/card.ts").toBe(true);
+    expect(families).toEqual([...families].sort((a, b) => a - b));
+    expect(new Set(FAMILIES.flat()).size).toBe(FAMILIES.flat().length);
+  });
+
+  it("sets the coffees, chocolate and the teas, and milk apart: air below the last of one and above the first of the next", () => {
+    expect(rows.filter((drink) => drink.closes).map(nameText)).toEqual(["Mocha", "Honey ginger tea"]);
+    expect(rows.filter((drink) => drink.opens).map(nameText)).toEqual(["Chocolate", "Fresh milk 180 ml"]);
+    expect(rows[0]!.opens).toBeUndefined();
+    expect(rows.at(-1)!.closes).toBeUndefined();
+    // A family's end is always followed by another's start, and adds no line of words.
+    rows.forEach((drink, index) => expect(Boolean(drink.closes)).toBe(Boolean(rows[index + 1]?.opens)));
+    expect(cardText("back").filter((line) => /^(?:Coffee|Chocolate|Milk|Tea)s?$/.test(line))).toEqual([]);
+  });
+});
+
 describe("the menu card's words", () => {
   it("gives the house's hours from content/stay, as unspaced ranges", () => {
     expect(breakfast.hours.value).toBe("08:00–10:30");
     expect(building.cafeDrinks.value).toBe("08:00–19:00");
     expect(card.front.hours).toEqual([`Served ${breakfast.hours.value}`]);
-    expect(card.back.hours).toEqual([`Breakfast ${breakfast.hours.value}`, `Coffee and tea ${building.cafeDrinks.value}`]);
-    expect(cardText("back")[2]).toBe("Breakfast 08:00–10:30 · Coffee and tea 08:00–19:00");
+    // The back gives each section its own hours, beside its head.
+    expect(card.back.drinks.hours).toBe(building.cafeDrinks.value);
+    expect(card.back.breakfast.hours).toBe(breakfast.hours.value);
+    const back = cardText("back");
+    expect(back[back.indexOf("Coffee and tea") + 1]).toBe("08:00–19:00");
+    expect(back[back.indexOf("Breakfast") + 1]).toBe("08:00–10:30");
+    expect(back.filter((line) => /\d\d:\d\d/.test(line))).toHaveLength(2);
     for (const line of cardText("front").concat(cardText("back"))) {
       for (const [range] of line.matchAll(/\d\d:\d\d\s*[-–]\s*\d\d:\d\d/g)) expect(range).toMatch(/^\d\d:\d\d–\d\d:\d\d$/);
     }
@@ -96,14 +122,19 @@ describe("the menu card's words", () => {
     expect(cardText("back").slice(0, 6)).toEqual([
       "Café",
       "Coffee, tea and breakfast",
-      "Breakfast 08:00–10:30 · Coffee and tea 08:00–19:00",
       "Coffee and tea",
+      "08:00–19:00",
       "Hot Iced",
       "Espresso single 30,000 –",
     ]);
-    expect(cardText("back").slice(-3)).toEqual([
-      "If you prefer your eggs well-done, tell the team when you order.",
+    // Breakfast: its hours, then who pays nothing, before the prices.
+    expect(cardText("back").slice(-7)).toEqual([
+      "Breakfast",
+      "08:00–10:30",
       "Staying guests: your breakfast is included, on the other side.",
+      "2 fried eggs 20,000",
+      "2 fried eggs, baguette 32,000",
+      "If you prefer your eggs well-done, tell the team when you order.",
       "Prices in Lao kip (LAK). Cash only.",
     ]);
   });
