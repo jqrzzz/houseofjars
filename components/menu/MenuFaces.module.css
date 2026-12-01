@@ -64,6 +64,7 @@
   --card-col-icon-gap: 0.35rem;
   --card-col-pad: 0.35rem;
   --card-hairline: 1px;
+  --card-family-gap: 0.4rem;
 
   /* The front's white board. */
   --card-board-pad-y: 1.25rem;
@@ -204,11 +205,13 @@
   letter-spacing: inherit;
 }
 
+/* Beside a head: what the extras are ("Pay the extra"), or when that part of the menu is served ("08:00–19:00"). */
 .note {
   margin: 0;
   color: var(--ink-soft);
   font-size: var(--card-note-size);
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 /* What staying guests have: one paragraph, set as two lines. */
@@ -339,6 +342,20 @@
 
 .drinks tbody th {
   text-align: left;
+}
+
+/*
+ * The drinks come in families (lib/menu/card.ts): the coffees, then chocolate
+ * and the teas, then milk. Where one meets the next, the two rows stand a
+ * little further from the hairline between them, so the list reads in three
+ * short groups with no heading added.
+ */
+.drinks tbody .closes > * {
+  padding-bottom: calc(var(--card-row-pad) + var(--card-family-gap));
+}
+
+.drinks tbody .opens > * {
+  padding-top: calc(var(--card-row-pad) + var(--card-family-gap));
 }
 
 .drinks td {

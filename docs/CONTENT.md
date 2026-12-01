@@ -8,6 +8,7 @@ Everything the site says about the house comes from a few TypeScript files in `c
 | --- | --- |
 | `content/identity.ts` | Name, address, phone and WhatsApp, email, booking and social links, the story behind the name and the mark. The site names no owner: the house speaks as a brand |
 | `content/stay.ts` | Check-in and check-out times, quiet hours, beds and dorms, bathrooms, breakfast, staff, amenities, atmosphere, house rules |
+| `content/menu.ts` | The café's menu card, both sides: coffee and tea, hot and iced, breakfast, what a staying guest's breakfast is and what a different drink adds, every price in kip, and the day the prices were read. Change a price here and the menu page, the two PDFs to print (`npm run menu:pdf`, see the README) and what Shadow says the café serves all follow |
 | `content/area.ts` | Neighbourhood and walking distances, map position, airport transport, the Lao Digital Immigration Form, the Plain of Jars |
 | `content/travel.ts` | Facts for the travel guides: Laos–China Railway tickets, getting around Vientiane, a day in the city, crossing to Thailand. From official pages, news reports and travel guides, with the date they were checked; no prices, fares or disputed opening hours |
 | `content/reviews.ts` | Ratings on other sites (with the date they were read), what guests praise, honest notes |

@@ -19,6 +19,9 @@ export const sources = {
   oneReview: `A single listing or review, seen ${SEEN_ON}`,
   // The photographs are in the repository, in photos/signs and photos/menus.
   signs: "The house’s own signs and menus, photographed by the team on 2026-10-04",
+  // The café's card as the house prints it from December 2026: its print file, both sides (HOJ_MENU_202612.pdf),
+  // read with the price list in the house's own costing sheet. The card it replaces is in photos/menus.
+  menuCard: "The house’s café menu card for December 2026 (its print file), sent by the owner on 2026-11-29",
   team: "Told by the house’s team, 2026-10-04",
   owner: "Told by the owner, 2026-10-07",
   agodaOwner: "Agoda listing, from the screenshots the owner sent on 2026-10-07",
@@ -77,6 +80,7 @@ export const sourceKinds: Readonly<Record<string, SourceKind>> = {
   [sources.hostelz]: "listing",
   [sources.facebook]: "listing",
   [sources.signs]: "listing",
+  [sources.menuCard]: "listing",
   [sources.team]: "listing",
   [sources.owner]: "listing",
   [sources.agodaOwner]: "listing",

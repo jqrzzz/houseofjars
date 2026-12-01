@@ -108,7 +108,7 @@ describe("the card's paper (MenuSheet.module.css)", () => {
   it("gives every --card-* size the face declares for the screen its print value, and no other", () => {
     const screen = Object.keys(declarations(block(faces, ":where(.face)")));
     const print = Object.keys(declarations(block(sheet, ".sheet"))).filter((name) => name.startsWith("--"));
-    expect(screen).toHaveLength(42);
+    expect(screen).toHaveLength(43);
     expect(print.sort()).toEqual(screen.sort());
   });
 

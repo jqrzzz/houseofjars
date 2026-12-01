@@ -129,7 +129,7 @@ describe("with online booking (W3)", () => {
       expect(text).toContain(bookingLinkTemplate(site));
       expect(text).toContain(identity.links.agoda.value);
     }
-    expect(shortOnline).not.toContain("Prices and availability are not published here");
+    expect(shortOnline).not.toContain("rices and availability are not published here");
   });
 
   it("lists /book as the page to book on, and answers the booking questions that way (F1W-07)", () => {

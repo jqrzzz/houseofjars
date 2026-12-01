@@ -9,6 +9,7 @@ import { openQuestions } from "@/content/open-questions";
 import { agodaScores, honestNotes, honestReplies, praise, ratings } from "@/content/reviews";
 import { countWord, joinList, lowerFirst, orList } from "@/content/text";
 import { amenities, atmosphere, bathrooms, beds, breakfast, building, rules, services, staff, times } from "@/content/stay";
+import { menuInWords } from "../menu/words";
 import { pages } from "../site";
 
 /**
@@ -90,6 +91,7 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
         `Amenities: ${amenities.map((a) => said(a, a.value.name)).join("; ")}.`,
       ]),
     ],
+    ["Café menu (what is served; you can't see its prices: link the menu page for those)", bullet(menuInWords(url(pages.menu.path)))],
     [
       "Times",
       bullet([
