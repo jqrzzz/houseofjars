@@ -147,6 +147,15 @@ describe("with online booking (W3)", () => {
     expect(uncredited(fullOnline)).toEqual([]);
   });
 
+  it("says a trip seat can be booked by card where the trips page offers it, for more than cash, with no price", () => {
+    for (const text of [shortOnline, fullOnline]) {
+      expect(text).toContain(`[Trips by card](${site}/trips#card)`);
+      expect(text).toContain("for a higher price than paying cash at the desk");
+    }
+    expect(short).not.toContain("Trips by card");
+    expect(full).not.toContain("Trips by card");
+  });
+
   it("is unchanged without online booking", () => {
     expect(short).not.toContain("Book online");
     expect(buildLlmsTxt(site, { onlineBooking: false })).toBe(short);

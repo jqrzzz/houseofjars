@@ -1,0 +1,349 @@
+/*
+ * Booking a seat by card: the quieter second way on /trips, under the message
+ * form. Square chrome and role tokens, so Day and Evening both hold; nothing
+ * moves (a booking zone is motion-free, docs/DESIGN.md §4.1). Chosen things
+ * take an orange edge and a faint orange wash, never an orange fill: the
+ * primary button stays the only one.
+ */
+.card {
+  display: grid;
+  gap: var(--space-l);
+  min-width: 0;
+}
+
+.test {
+  justify-self: start;
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-s);
+  color: var(--danger);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.lead {
+  max-width: var(--measure);
+  color: var(--text);
+}
+
+.form {
+  min-width: 0;
+}
+
+.group,
+.region,
+.staying {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-xs);
+  font-weight: 650;
+  font-size: var(--step-0, 1rem);
+}
+
+.regionTitle {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.routes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-xs);
+}
+
+/* The tile says only where to (every trip leaves from the same place): two to a row on a phone. */
+.routes[data-compact] {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.route {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.6rem 0.85rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-s);
+  background: var(--page);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.route input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.routeIcon {
+  flex: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  color: var(--text-soft);
+}
+
+.route[data-chosen],
+.option[data-chosen] {
+  border-color: var(--jar-orange);
+  box-shadow: 0 0 0 1px var(--jar-orange);
+  background: color-mix(in srgb, var(--page), var(--jar-orange) 8%);
+}
+
+.route[data-chosen] .routeIcon {
+  color: var(--accent-text);
+}
+
+.route:has(input:focus-visible),
+.option:has(input:focus-visible),
+.chip:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.routeNote {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+.options {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "radio main"
+    ". prices";
+  gap: var(--space-s) var(--space-m);
+  padding: var(--space-m);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-s);
+  background: var(--page);
+  cursor: pointer;
+}
+
+/* The card shows the focus ring; the radio's own would make two. */
+.optionRadio:focus-visible {
+  outline: none;
+}
+
+.optionRadio {
+  grid-area: radio;
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0.2rem 0 0;
+  accent-color: var(--jar-orange);
+}
+
+.optionMain {
+  grid-area: main;
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.optionLabel {
+  font-weight: 650;
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.optionTimes {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+.prices {
+  grid-area: prices;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem var(--space-l);
+}
+
+.price {
+  display: grid;
+  gap: 0.05rem;
+}
+
+.priceLabel {
+  color: var(--text-soft);
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.amount {
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+.per {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+@media (min-width: 40rem) {
+  .option {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "radio main prices";
+  }
+
+  .prices {
+    justify-content: end;
+    text-align: right;
+  }
+
+  .per {
+    flex-basis: 100%;
+  }
+}
+
+.hint {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+.hint:focus {
+  outline: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.05rem;
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-s);
+  background: var(--page);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.chip input:checked + span {
+  border-color: var(--jar-orange);
+  box-shadow: 0 0 0 1px var(--jar-orange);
+  background: color-mix(in srgb, var(--page), var(--jar-orange) 8%);
+}
+
+.summary,
+.terms {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.terms:focus {
+  outline: none;
+}
+
+.subtitle {
+  font-size: var(--step-1);
+}
+
+.summaryList {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.row {
+  display: grid;
+  gap: 0.1rem var(--space-m);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row dt {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  font-weight: 700;
+  font-size: var(--step-1);
+}
+
+@media (min-width: 40rem) {
+  .row {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.4fr);
+    align-items: baseline;
+  }
+}
+
+.termList {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.termList li::marker {
+  color: var(--accent-text);
+}
+
+.alert {
+  padding: var(--space-s) var(--space-m);
+  border: 1px solid var(--danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-s);
+  background: var(--page);
+}
+
+.notice {
+  display: grid;
+  gap: var(--space-s);
+  padding: var(--space-m) var(--space-l);
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--jar-orange);
+  border-radius: var(--radius-s);
+  background: var(--page);
+}
+
+.notice:focus {
+  outline: none;
+}

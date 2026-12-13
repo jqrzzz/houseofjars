@@ -91,6 +91,11 @@ function bookingLines(siteUrl: string, url: (path: string) => string, onlineBook
     onlineBooking
       ? `- [Message the team](${url(`${pages.book.path}#message`)}): the team replies by email or WhatsApp. ${bookingLinkTemplate(siteUrl)} opens the form with the dates and number of guests filled in; the guest still writes and sends the message, and sending it does not book a bed. Guests pay at the house, or online where the booking page offers it.`
       : `- [Book direct](${url(`${pages.book.path}#message`)}): the guest sends their dates to the team on WhatsApp (${whatsappUrl()}) or by email, and the team replies with what is free; nothing is booked until the team confirms. ${policies.directPrice.value} ${bookingLinkTemplate(siteUrl)} opens the page with the dates and number of guests filled in, written out ready to send. There is no payment on this website.`,
+    ...(onlineBooking
+      ? [
+          `- [Trips by card](${url(`${pages.trips.path}#card`)}): where the trips page offers it, a bus, minivan or train seat can be booked there by card, for a higher price than paying cash at the desk (cash at reception costs less). The card is held, not charged, until the team confirms the seat; a confirmed seat can't be cancelled, changed or refunded. Assistants can't book a seat: the traveller books it themselves.`,
+        ]
+      : []),
     `- [Booking.com](${identity.links.booking.value}): also on Booking.com, with live prices and free beds`,
     `- [Agoda](${identity.links.agoda.value}): also on Agoda, with live prices and free beds`,
   ];

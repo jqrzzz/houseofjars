@@ -5,11 +5,13 @@ import { ReadNext } from "@/components/guide/ReadNext";
 import { Block, Prose } from "@/components/page/Block";
 import { PageHeader } from "@/components/page/PageHeader";
 import { PageJsonLd } from "@/components/PageJsonLd";
+import { TripCard } from "@/components/trips/TripCard";
 import { TripRequest } from "@/components/trips/TripRequest";
 import { identity, whatsappUrl } from "@/content/identity";
 import { services } from "@/content/stay";
 import { pageMetadata } from "@/lib/metadata";
 import { pages } from "@/lib/site";
+import { tripsByCardConfigured } from "@/lib/trips/config";
 
 export const metadata = pageMetadata(pages.trips);
 
@@ -20,7 +22,10 @@ const FORWARD = ["nav-forward"];
  * /trips: the team books trains, buses and tours for guests. The guest
  * writes the trip once and sends it on WhatsApp or by email; the team
  * replies with the times and the price. The guides show the way for anyone
- * who would rather do it themselves.
+ * who would rather do it themselves. In a build with Shadow Check-in's
+ * address and key, a quieter second way follows the message form: booking a
+ * seat by card (components/trips/TripBooking.tsx), which appears only while
+ * Shadow says the house sells trips by card. Without it the page is unchanged.
  */
 export default function TripsPage() {
   return (
@@ -37,6 +42,8 @@ export default function TripsPage() {
       <Block id="ask" title="Ask the team to book" aside="Nothing to pay here: the team replies first.">
         <TripRequest whatsapp={whatsappUrl()} email={identity.contact.email.value} />
       </Block>
+
+      {tripsByCardConfigured() ? <TripCard /> : null}
 
       <Block id="yourself" title="Rather do it yourself?" tone="cream">
         <Prose>

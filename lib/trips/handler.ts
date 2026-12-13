@@ -23,7 +23,7 @@ interface TripsDeps {
   readonly testAllowed: () => boolean;
   readonly siteUrl: string;
   readonly fetch?: typeof fetch;
-  /** How long to wait for Shadow (default 10 seconds). */
+  /** How long to wait for Shadow (default 10 seconds; 20 for a booking). */
   readonly timeoutMs?: number;
   readonly now?: () => number;
   readonly log?: (message: string) => void;
@@ -45,6 +45,13 @@ export interface TripBookingHandlerDeps extends TripsDeps {
 export interface TripStatusHandlerDeps extends TripsDeps {
   readonly limiter: Bucket;
 }
+
+/**
+ * A booking waits longer for Shadow than a lookup: Shadow opens the payment
+ * company's page before it answers, and a guest told "try again" too early
+ * only sends the same booking twice.
+ */
+const BOOKING_TIMEOUT_MS = 20_000;
 
 const callDeps = (config: ShadowConfig, deps: TripsDeps) => ({
   config,
@@ -127,7 +134,10 @@ export function createTripBookingHandler(deps: TripBookingHandlerDeps) {
     }
 
     // The payment page sends the guest back to this website's own page, never to an address the browser chose.
-    const result = await sendTripBooking(shadowBody(parsed.request, tripReturnUrl(deps.siteUrl)), callDeps(config, deps));
+    const result = await sendTripBooking(shadowBody(parsed.request, tripReturnUrl(deps.siteUrl)), {
+      ...callDeps(config, deps),
+      timeoutMs: deps.timeoutMs ?? BOOKING_TIMEOUT_MS,
+    });
     if (result.ok) return json(result.receipt, result.repeat ? 200 : 201);
     if (result.error === "conflict") {
       // A new price, new terms or a departure gone: the next guest must hear it from Shadow.

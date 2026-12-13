@@ -23,8 +23,9 @@ export const tripText = {
 
 /**
  * The owner's rule of 13 December 2026 (docs/TRIPS_API.md, "Rules of the
- * trade"): the card price is the desk price plus about 70%, for the card
- * company, the currency exchange, taxes and the handling. Words for the page,
- * never a computed figure: the two prices sit side by side for every departure.
+ * trade"): the card price is the desk price plus the house's mark-up, for the
+ * card company, the currency exchange, taxes and the handling. The mark-up is
+ * the owner's setting in Shadow Check-in and can change, so the page names no
+ * figure: the two prices sit side by side for every departure.
  */
-export const CARD_COSTS_MORE = "about 70% more than the price at the desk";
+export const CARD_COSTS_MORE = "much more than the price at the desk";

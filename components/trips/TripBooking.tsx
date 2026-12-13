@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
 import { waitText } from "@/lib/booking/flow";
 import { formatDay } from "@/lib/dates";
@@ -9,6 +10,7 @@ import {
   TRIP_FIELDS,
   arrivesText,
   checkTrip,
+  durationText,
   fetchTripCatalogue,
   fieldOf,
   findOption,
@@ -19,7 +21,6 @@ import {
   postTripBooking,
   routeName,
   routesByRegion,
-  rulesLines,
   siteNow,
   timesDesk,
   timesText,
@@ -80,6 +81,7 @@ function Loader() {
 
 function CardBlock({ first }: { first: OpenCatalogue }) {
   const id = useId();
+  const router = useRouter();
   const [catalogue, setCatalogue] = useState(first);
   const [now, setNow] = useState(siteNow);
   // A link the team sent (?option=<id>&date=YYYY-MM-DD#card) chooses the departure and the date.
@@ -122,6 +124,8 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
   const option = chosen?.option ?? null;
   const unitPrice = option ? (newPrice?.optionId === option.id ? newPrice.unitPrice : option.price) : null;
   const { rules, timezone } = catalogue;
+  // Where every trip leaves from, when it is the same place for all of them.
+  const origin = catalogue.routes.every((candidate) => candidate.from === catalogue.routes[0]?.from) ? (catalogue.routes[0]?.from ?? null) : null;
   const minDate = option ? firstBookableDate(option, rules, timezone, now) : null;
   const maxDate = lastBookableDate(rules, timezone, now);
   const tomorrow = zonedClock(now + 86_400_000, timezone).date;
@@ -182,7 +186,7 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
           return;
         }
         // Already further along (sent before, on another try): where it stands.
-        window.location.assign(`/trips/booking?trip=${encodeURIComponent(receipt.id)}`);
+        router.push(`/trips/booking?trip=${encodeURIComponent(receipt.id)}`);
         return;
       }
       setSending(false);
@@ -300,11 +304,11 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
           ) : null}
 
           <fieldset className={styles.group}>
-            <legend className={styles.legend}>Where to?</legend>
+            <legend className={styles.legend}>{origin ? `From ${origin} to` : "Where to?"}</legend>
             {routesByRegion(catalogue.routes).map((group) => (
               <fieldset key={group.region} className={styles.region}>
                 <legend className={styles.regionTitle}>{group.region}</legend>
-                <div className={styles.routes}>
+                <div className={styles.routes} data-compact={origin ? true : undefined}>
                   {group.routes.map((candidate) => (
                     <label key={candidate.id} className={styles.route} data-chosen={route?.id === candidate.id || undefined}>
                       <input
@@ -315,7 +319,15 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
                         onChange={() => chooseRoute(candidate)}
                       />
                       {candidate.kind ? <HouseIcon name={candidate.kind} className={styles.routeIcon} /> : null}
-                      <span>{routeName(candidate)}</span>
+                      {origin ? (
+                        // Every trip leaves from the same place: the tile says where to, and a screen reader still hears the whole route.
+                        <span>
+                          <span className="visually-hidden">{candidate.from} to </span>
+                          {candidate.to}
+                        </span>
+                      ) : (
+                        <span>{routeName(candidate)}</span>
+                      )}
                     </label>
                   ))}
                 </div>
@@ -346,7 +358,6 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
                         name={`${id}-option`}
                         value={candidate.id}
                         checked={optionId === candidate.id}
-                        aria-invalid={errors.option ? true : undefined}
                         onChange={() => chooseOption(candidate)}
                         className={styles.optionRadio}
                       />
@@ -548,17 +559,6 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
             </section>
           ) : null}
 
-          <section className={styles.rules} aria-labelledby={`${id}-rules`}>
-            <h3 id={`${id}-rules`} className={styles.subtitle}>
-              How booking by card works
-            </h3>
-            <ul className={styles.ruleList}>
-              {rulesLines(catalogue).map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-
           <div ref={termsRef} tabIndex={-1} className={styles.terms} aria-labelledby={`${id}-terms`} role="group">
             <h3 id={`${id}-terms`} className={styles.subtitle}>
               The terms
@@ -594,13 +594,6 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
             </div>
           </div>
 
-          {catalogue.seller.name ? (
-            <p className={styles.seller}>
-              Your card payment is taken by {catalogue.seller.name} for House of Jars.
-              {catalogue.seller.statement ? ` Your statement shows ${catalogue.seller.statement}.` : ""}
-            </p>
-          ) : null}
-
           {notice && notice.kind !== "terms" ? (
             <div ref={noticeRef} tabIndex={-1} role="alert" className={styles.notice}>
               <NoticeText notice={notice} travellers={travellers} />
@@ -623,8 +616,8 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
             {sending ? "Sending your booking and opening the payment page." : ""}
           </p>
           <p className={form.note}>
-            You type your card details on the payment company’s page, never on this website. Nothing is charged until the team
-            confirms your seat.
+            You type your card details on the payment company’s page, never on this website, and have {durationText(rules.pay_minutes)}{" "}
+            to finish there. Nothing is charged until the team confirms your seat.
           </p>
         </form>
       </div>

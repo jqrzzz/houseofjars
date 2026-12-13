@@ -105,7 +105,7 @@ Body (strict: unknown keys are rejected; strings are trimmed):
 | Status | Body | When |
 | --- | --- | --- |
 | 201 | the receipt (below), `status: "pending"`, with `payment.url` | Stored. The website sends the guest to `payment.url`. `payment.url` is `null` when the payment company could not be reached: the website offers to try again by sending the same body with the same `client_ref`. |
-| 200 | the receipt as it stands now | This `client_ref` was already received. Nothing new is stored and no price is checked; a payment page is opened if the booking still waits for one. |
+| 200 | the receipt as it stands now | This `client_ref` was already received. Nothing new is stored and no price is checked, whatever has changed since (the price, the terms); a payment page is opened if the booking still waits for one. |
 | 409 | `{"error":"price_changed","unit_price":1700}` | The card price is no longer the one the guest saw (`unit_price` is `null` when there is none now). Nothing was stored: the website shows the new price and sends again with it and a new `client_ref`. |
 | 409 | `{"error":"terms_changed"}` | `terms_version` is not the current one. Nothing was stored: the website reads the catalogue again and shows the terms again. |
 | 409 | `{"error":"unavailable"}` | The option is no longer sold online. |
@@ -113,7 +113,7 @@ Body (strict: unknown keys are rejected; strings are trimmed):
 | 401 | `{"error":"unauthorized"}` | Missing, malformed, unknown or revoked key. Checked before the body is read. |
 | 413 | `{"error":"payload_too_large"}` | Body over 16 KB. |
 | 429 | `{"error":"rate_limited"}` | More than **20 trip bookings through this key in any hour**. |
-| 503 | `{"error":"not_configured"}` | The house sells no trips online, or its payment company is not set up on this server. |
+| 503 | `{"error":"not_configured"}` | The house sells no trips online, or its payment company is not set up on this server. A `client_ref` already received is still answered with 200, except one that still waits for its first payment page: none is opened any more, and that booking runs out by itself with nothing held. |
 | 500 | `{"error":"server_error"}` | Anything unexpected. The website may resend with the same `client_ref`. |
 
 ### `GET {SHADOW_API_URL}/api/public/trip-bookings/{id}`
@@ -169,7 +169,7 @@ The trip and the prices are the ones the guest booked, kept as they were. The re
 
 ## The payment company's messages
 
-`POST {SHADOW}/api/trips/payments/{provider}/webhook` (`stripe` or `testbank`): the payment company tells Shadow that a card was held, a payment page lapsed, a hold was let go, a charge went through or money was given back. Its signature is the authentication. For Stripe, add this address as a webhook endpoint in the Stripe dashboard with the events `checkout.session.completed`, `checkout.session.expired`, `payment_intent.canceled`, `payment_intent.succeeded`, `charge.refunded` and `charge.dispute.created`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`.
+`POST {SHADOW}/api/trips/payments/{provider}/webhook` (`stripe` or `testbank`): the payment company tells Shadow that a card was held, a payment page lapsed, a hold was let go, a charge went through or money was given back. Its signature is the authentication. For Stripe, add this address as a webhook endpoint in the Stripe dashboard with the events `checkout.session.completed`, `checkout.session.expired`, `payment_intent.canceled`, `payment_intent.succeeded`, `charge.refunded` and `charge.dispute.created`, and put its signing secret in `STRIPE_WEBHOOK_SECRET`. Choose **Snapshot** payloads (Stripe's dashboard may offer Thin ones first; a thin event carries no object and Shadow ignores it) and the API version `2026-11-18.endive`, the one Shadow asks Stripe with (`lib/trips/pay/stripe.ts`). The same Stripe account may serve other products: Shadow only acts on payments it made itself (they carry `metadata.shadow_trip`), and anything else listening on that account should likewise leave payments carrying `shadow_trip` alone.
 
 ## Try it
 

@@ -34,6 +34,14 @@
  * itself, must fill in the forms. With online booking, Shadow's free-beds
  * card is checked too, from a canned reply (this test doesn't fake Claude):
  * its stay, its rooms, and Book these dates opening /book at those dates.
+ * Trips by card (docs/TRIPS_API.md): without Shadow Check-in /trips shows
+ * no card block; against the fake it shows one below the message form, and a
+ * guest books a seat on a phone and a desktop (route, departure, date,
+ * travellers, details, terms, Hold my seat), passes the fake payment page and
+ * comes back to /trips/booking held, then confirmed once the fake's team
+ * confirms; a price that changes while booking (409 price_changed, then the
+ * guest holds the seat at the new price); an unknown booking; and a catalogue
+ * in test mode, which the site (without BOOKING_TEST_PAYMENTS) must not offer.
  * Against a real Shadow Check-in nothing is sent (no test bookings or
  * inquiries reach the team). Screenshots are saved to ./screenshots.
  *
@@ -80,7 +88,7 @@ import { MOTION_KEY } from "../lib/motion/prefs";
 import { metaTitle, sitePages } from "../lib/pages";
 import { siteUrl } from "../lib/site";
 import { SPLASH_KEY, THEME_KEY, themeColor } from "../lib/theme";
-import { FAKE_ROOMS, FAKE_SHADOW_KEY, startFakeShadow, type FakeRoom, type FakeShadow } from "../test/fake-shadow";
+import { FAKE_ROOMS, FAKE_SHADOW_KEY, FAKE_TRIP_ROUTES, startFakeShadow, type FakeRoom, type FakeShadow } from "../test/fake-shadow";
 import { typesOf, isA, validateJsonLd } from "../test/schema-org";
 import { readPdf } from "./menu-pdf/pdf";
 
@@ -1388,6 +1396,161 @@ async function files(context: BrowserContext) {
 }
 
 /** Security headers on pages, files and images, and the API routes refusing requests from other sites. */
+/* ---------- Trips by card (docs/TRIPS_API.md) ---------- */
+
+const [vangVieng] = FAKE_TRIP_ROUTES;
+const minivan = vangVieng!.options[0]!;
+
+/** /trips: the card block only with Shadow Check-in selling trips online, and always after the message form. */
+async function tripsPage(browser: Browser, mode: BookingMode) {
+  const { context, page, errors } = await open(browser, viewports[0], "light");
+  await page.goto(`${base}/trips`, { waitUntil: "networkidle" });
+  const catalogue = (await (await context.request.get(`${base}/api/trips`)).json()) as { online?: boolean };
+  if (mode === "off") {
+    check(catalogue.online === false, "/api/trips without Shadow Check-in: not { online: false }");
+    check((await page.locator("#card").count()) === 0, "/trips without Shadow Check-in: a card block");
+  } else if (mode === "fake") {
+    await page.locator("#card").getByRole("heading", { name: "Book a seat by card" }).waitFor();
+    const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((section) => section.id));
+    check(order.indexOf("ask") >= 0 && order.indexOf("ask") < order.indexOf("card"), `/trips: the card block isn't after the message form (${order.join(", ")})`);
+    const lead = (await page.locator("#card").textContent()) ?? "";
+    check(/cash/i.test(lead) && lead.includes("much more than the price at the desk"), "/trips: the card block doesn't say cash at the desk costs less");
+  }
+  check(errors.length === 0, `/trips: console errors: ${errors.join(" | ")}`);
+  await context.close();
+}
+
+/**
+ * Opens a page that records where the fake payment page sends the guest back
+ * to (the return_url, on the canonical site rather than the site under test)
+ * and sends the guest to the same path here instead.
+ */
+async function openTrips(browser: Browser, viewport: Viewport, scheme: Scheme, fake: FakeShadow) {
+  const opened = await open(browser, viewport, scheme);
+  const returns: string[] = [];
+  await opened.context.route(`${fake.url}/pay/trips/**`, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    const answer = await route.fetch({ maxRedirects: 0 });
+    const location = answer.headers().location ?? "";
+    returns.push(location);
+    const back = new URL(location, fake.url);
+    return route.fulfill({ status: 303, headers: { location: base + back.pathname + back.search } });
+  });
+  return { ...opened, returns };
+}
+
+/** Fills in the card block for the minivan to Vang Vieng, two travellers, and ticks the terms. */
+async function fillTrip(page: Page) {
+  const card = page.locator("#card");
+  await card.getByRole("radio", { name: `${vangVieng!.from} to ${vangVieng!.to}` }).check();
+  await card.getByRole("radio", { name: new RegExp(`^${minivan.label}`) }).check();
+  const date = card.getByLabel("Date", { exact: true });
+  const first = await date.getAttribute("min");
+  await date.fill(first ?? "");
+  await card.getByLabel("Travellers").selectOption("2");
+  await card.getByLabel("Your name").fill("Smoke Test");
+  await card.getByRole("textbox", { name: "Email" }).fill("smoke@example.com");
+  await card.getByRole("checkbox", { name: /I agree to these terms/ }).check();
+  return { card, date: first };
+}
+
+/** A guest books a seat by card, passes the fake payment page, and follows the booking from held to confirmed. */
+async function tripsWalk(browser: Browser, viewport: Viewport, scheme: Scheme, fake: FakeShadow) {
+  const { context, page, errors, returns } = await openTrips(browser, viewport, scheme, fake);
+  const label = `trips by card (${viewport.name}, ${scheme})`;
+  await page.goto(`${base}/trips#card`, { waitUntil: "networkidle" });
+  const { card, date } = await fillTrip(page);
+  check(Boolean(date), `${label}: the date has no first bookable day`);
+  const summary = card.getByRole("region", { name: "Your booking" });
+  check(((await summary.textContent()) ?? "").includes("₭400,000"), `${label}: the summary doesn't show the cash price for two`);
+  await card.screenshot({ path: `${outDir}/trips-card-${viewport.width}-${scheme}.png` });
+
+  const button = card.getByRole("button", { name: /^Hold my seat/ });
+  check(((await button.textContent()) ?? "").trim() === "Hold my seat: $32", `${label}: the button says "${(await button.textContent())?.trim()}"`);
+  const before = fake.tripBookings.size;
+  await button.click();
+  await page.waitForURL(/\/pay\/trips\//);
+  check(fake.tripBookings.size === before + 1, `${label}: the fake received ${fake.tripBookings.size - before} trip bookings, expected 1`);
+  const sent = [...fake.tripBookings.values()].at(-1)!.request;
+  check(sent.return_url === `${siteUrl}/trips/booking`, `${label}: return_url ${String(sent.return_url)}`);
+  check(sent.unit_price === minivan.price && sent.travellers === 2 && sent.agree === true, `${label}: the booking sent was ${JSON.stringify(sent)}`);
+  check(sent.terms_version === fake.tripTermsVersion(), `${label}: terms_version ${String(sent.terms_version)}`);
+
+  await page.getByRole("button", { name: "Hold my card" }).click();
+  await page.waitForURL(/\/trips\/booking\?trip=/);
+  const back = new URL(returns[0] ?? `${siteUrl}/`);
+  check(back.origin + back.pathname === `${siteUrl}/trips/booking` && /^\?trip=[0-9a-f-]{36}$/.test(back.search), `${label}: sent back to ${back.href}`);
+  check(page.url().startsWith(`${base}/trips/booking?trip=`), `${label}: came back to ${page.url()}`);
+  await page.getByRole("heading", { name: "Your card is held, not charged" }).waitFor();
+  check((await page.locator("h1").count()) === 1, `${label}: the return page has ${await page.locator("h1").count()} h1 elements`);
+  const robots = await page.locator('meta[name="robots"]').getAttribute("content");
+  check(Boolean(robots?.includes("noindex")), `${label}: the return page's robots is "${robots}"`);
+  const text = (await page.locator("main").textContent()) ?? "";
+  check(!text.includes("smoke@example.com") && !text.includes("Smoke Test"), `${label}: the return page shows personal data`);
+  await page.screenshot({ path: `${outDir}/trips-held-${viewport.width}-${scheme}.png`, fullPage: true });
+
+  const id = new URL(page.url()).searchParams.get("trip")!;
+  fake.setTripStatus(id, "confirmed");
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Your seat is confirmed" }).waitFor();
+  check(await page.getByText("Show this page or the email at reception.").isVisible(), `${label}: no "Show this page" on the ticket`);
+  check(await page.getByRole("button", { name: "Print" }).isVisible(), `${label}: no Print button on the ticket`);
+  await page.screenshot({ path: `${outDir}/trips-confirmed-${viewport.width}-${scheme}.png`, fullPage: true });
+  check(errors.length === 0, `${label}: console errors: ${errors.join(" | ")}`);
+  await context.close();
+}
+
+/** The card price changes while the guest books: the new price is shown, and holding the seat again books at it. */
+async function tripsPriceChange(browser: Browser, fake: FakeShadow) {
+  const { context, page, errors } = await openTrips(browser, viewports[0], "light", fake);
+  const label = "trips: price changed";
+  try {
+    await page.goto(`${base}/trips#card`, { waitUntil: "networkidle" });
+    const { card } = await fillTrip(page);
+    fake.setTripPrice(minivan.id, minivan.price + 200);
+    await card.getByRole("button", { name: "Hold my seat: $32" }).click();
+    const button = card.getByRole("button", { name: "Hold my seat: $36" });
+    await button.waitFor();
+    check(await card.getByRole("checkbox", { name: /I agree to these terms/ }).isChecked(), `${label}: the terms were unticked`);
+    check((await card.getByLabel("Your name").inputValue()) === "Smoke Test", `${label}: the name typed was lost`);
+    await button.click();
+    await page.waitForURL(/\/pay\/trips\//);
+    const sent = [...fake.tripBookings.values()].at(-1)!.request;
+    check(sent.unit_price === minivan.price + 200, `${label}: booked at ${String(sent.unit_price)}`);
+  } finally {
+    fake.setTripPrice(minivan.id, minivan.price);
+  }
+  // The browser logs the 409 response.
+  const unexpected = errors.filter((error) => !error.includes("409"));
+  check(unexpected.length === 0, `${label}: console errors: ${unexpected.join(" | ")}`);
+  await context.close();
+}
+
+/** A booking the return page can't find, and a catalogue in test mode the live site must not offer. */
+async function tripsUnknownAndTest(browser: Browser, fake: FakeShadow) {
+  const { context, page, errors } = await open(browser, viewports[0], "light");
+  await page.goto(`${base}/trips/booking?trip=0b3a0f2e-5c4d-4e7f-8a9b-0c1d2e3f4a5b`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "We cannot find that booking" }).waitFor();
+  check(await page.getByRole("link", { name: "Back to trips" }).isVisible(), "trips: an unknown booking has no link back to /trips");
+  await page.goto(`${base}/trips/booking`, { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "We cannot find that booking" }).waitFor();
+
+  fake.state.tripsTest = true;
+  try {
+    // The site keeps the catalogue for a minute.
+    await page.waitForTimeout(61_000);
+    const catalogue = (await (await context.request.get(`${base}/api/trips`)).json()) as { online?: boolean };
+    check(catalogue.online === false, "trips: a test-mode catalogue is offered without BOOKING_TEST_PAYMENTS");
+    await page.goto(`${base}/trips`, { waitUntil: "networkidle" });
+    check((await page.locator("#card").count()) === 0, "trips: a card block for a test-mode catalogue");
+  } finally {
+    fake.state.tripsTest = false;
+  }
+  const unexpected = errors.filter((error) => !error.includes("404"));
+  check(unexpected.length === 0, `trips: unknown booking: console errors: ${unexpected.join(" | ")}`);
+  await context.close();
+}
+
 async function security(context: BrowserContext) {
   for (const path of ["/", "/book", "/robots.txt", "/opengraph-image"]) {
     const headers = (await context.request.get(base + path)).headers();
@@ -1402,7 +1565,11 @@ async function security(context: BrowserContext) {
     headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
   });
   check(crossSiteLookup.status() === 403, `/api/availability: a cross-site GET got ${crossSiteLookup.status()}, expected 403`);
-  for (const api of ["/api/inquiry", "/api/booking", "/api/concierge", "/api/concierge/send"]) {
+  for (const path of ["/api/trips", "/api/trips/booking/0b3a0f2e-5c4d-4e7f-8a9b-0c1d2e3f4a5b"]) {
+    const crossSiteGet = await context.request.get(base + path, { headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" } });
+    check(crossSiteGet.status() === 403, `${path}: a cross-site GET got ${crossSiteGet.status()}, expected 403`);
+  }
+  for (const api of ["/api/inquiry", "/api/booking", "/api/trips/booking", "/api/concierge", "/api/concierge/send"]) {
     const crossSite = await context.request.post(base + api, {
       data: {},
       headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" },
@@ -1455,6 +1622,7 @@ async function main() {
     await concierge(browser, viewports[0], "light");
     await concierge(browser, viewports[1], "dark");
     await bookingPages(browser, mode);
+    await tripsPage(browser, mode);
     await bookingSoftNavigation(browser, mode, fake);
     await menuCard(browser);
     await menuLayoutShifts(browser);
@@ -1472,6 +1640,10 @@ async function main() {
       await bookingTaken(browser, fake);
       await bookingPriceChange(browser, fake);
       await bookingClosedAndBusy(browser, fake);
+      await tripsWalk(browser, viewports[0], "light", fake);
+      await tripsWalk(browser, viewports[1], "dark", fake);
+      await tripsPriceChange(browser, fake);
+      await tripsUnknownAndTest(browser, fake);
     }
     for (const viewport of viewports) await bookingForm(browser, viewport, mode, fake);
   } finally {

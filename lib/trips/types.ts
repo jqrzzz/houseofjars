@@ -8,11 +8,15 @@
 export const TRIP_KINDS = ["bus", "train", "tour"] as const;
 export type TripKind = (typeof TRIP_KINDS)[number];
 
-/** The currencies a cash price at the house comes in (amounts in kip, or satang for baht). */
-export const DESK_CURRENCIES = ["LAK", "THB", "USD"] as const;
+/**
+ * The currencies a cash price at the house comes in: every one Shadow lets a
+ * house type a price in, so no departure drops out of the page for its
+ * currency. Amounts in the smallest unit (whole kip or dong; satang, sen, cents).
+ */
+export const DESK_CURRENCIES = ["LAK", "THB", "VND", "KHR", "USD"] as const;
 export type DeskCurrency = (typeof DESK_CURRENCIES)[number];
 
-/** A cash price at the house, in the currency's smallest unit (whole kip, satang, cents). */
+/** A cash price at the house, in the currency's smallest unit. */
 export interface DeskPrice {
   readonly amount: number;
   readonly currency: DeskCurrency;

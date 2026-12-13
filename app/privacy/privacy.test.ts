@@ -36,6 +36,21 @@ describe("the privacy notice", () => {
     expect(text).toContain("Nothing you type into the booking forms or to Shadow reaches the team");
   });
 
+  it("with online booking, says what a trip booked by card sends, and that card details never touch the site", () => {
+    const text = notice(true);
+    expect(text).toContain("When you book a trip seat by card");
+    expect(text).toContain("The departure, the date, the number of travellers, the price you were shown and the terms you agreed to.");
+    expect(text).toContain("Your card details go straight to Stripe: they never touch this website");
+    expect(text).toContain("Stripe takes card payments for trips booked by card");
+    const offline = notice(false);
+    expect(offline).not.toContain("Stripe");
+    expect(offline).not.toContain("by card");
+  });
+
+  it("was last changed when trips by card were added", () => {
+    expect(notice(false)).toContain("Last updated 13 December 2026");
+  });
+
   it("names what the browser remembers, and that it stays on the device", () => {
     for (const text of [notice(false), notice(true)]) {
       expect(text).toContain("Day or Evening and Still choices (in local storage)");

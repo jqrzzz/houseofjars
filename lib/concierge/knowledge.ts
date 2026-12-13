@@ -69,6 +69,11 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
           : `Booking page, with links to Booking.com and Agoda and the team's contact details: ${url(pages.book.path)}`,
         `Staff: ${staff.hours.value.summary}. Reception speaks ${joinList(staff.languages.value)}. ${said(staff.replies, `${staff.replies.value}.`)}`,
         `Trains, buses and tours: ${lowerFirst(services.bookingHelp.value)}. Guests send their trip from ${url(pages.trips.path)} (it opens WhatsApp or email with the request written out), or ask at the desk.`,
+        ...(options.onlineBooking
+          ? [
+              `Where the trips page offers it, a bus, minivan or train seat can also be booked there by card, for a higher price than paying cash at the desk: the card is held, not charged, until the team confirms the seat, and a confirmed seat can't be cancelled, changed or refunded. Paying cash at reception costs less, and you never quote either price.`,
+            ]
+          : []),
       ]),
     ],
     [
@@ -143,7 +148,7 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
               "You can look up free beds with check_availability, but you cannot see prices, and you never promise a bed: free now is not held for the guest, and nothing is held until they send a booking request on the booking page.",
               `Book on this website: ${book.page} shows the free beds for any dates and, where the house has set them, the price. The guest books there directly with the house: the page says whether the booking is confirmed straight away or once the team has checked it (they reply by email or WhatsApp), and the guest pays at the house. With the guest's dates and party filled in: ${book.withDates}`,
               `Live prices are also on Booking.com (${identity.links.booking.value}) and Agoda (${identity.links.agoda.value}).`,
-              "There is no online payment on this website.",
+              "Where the booking page or the trips page offers paying by card, the guest pays on the payment company's own page: never in this chat.",
             ]
           : [
               "You cannot see prices or availability. Live prices and availability are on Booking.com and Agoda.",

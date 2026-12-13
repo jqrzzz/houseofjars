@@ -137,21 +137,32 @@ export function formatUsd(cents: number): string {
   return `$${grouped(cents / 100, cents % 100 === 0 ? 0 : 2)}`;
 }
 
-/** The cash price at the house: "₭200,000" (whole kip), "฿1,200" (from satang), "$16" (from cents). */
+/** An amount kept in hundredths: "1,200", or "1,200.50" when there is a part. */
+const hundredths = (amount: number) => grouped(amount / 100, amount % 100 === 0 ? 0 : 2);
+
+/**
+ * The cash price at the house: "₭200,000" (whole kip), "฿1,200" (from satang),
+ * "$16" (from cents). Dong and riel, rare on this board, by their codes, which
+ * every phone can show: "VND 350,000" (whole dong), "KHR 40,000" (from sen).
+ */
 export function formatDesk(desk: DeskPrice): string {
-  if (desk.currency === "LAK") return `₭${grouped(desk.amount, 0)}`;
-  if (desk.currency === "THB") return `฿${grouped(desk.amount / 100, desk.amount % 100 === 0 ? 0 : 2)}`;
-  return formatUsd(desk.amount);
+  switch (desk.currency) {
+    case "LAK":
+      return `₭${grouped(desk.amount, 0)}`;
+    case "THB":
+      return `฿${hundredths(desk.amount)}`;
+    case "VND":
+      return `VND ${grouped(desk.amount, 0)}`;
+    case "KHR":
+      return `KHR ${hundredths(desk.amount)}`;
+    case "USD":
+      return formatUsd(desk.amount);
+  }
 }
 
 /** The same price for several travellers. */
 export function timesDesk(desk: DeskPrice, travellers: number): DeskPrice {
   return { amount: desk.amount * travellers, currency: desk.currency };
-}
-
-/** What the cash price is called: "kip", "baht", "dollars". */
-export function deskCurrencyName(desk: DeskPrice): string {
-  return desk.currency === "LAK" ? "kip" : desk.currency === "THB" ? "baht" : "US dollars";
 }
 
 /* ---------- Time at the property ---------- */
@@ -269,20 +280,6 @@ export function routesByRegion(routes: readonly TripRoute[]): { region: string; 
   return [
     ...[...groups].map(([region, list]) => ({ region, routes: list })),
     ...(rest.length > 0 ? [{ region: groups.size > 0 ? "Other trips" : "Trips", routes: rest }] : []),
-  ];
-}
-
-/** The house's rules for a card booking, in plain words, from the catalogue's numbers. */
-export function rulesLines(catalogue: Pick<OpenCatalogue, "rules" | "pickup_place">): string[] {
-  const { rules } = catalogue;
-  return [
-    `Book at least ${plural(rules.cutoff_hours, "hour")} before the pick-up: no same-day bookings.`,
-    `When you book, your card is held, not charged. You have ${plural(rules.pay_minutes, "minute")} to finish on the payment page.`,
-    `The team checks your seat with the bus company and answers within ${durationText(rules.answer_minutes)}, counted between ${rules.answer_from} and ${rules.answer_until} (Vientiane time).`,
-    "Seat confirmed: your card is charged, and the ticket and receipt come by email.",
-    "Bus full: the hold on your card is let go and nothing is charged. The team may offer you another departure.",
-    "Once a seat is confirmed, it can’t be cancelled, changed or refunded.",
-    `Pick-up is at ${catalogue.pickup_place}.`,
   ];
 }
 

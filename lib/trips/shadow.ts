@@ -4,8 +4,8 @@ import type { FieldIssue, ShadowTripBooking, TripCatalogue, TripReceipt } from "
 
 /*
  * The website's three calls to Shadow Check-in's trips API, with the
- * property's inbound key (server side only): Bearer key, a 10-second timeout,
- * never cached. None throws: every answer maps to a result the routes turn
+ * property's inbound key (server side only): Bearer key, a 10-second timeout
+ * (the routes give a booking 20), never cached. None throws: every answer maps to a result the routes turn
  * into a calm message for the guest.
  */
 

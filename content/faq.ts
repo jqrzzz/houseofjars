@@ -228,6 +228,11 @@ export const faq: readonly FaqGroup[] = [
         id: "book-for-me",
         question: "Can the house book tickets or tours for me?",
         answer: [`Yes. ${services.bookingHelp.value}. Ask at the desk, or `, { text: "send them your trip", href: "/trips" }, "."],
+        online: [
+          `Yes. ${services.bookingHelp.value}. Ask at the desk, or `,
+          { text: "send them your trip", href: "/trips" },
+          ". Where the trips page offers it, you can also book a bus, minivan or train seat there by card; paying cash at reception costs less.",
+        ],
       },
       {
         id: "getting-around",
