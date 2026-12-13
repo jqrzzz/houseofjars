@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withoutPublishedAmounts } from "./concierge/guard";
+import { mentionsMoney } from "./concierge/guard";
 import { content } from "@/content";
 import { creditFor, isFirm } from "@/content/certainty";
 import { faq } from "@/content/faq";
@@ -70,7 +70,9 @@ describe("llms-full.txt", () => {
   it("publishes no prices: only the house's own fees and the laundries' starting price, where it talks about them", () => {
     expect(full).toContain("100,000 kip for your padlock and towel");
     expect(full).toContain("from about 100,000 kip a load");
-    expect(withoutPublishedAmounts(full)).not.toMatch(/\b(?:LAK|USD|kip)\b|[$₭€£]\s?\d/i);
+    // No amount anywhere else (the same test Shadow's replies get); the money guide may name the currency.
+    expect(mentionsMoney(full)).toBe(false);
+    expect(full).toContain("Currency: Lao kip (LAK)");
   });
 
   it("never leaves a relative link or a placeholder", () => {
@@ -141,7 +143,7 @@ describe("with online booking (W3)", () => {
   });
 
   it("still publishes no prices, and names no fact it can't stand behind", () => {
-    expect(withoutPublishedAmounts(fullOnline)).not.toMatch(/\b(?:LAK|USD|kip)\b|[$₭€£]\s?\d/i);
+    expect(mentionsMoney(fullOnline)).toBe(false);
     expect(uncredited(fullOnline)).toEqual([]);
   });
 

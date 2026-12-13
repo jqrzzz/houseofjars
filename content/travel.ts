@@ -203,4 +203,91 @@ export const toThailand = {
   }),
 } as const;
 
-export const travel = { railway, gettingAround, sights, toThailand } as const;
+/*
+ * The planning guides: when to come, and money. Checked on PLANNING_CHECKED
+ * (content/sources.ts), read through search results like the rest of this
+ * file. The seasons' edges are approximate (sources draw them a few weeks
+ * apart), festival dates move with the Lao lunar calendar, and amounts (cash
+ * machine fees and limits, card fees) are left out, as prices are.
+ */
+export const seasons = {
+  cool: fact({ months: "November to February", what: "Dry, with the coolest days of the year" }, sources.climateSites, {
+    note: "December is the coolest month (WeatherSpark). Re-check the seasons on WeatherSpark's page for Vientiane.",
+  }),
+  hot: fact({ months: "March to May", what: "Hot, and hottest in April" }, sources.climateSites, {
+    note: "WeatherSpark: the hot season runs from about 19 March to 14 May; April's average high is about 34 °C.",
+  }),
+  rainy: fact({ months: "May to October", what: "The rainy season, wettest around August and September" }, sources.climateSites, {
+    note: "WeatherSpark: the wetter season runs from late April to early October, wettest in August; Meteostat: wettest in September.",
+  }),
+  newYear: fact({ name: "Lao New Year (Pi Mai)", when: "mid-April", dates: "14 to 16 April in 2026" }, sources.templeNews, {
+    note: "The public holiday's dates are set each year; holiday calendars disagree on 2027's (14–16 or 14–18 April).",
+  }),
+  water: fact("People throw water over passers-by in the streets", sources.festivalGuides),
+  boatRaces: fact(
+    {
+      name: "Boun Ok Phansa",
+      when: "October, at the full moon that ends Buddhist Lent",
+      what: "Long boats race on the Mekong in Vientiane",
+      dates: "26 and 27 October in 2026",
+    },
+    sources.tourismLaos,
+    {
+      note: "Tourism Laos's events calendar listed 26–27 October 2026. RFA Lao reported the Vientiane race on 27 October 2026, with a channel dug for it as the river ran low: the races depend on the river.",
+    },
+  ),
+  thatLuang: fact(
+    { name: "Boun That Luang", when: "November, at the full moon", where: "Pha That Luang", dates: "21 to 24 November in 2026" },
+    sources.tourismLaos,
+    { note: "Tourism Laos listed 21–24 November 2026; Xinhua (in The Star) gave 20 to 24 November." },
+  ),
+  thatLuangFair: fact("Religious ceremonies at the stupa, and a big trade fair", sources.festivalNews),
+  lunarDates: fact("Festival dates follow the Lao lunar calendar, so they move from year to year", sources.festivalGuides),
+  calendar: fact({ name: "Tourism Laos’s events calendar", url: "https://www.tourismlaos.org/events/" }, sources.tourismLaos, {
+    note: "Open it once to check the address still leads to the calendar.",
+  }),
+} as const;
+
+export const money = {
+  currency: fact({ name: "Lao kip", code: "LAK" }, sources.embassyMoney),
+  kipOnly: fact(
+    "Since January 2025, the Bank of the Lao PDR’s rules say goods and services in Laos are priced and paid for in kip",
+    sources.kipRule,
+    {
+      note: "Decision No. 11/BOL, in force from 3 January 2025, with exceptions for some businesses (exporters and the like), not for a visitor's everyday spending. Read through the law firm's summary, not the decision itself.",
+    },
+  ),
+  cashFor: fact("Markets, street food and tuk-tuks want cash, in kip", sources.moneyGuides),
+  atms: fact("Central Vientiane has plenty of cash machines", sources.moneyGuides),
+  atmLimits: fact(
+    "Each withdrawal with a foreign card has a fee and a limit, and your own bank may charge too",
+    sources.moneyGuides,
+    {
+      note: "BCEL's fee schedule lists a flat fee per withdrawal for foreign cards; guides disagree on the limits. Amounts are left out, as prices are.",
+    },
+  ),
+  exchange: fact(
+    {
+      rule: "Change money only at a bank or an official exchange counter: changing it at unofficial shopfronts is illegal",
+      url: "https://laos.embassy.gov.au/vtan/AEV0001001.html",
+    },
+    sources.embassyMoney,
+    { note: "The embassy's page may be older than it looks: re-check it on the page itself." },
+  ),
+  cards: fact(
+    "Cards are taken mainly at bigger hotels, restaurants and shops, and some add a fee for paying by card",
+    sources.moneyGuides,
+    { note: "Several guides mention a fee of a few percent." },
+  ),
+  laoQr: fact("Many shops and stalls take payment by QR code, scanned with a Lao banking app", sources.visitorPractice),
+  thaiQr: fact(
+    {
+      rule: "Visitors with the app of a Thai bank that has joined can pay Lao QR codes too, through a link between Thailand and Laos opened in 2024",
+      url: "https://www.bot.or.th/en/news-and-media/news/news-20240403.html",
+    },
+    sources.qrLink,
+    { note: "Krungsri first (Tourism Laos, July 2024); more Thai banks were to follow. Which banks take part: check with your own bank." },
+  ),
+} as const;
+
+export const travel = { railway, gettingAround, sights, toThailand, seasons, money } as const;
