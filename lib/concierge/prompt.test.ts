@@ -104,6 +104,16 @@ describe("with online booking (W3)", () => {
     expect(knowledge).toContain("You can look up free beds with check_availability");
   });
 
+  it("says a seat can be booked by card where the trips page offers it, for more than cash, with no price", () => {
+    expect(prompt).toContain("Where the trips page offers it, a bus, minivan or train seat can also be booked there by card");
+    expect(prompt).toContain("paying cash at reception costs less");
+    expect(knowledge).toContain("for a higher price than paying cash at the desk");
+    expect(knowledge).not.toContain("There is no online payment on this website.");
+    expect(buildSystemPrompt(site)).not.toContain("by card");
+    expect(buildHouseKnowledge(site)).not.toContain("by card");
+    expect(buildHouseKnowledge(site)).toContain("There is no online payment on this website.");
+  });
+
   it("leaves the prompt as it was without online booking, and stays deterministic", () => {
     expect(buildSystemPrompt(site)).not.toContain("booking request");
     expect(buildSystemPrompt(site)).not.toContain("check_availability");

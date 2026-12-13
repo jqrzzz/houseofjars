@@ -5,6 +5,9 @@ import { sharedLookupLimiters } from "@/lib/booking/limits";
 import { readShadowConfig } from "@/lib/inquiry/submit";
 import { createRateLimiter } from "@/lib/rate-limit";
 import { siteUrl } from "@/lib/site";
+import { sharedCatalogueCache } from "@/lib/trips/cache";
+import { testPaymentsAllowed, tripsByCardConfigured } from "@/lib/trips/config";
+import { sharedCatalogueLimiters } from "@/lib/trips/limits";
 
 export const runtime = "nodejs";
 
@@ -16,6 +19,12 @@ export const POST = createMcpHandler({
   onlineBooking: () => onlineBookingConfigured(),
   availability: { config: () => readShadowConfig(), cache: sharedAvailabilityCache(), limiters: sharedLookupLimiters() },
   limiter,
+  // The rides: the same one-minute catalogue and per-instance allowance as GET /api/trips and the card form.
+  tripsByCard: () => tripsByCardConfigured(),
+  trips: {
+    config: () => readShadowConfig(),
+    lookup: { cache: sharedCatalogueCache(), limiters: sharedCatalogueLimiters(), testAllowed: () => testPaymentsAllowed() },
+  },
 });
 
 export const GET = methodNotAllowed;

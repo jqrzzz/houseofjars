@@ -1,0 +1,151 @@
+/*
+ * /trips/booking: where a card booking of a trip stands, set as a plain
+ * receipt on the page's paper (role tokens, square chrome, nothing moves).
+ * A confirmed ticket has an orange edge and prints in ink without its buttons.
+ */
+.page {
+  padding-block: clamp(2.5rem, 1rem + 5vw, 5.5rem) var(--space-3xl);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-l);
+  max-width: 44rem;
+}
+
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+.title {
+  font-size: var(--step-4);
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+}
+
+.body {
+  display: grid;
+  gap: var(--space-l);
+  min-width: 0;
+}
+
+.status {
+  font-size: var(--step-2);
+  line-height: 1.15;
+}
+
+.text {
+  display: grid;
+  gap: var(--space-s);
+  max-width: var(--measure);
+  /* Nothing in a message may push the page wider than a phone. */
+  min-width: 0;
+}
+
+.text > * {
+  min-width: 0;
+}
+
+.test {
+  justify-self: start;
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-s);
+  color: var(--danger);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.ticket {
+  display: grid;
+  gap: var(--space-m);
+  padding: var(--space-l) var(--space-m);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.final {
+  border-left: 4px solid var(--jar-orange);
+}
+
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem var(--space-m);
+}
+
+.label {
+  flex-basis: 100%;
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.code {
+  font-family: var(--font-display-stack);
+  font-weight: var(--display-weight);
+  font-size: var(--step-3);
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums lining-nums;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.row {
+  display: grid;
+  gap: 0.1rem var(--space-m);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.row dt {
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 40rem) {
+  .ticket {
+    padding: var(--space-l);
+  }
+
+  .row {
+    grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.4fr);
+    align-items: baseline;
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media print {
+  .noPrint {
+    display: none;
+  }
+
+  .ticket {
+    border-color: #000;
+  }
+}

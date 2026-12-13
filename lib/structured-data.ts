@@ -7,7 +7,10 @@ import { lowerFirst } from "@/content/text";
 import { toThailand } from "@/content/travel";
 import { onlineBookingConfigured } from "./booking/config";
 import { breadcrumbTrail, metaTitle, type SitePage } from "./pages";
-import { absoluteUrl, siteUrl } from "./site";
+import { absoluteUrl, pages, siteUrl } from "./site";
+import { tripBookingUrl } from "./trips/describe";
+import { deskMajorUnits, routeName, timesText } from "./trips/flow";
+import type { OpenCatalogue, TripKind, TripOption, TripRoute } from "./trips/types";
 
 /*
  * schema.org data (JSON-LD) for each page: the WebSite, the Hostel behind
@@ -17,11 +20,18 @@ import { absoluteUrl, siteUrl } from "./site";
  * a single source, general practice or an assumption (content/certainty.ts).
  *
  * Deliberately absent: ratings and reviews (they belong to other platforms,
- * and self-serving review markup breaks search engines' rules), prices and
- * offers (the site publishes no rates), and the map position until the
- * house gives it. The Hostel node is the house's Organization too
+ * and self-serving review markup breaks search engines' rules), bed prices
+ * and offers (the site publishes no rates for beds), and the map position
+ * until the house gives it. The Hostel node is the house's Organization too
  * (schema.org's Hostel descends from Organization), so it carries the logo
  * and the sameAs links.
+ *
+ * The one exception to "no prices" is the rides on /trips, when the house
+ * sells them by card (extras.trips, from lib/trips/published.ts): an
+ * ItemList of trips, each with its two offers side by side, cash at the
+ * house in the desk's currency and card online in US dollars with the link
+ * to the card form. Those prices and times are the house's own, from Shadow
+ * Check-in's catalogue, never written here.
  */
 
 type JsonLdNode = Record<string, unknown>;
@@ -211,8 +221,70 @@ function breadcrumbNode(page: SitePage): JsonLdNode | undefined {
   };
 }
 
+const TRIP_TYPES: Readonly<Record<TripKind, string>> = { bus: "BusTrip", train: "TrainTrip", tour: "TouristTrip" };
+
+function tripNode(catalogue: OpenCatalogue, route: TripRoute, option: TripOption, hostel: boolean): JsonLdNode {
+  const seller = hostel ? { "@id": HOSTEL_ID } : undefined;
+  return compact({
+    "@type": route.kind ? TRIP_TYPES[route.kind] : "Trip",
+    name: `${routeName(route)}, ${option.label}`,
+    description: `${timesText(option)} (${catalogue.timezone} time). Pick-up: ${catalogue.pickup_place}.${route.note ? ` ${route.note}` : ""}`,
+    tripOrigin: { "@type": "Place", name: route.from },
+    itinerary: { "@type": "Place", name: route.to },
+    departureTime: asTime(option.departs),
+    // A bare time can't say "the next day", so a later arrival is left to the description.
+    arrivalTime: option.arrives_days === 0 ? asTime(option.arrives ?? undefined) : undefined,
+    offers: [
+      // What the two offers mean is said once, on the list (RIDES_IN_WORDS), not on each of them.
+      compact({
+        "@type": "Offer",
+        name: "Cash at reception",
+        price: deskMajorUnits(option.desk),
+        priceCurrency: option.desk.currency,
+        acceptedPaymentMethod: "Cash",
+        availableAtOrFrom: seller,
+        seller,
+      }),
+      compact({
+        "@type": "Offer",
+        name: "By card online",
+        price: option.price / 100,
+        priceCurrency: "USD",
+        acceptedPaymentMethod: "Card",
+        url: tripBookingUrl(siteUrl, option.id),
+        seller,
+      }),
+    ],
+  });
+}
+
+/** What the two offers of every ride mean, said once for the whole list. */
+const RIDES_IN_WORDS =
+  "Every ride has two prices for one traveller. Cash at reception is the lower price and the way the house prefers: ask the team, and pay at the desk. " +
+  "By card online costs more, as the card price covers the card company's fees, the currency exchange, taxes and the handling; " +
+  "the card is held, not charged, until the team confirms the seat.";
+
+/** The rides on /trips: one list of every departure sold by card, each with its two offers. */
+function ridesNode(catalogue: OpenCatalogue, hostel: boolean): JsonLdNode {
+  const trips = catalogue.routes.flatMap((route) => route.options.map((option) => tripNode(catalogue, route, option, hostel)));
+  return compact({
+    "@type": "ItemList",
+    "@id": `${absoluteUrl(pages.trips.path)}#rides`,
+    name: "Rides and prices",
+    description: catalogue.test ? `A test: card payments go to a test bank and no money moves. ${RIDES_IN_WORDS}` : RIDES_IN_WORDS,
+    numberOfItems: trips.length,
+    itemListElement: trips.map((item, index) => ({ "@type": "ListItem", position: index + 1, item })),
+  });
+}
+
+/** What a page adds to its graph beyond the house's own facts. */
+export interface PageJsonLdExtras {
+  /** /trips: the rides sold by card right now (lib/trips/published.ts), or null. */
+  readonly trips?: OpenCatalogue | null;
+}
+
 /** The whole graph for one page. */
-export function pageJsonLd(page: SitePage): { "@context": "https://schema.org"; "@graph": JsonLdNode[] } {
+export function pageJsonLd(page: SitePage, extras: PageJsonLdExtras = {}): { "@context": "https://schema.org"; "@graph": JsonLdNode[] } {
   const breadcrumbs = breadcrumbNode(page);
   const hostel = hostelNode();
   const website = compact({
@@ -224,9 +296,17 @@ export function pageJsonLd(page: SitePage): { "@context": "https://schema.org"; 
     inLanguage: "en-GB",
     publisher: hostel ? { "@id": HOSTEL_ID } : undefined,
   });
+  // The rides belong to /trips only, and only while the house sells them by card.
+  const rides = extras.trips && page.path === pages.trips.path ? ridesNode(extras.trips, Boolean(hostel)) : undefined;
   const webpage = webPageNode(page, { hostel: Boolean(hostel), breadcrumbs: Boolean(breadcrumbs) });
   return {
     "@context": "https://schema.org",
-    "@graph": [website, ...(hostel ? [hostel] : []), webpage, ...(breadcrumbs ? [breadcrumbs] : [])],
+    "@graph": [
+      website,
+      ...(hostel ? [hostel] : []),
+      rides ? { ...webpage, mainEntity: { "@id": rides["@id"] } } : webpage,
+      ...(breadcrumbs ? [breadcrumbs] : []),
+      ...(rides ? [rides] : []),
+    ],
   };
 }

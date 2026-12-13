@@ -36,7 +36,7 @@ export default function PrivacyPage() {
       <PageHeader
         eyebrow="Privacy"
         title="Privacy notice"
-        lede={`What the booking page and Shadow, our AI concierge, collect, how we count visits, why, who handles it and how to ask us to delete it. Last updated ${formatDate(PRIVACY_UPDATED)}.`}
+        lede={`What the booking page${online ? ", the trips page" : ""} and Shadow, our AI concierge, collect, how we count visits, why, who handles it and how to ask us to delete it. Last updated ${formatDate(PRIVACY_UPDATED)}.`}
       />
 
       <Block id="who" title="Who we are">
@@ -76,6 +76,31 @@ export default function PrivacyPage() {
                 ]}
               />
               <p>We use these only to answer you and to arrange your stay.</p>
+            </>
+          ) : null}
+
+          {online ? (
+            <>
+              <h3>When you book a trip seat by card</h3>
+              <p>
+                Where the trips page offers booking a bus, minivan or train seat by card, it sends Shadow Check-in, the
+                house’s own system:
+              </p>
+              <TickList
+                items={[
+                  "Your name and email address, where your ticket and receipt go.",
+                  "Your phone number, whether you are staying with us and a note, if you give them.",
+                  "The departure, the date, the number of travellers, the price you were shown and the terms you agreed to.",
+                ]}
+              />
+              <p>
+                We use these only to book your seat with the bus or train company, answer you and send your ticket and
+                receipt. You then pay on the page of our payment company, Stripe, which holds your card until the team
+                confirms your seat. Your card details go straight to Stripe: they never touch this website, and the team
+                never sees your card number. For your receipt the house keeps only the kind of card and its last four
+                digits. Stripe handles your card details under its own privacy policy. The page you come back to shows
+                only your trip and its booking reference, never your name or contact details.
+              </p>
             </>
           ) : null}
 
@@ -133,8 +158,8 @@ export default function PrivacyPage() {
 
           <h3>Please don’t send</h3>
           <p>
-            Passport numbers, card details or other sensitive information. The website doesn’t need them, and the team
-            will see your passport at check-in.
+            Passport numbers, card details or other sensitive information in a message or to Shadow. The website doesn’t
+            need them, and the team will see your passport at check-in.
           </p>
         </Prose>
       </Block>
@@ -153,10 +178,18 @@ export default function PrivacyPage() {
       <Block id="processors" title="Who handles your data">
         <Prose>
           <p>
-            {online ? "Booking requests and messages you send on this website" : "Messages you send through Shadow"} reach
-            the team through Shadow Check-in, the system the house uses to run the front desk, which also keeps the
+            {online
+              ? "Booking requests, trip bookings and messages you send on this website"
+              : "Messages you send through Shadow"}{" "}
+            reach the team through Shadow Check-in, the system the house uses to run the front desk, which also keeps the
             website’s daily visit counts. Shadow Check-in is hosted by Vercel and Supabase.
           </p>
+          {online ? (
+            <p>
+              Stripe takes card payments for trips booked by card, and Shadow Check-in sends your ticket and receipt by
+              email.
+            </p>
+          ) : null}
           <p>
             Anthropic processes your conversations with Shadow to write his replies. The team may also use Shadow
             Check-in’s assistant, which Anthropic runs, to help draft an answer to your message; a person on the team
@@ -164,7 +197,7 @@ export default function PrivacyPage() {
           </p>
           <p>
             These services use servers outside Laos, so your details are transferred abroad when you{" "}
-            {online ? "use the booking and message forms or talk to Shadow" : "talk to Shadow"}.
+            {online ? "use the booking and message forms, book a trip by card or talk to Shadow" : "talk to Shadow"}.
           </p>
           <p>We don’t sell your details or use them for advertising.</p>
         </Prose>
@@ -173,6 +206,13 @@ export default function PrivacyPage() {
       <Block id="retention" title="How long we keep it">
         <Prose>
           <p>{privacy.retention.value}</p>
+          {online ? (
+            <p>
+              For a trip booked by card: if your seat is not confirmed, we delete your details within 90 days. For a
+              confirmed trip we keep the booking for our accounts, and remove your name, your contact details and the
+              card’s last four digits one year after the day of travel. You can ask us to remove them sooner.
+            </p>
+          ) : null}
         </Prose>
       </Block>
 

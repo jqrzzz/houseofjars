@@ -1,0 +1,285 @@
+/*
+ * The rides menu on /trips (RideMenu.tsx): a ruled list under each region, a
+ * ride to a line, opening to its departures. Square chrome and role tokens, so
+ * Day and Evening both hold. Nothing moves: the chevron turns at once, and the
+ * list opens as the browser opens any <details>.
+ */
+.menu {
+  display: grid;
+  gap: var(--space-xl);
+  min-width: 0;
+}
+
+.test {
+  justify-self: start;
+  padding: 0.25rem 0.6rem;
+  border: 1px dashed var(--danger);
+  border-radius: var(--radius-s);
+  color: var(--danger);
+  font-size: var(--step--1);
+  font-weight: 650;
+}
+
+.region {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.regionTitle {
+  font-size: var(--step-1);
+}
+
+.note {
+  max-width: var(--measure);
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+.routes,
+.departures {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.routes {
+  border-top: 1px solid var(--rule-strong);
+}
+
+.route {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A ride at a glance: its plate, where to over by what and when, the two prices, the chevron. */
+.line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "plate to fares chevron"
+    "plate what fares chevron";
+  align-items: center;
+  gap: 0.1rem var(--space-s);
+  min-height: 3.5rem;
+  padding: var(--space-s) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.line::-webkit-details-marker {
+  display: none;
+}
+
+.line:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* The kind of ride on a small paper plate, as the house's signs have their icons. */
+.plate {
+  grid-area: plate;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--rule),
+    var(--edge-x) var(--edge-y) 0 var(--paper-edge);
+  color: var(--text-soft);
+}
+
+.plate svg {
+  width: 1.3rem;
+  height: 1.3rem;
+}
+
+.to {
+  grid-area: to;
+  align-self: end;
+  font-size: var(--step-1);
+  line-height: 1.2;
+}
+
+.what {
+  grid-area: what;
+  align-self: start;
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  line-height: 1.35;
+}
+
+.fares {
+  grid-area: fares;
+  display: grid;
+  gap: 0.1rem;
+  justify-items: end;
+  text-align: right;
+  font-size: var(--step--1);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.fare {
+  color: var(--text-soft);
+}
+
+.fareLabel,
+.priceLabel {
+  color: var(--text-soft);
+  font-size: var(--step--2);
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.fareAmount {
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+
+/* Points down while the ride is closed, up once it is open. */
+.chevron {
+  grid-area: chevron;
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-soft);
+  rotate: 90deg;
+}
+
+.ride[open] .chevron {
+  rotate: -90deg;
+}
+
+.ride[open] .plate {
+  color: var(--accent-text);
+}
+
+@media (hover: hover) {
+  .line:hover .to {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: var(--underline-offset);
+  }
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-xs);
+  padding-bottom: var(--space-m);
+}
+
+/* A fare on its own card: what it is and its two prices, then its departures, each with the way to the card form. */
+.fareCard {
+  display: grid;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.fareHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem var(--space-l);
+  padding: var(--space-s) var(--space-m);
+}
+
+.fareName {
+  font-weight: 650;
+}
+
+.prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem var(--space-m);
+}
+
+.price {
+  white-space: nowrap;
+}
+
+.amount {
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--step-0);
+}
+
+.departure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s) var(--space-m);
+  padding: var(--space-xs) var(--space-m);
+  border-top: 1px solid var(--rule);
+}
+
+.times {
+  min-width: 0;
+  color: var(--text-soft);
+  font-size: var(--step--1);
+  line-height: 1.4;
+}
+
+.book {
+  flex: none;
+}
+
+.foot {
+  max-width: var(--measure);
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+/* Wide enough to set the departures under the ride's name, past its plate. */
+@media (min-width: 40rem) {
+  .panel {
+    padding-left: calc(2.25rem + var(--space-s));
+  }
+}
+
+/* A narrow phone: the prices move under the words, so a long place name keeps its room. */
+@media (max-width: 26rem) {
+  .line {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "plate to chevron"
+      "plate what chevron"
+      "plate fares chevron";
+  }
+
+  .fares {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-m);
+    justify-items: start;
+    margin-top: 0.2rem;
+    text-align: left;
+  }
+}
+
+/* Forced colours: the plate and the cards keep an outline of their own. */
+@media (forced-colors: active) {
+  .plate,
+  .fareCard {
+    border: 1px solid CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* On paper: no chevron, and no way to the form. */
+@media print {
+  .chevron,
+  .book {
+    display: none;
+  }
+}

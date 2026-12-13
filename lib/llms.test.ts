@@ -11,6 +11,8 @@ import { beds, rules, staff, times } from "@/content/stay";
 import { collectFacts, factsMentionedIn } from "./content-audit";
 import { bookingLinkTemplate, buildLlmsFullTxt, buildLlmsTxt, credited, onlineBookingLinkTemplate } from "./llms";
 import { allPages } from "./pages";
+import { FAKE_TRIP_ROUTES } from "@/test/fake-shadow";
+import type { OpenCatalogue } from "./trips/types";
 
 const site = "https://example.org";
 const short = buildLlmsTxt(site);
@@ -147,6 +149,15 @@ describe("with online booking (W3)", () => {
     expect(uncredited(fullOnline)).toEqual([]);
   });
 
+  it("says a trip seat can be booked by card where the trips page offers it, for more than cash, with no price", () => {
+    for (const text of [shortOnline, fullOnline]) {
+      expect(text).toContain(`[Trips by card](${site}/trips#card)`);
+      expect(text).toContain("for a higher price than paying cash at the desk");
+    }
+    expect(short).not.toContain("Trips by card");
+    expect(full).not.toContain("Trips by card");
+  });
+
   it("is unchanged without online booking", () => {
     expect(short).not.toContain("Book online");
     expect(buildLlmsTxt(site, { onlineBooking: false })).toBe(short);
@@ -163,5 +174,76 @@ describe("the door for AI assistants", () => {
     expect(offline).toContain(`${site}/openapi.json`);
     expect(offline).not.toContain("check_availability");
     expect(online).toContain("check_availability (free beds, no prices)");
+  });
+});
+
+describe("with the rides the house sells by card", () => {
+  const TERMS = ["A confirmed seat can’t be cancelled, changed or refunded.", "Be at the pick-up place 10 minutes early."];
+  const trips: OpenCatalogue = {
+    online: true,
+    test: false,
+    timezone: "Asia/Vientiane",
+    rules: { cutoff_hours: 24, window_days: 60, max_travellers: 12, pay_minutes: 30, answer_minutes: 180, answer_from: "08:00", answer_until: "20:00" },
+    pickup_place: "House of Jars reception",
+    seller: { name: null, statement: null },
+    terms: { version: "0123456789ab", lines: TERMS },
+    routes: FAKE_TRIP_ROUTES as OpenCatalogue["routes"],
+  };
+  const shortTrips = buildLlmsTxt(site, { onlineBooking: true, trips });
+  const fullTrips = buildLlmsFullTxt(site, { onlineBooking: true, trips });
+
+  it("is byte for byte as before without a catalogue", () => {
+    for (const onlineBooking of [false, true]) {
+      expect(buildLlmsTxt(site, { onlineBooking, trips: null })).toBe(buildLlmsTxt(site, { onlineBooking }));
+      expect(buildLlmsFullTxt(site, { onlineBooking, trips: null })).toBe(buildLlmsFullTxt(site, { onlineBooking }));
+    }
+  });
+
+  it("points llms.txt to the rides: the page, the link template and where the full list is", () => {
+    expect([...shortTrips.matchAll(/^## (.+)$/gm)].map((match) => match[1])).toEqual([
+      "Pages",
+      "Guides",
+      "Book",
+      "Rides and prices",
+      "For AI assistants and booking agents",
+      "Optional",
+    ]);
+    expect(shortTrips).toContain(`- [Rides and prices](${site}/trips): seats on the bus rides the house sells, open to anyone, not only guests.`);
+    expect(shortTrips).toContain(`${site}/trips?option=<id>&date=YYYY-MM-DD&travellers=N#card`);
+    expect(shortTrips).toContain(`the "Rides and prices" section of ${site}/llms-full.txt`);
+    expect(shortTrips).toContain("trips (the rides with both prices, live) and trip_booking_link");
+    expect(shortTrips).toContain(`The rides as JSON, read-only: ${site}/api/trips`);
+    // llms.txt is an index: the prices themselves are in the full file.
+    expect(shortTrips).not.toContain("₭");
+    expect(shortTrips).not.toMatch(/%|mark-?up/i);
+  });
+
+  it("lists every departure in llms-full.txt with both prices and its link, the rules and the terms", () => {
+    const section = fullTrips.slice(fullTrips.indexOf("## Rides and prices"), fullTrips.indexOf("## How to book"));
+    for (const route of trips.routes) {
+      for (const option of route.options) {
+        expect(section).toContain(`- ${option.label}: `);
+        expect(section).toContain(`${site}/trips?option=${option.id}#card`);
+      }
+    }
+    expect(section).toContain("Cash at reception ₭200,000; by card $16.");
+    for (const line of TERMS) expect(section).toContain(`  - ${line}`);
+    expect(section).toContain("Anyone can book, not only guests staying at the house.");
+    expect(fullTrips).toContain("The rides the house sells, with both prices, are under Rides and prices.");
+    expect(fullTrips).toContain("Every departure, with both prices and its own link, is under Rides and prices above.");
+    expect(fullTrips).not.toMatch(/%|mark-?up/i);
+    expect(fullTrips).not.toMatch(/undefined|\[object Object\]|NaN/);
+  });
+
+  it("still names no unconfirmed fact as certain", () => {
+    expect(uncredited(shortTrips)).toEqual([]);
+    expect(uncredited(fullTrips)).toEqual([]);
+  });
+
+  it("says plainly when the catalogue is a test", () => {
+    expect(buildLlmsTxt(site, { onlineBooking: true, trips: { ...trips, test: true } })).toContain(
+      "## Rides and prices\n- This is a test: card payments go to a test bank and no money moves.",
+    );
+    expect(buildLlmsFullTxt(site, { onlineBooking: true, trips: { ...trips, test: true } })).toContain("no money moves");
   });
 });

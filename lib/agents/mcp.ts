@@ -10,15 +10,22 @@ import { nightsBetween } from "../dates";
 import { buildLlmsFullTxt } from "../llms";
 import { clientKey } from "../rate-limit";
 import { pages } from "../site";
+import type { ShadowConfig } from "../inquiry/submit";
+import { catalogueFor, type CatalogueLookupDeps } from "../trips/handler";
+import { describeTrips, houseContacts, priceLines, tripBookingUrl, tripRulesLines } from "../trips/describe";
+import { canBook, durationText, findOption, firstBookableDate, lastBookableDate, routeName, timesText } from "../trips/flow";
+import { MAX_TRAVELLERS, type OpenCatalogue } from "../trips/types";
 
 /*
  * The house's door for AI assistants: a Model Context Protocol server
  * (modelcontextprotocol.io), so an assistant acting for a traveller can read
  * the house's facts, look up free beds and hand the traveller a booking link
- * with the stay filled in. Streamable HTTP, stateless: every message is one
- * POST, answered with one JSON response. Nothing here writes: no assistant
- * can book, hold a bed, send a message or see a price; the traveller finishes
- * on the website, and the team confirms.
+ * with the stay filled in; where the house sells rides by card, read the
+ * rides with both prices and hand over a link to the card form with a
+ * departure chosen. Streamable HTTP, stateless: every message is one POST,
+ * answered with one JSON response. Nothing here writes: no assistant can
+ * book, hold a bed or a seat, pay, send a message or see a bed's price; the
+ * traveller finishes on the website, and the team confirms.
  */
 
 /** Newest first: the version a client asks for if we speak it, else our newest. */
@@ -26,7 +33,7 @@ export const PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26"] as c
 
 const MAX_MESSAGE_BYTES = 16_384;
 
-const SERVER_INFO = { name: "house-of-jars", title: "House of Jars Hostel, Vientiane", version: "1.0.0" };
+const SERVER_INFO = { name: "house-of-jars", title: "House of Jars Hostel, Vientiane", version: "1.1.0" };
 
 interface RateLimiter {
   take(key: string): { allowed: boolean; retryAfterSeconds: number };
@@ -40,6 +47,17 @@ export interface McpDeps {
   readonly availability: AvailabilityDeps;
   /** Messages per client, before any tool runs. */
   readonly limiter: RateLimiter;
+  /** Rides by card (lib/trips/config.ts): the trips tools are offered only when this says so and `trips` is given. */
+  readonly tripsByCard?: () => boolean;
+  /** The live catalogue, through the one cache and allowance GET /api/trips uses (lib/trips/handler.ts). */
+  readonly trips?: TripsLookup;
+}
+
+export interface TripsLookup {
+  /** Shadow's address and the property's key; null when either is not set. */
+  readonly config: () => ShadowConfig | null;
+  readonly lookup: CatalogueLookupDeps;
+  readonly now?: () => number;
 }
 
 const stayInput = {
@@ -57,9 +75,70 @@ const staySchema = z
   .strictObject({ check_in: z.iso.date(), check_out: z.iso.date(), guests: z.number().int().min(1).max(MAX_GUESTS) })
   .refine((stay) => stay.check_out > stay.check_in, { message: "check_out must be after check_in", path: ["check_out"] });
 
+const tripsInput = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    to: { type: "string", maxLength: 80, description: "Optional: only rides to this destination (part of its name, any case), e.g. \"Vang Vieng\"." },
+  },
+} as const;
+
+const tripsSchema = z.strictObject({ to: z.string().max(80).optional() });
+
+const tripLinkInput = {
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    option_id: { type: "string", format: "uuid", description: "The departure's id, from the trips tool." },
+    date: { type: "string", format: "date", description: "Optional: the travel date, YYYY-MM-DD, in the property's time." },
+    travellers: {
+      type: "integer",
+      minimum: 1,
+      maximum: MAX_TRAVELLERS,
+      description: "Optional: how many are travelling (default 1); the trips tool says the house's limit.",
+    },
+  },
+  required: ["option_id"],
+} as const;
+
+const tripLinkSchema = z.strictObject({
+  option_id: z.guid(),
+  date: z.iso.date().optional(),
+  travellers: z.number().int().min(1).max(MAX_TRAVELLERS).optional(),
+});
+
 const readOnly = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 
-function tools(online: boolean) {
+function tripTools() {
+  return [
+    {
+      name: "trips",
+      title: "Rides and prices",
+      description:
+        "The bus, minivan, train and other seats House of Jars sells, live from the house's booking system: every " +
+        "departure with its times, its cash price at reception and its card price online, and its booking link; and the " +
+        "rules (how far ahead, how many travellers, what happens to the card, the terms word for word). Anyone can book, " +
+        "not only guests of the hostel. It only reads. Optional `to` keeps the rides to one destination.",
+      inputSchema: tripsInput,
+      // Live, like check_availability: the answer follows the house's booking system.
+      annotations: { ...readOnly, idempotentHint: false, openWorldHint: true },
+    },
+    {
+      name: "trip_booking_link",
+      title: "Booking link for a ride",
+      description:
+        "A link to the House of Jars trips page with a departure (from the trips tool), and optionally the date and the " +
+        "number of travellers, chosen; with a summary of the ride, both prices for that many travellers, the rules and " +
+        "the terms. It checks the departure and the date against the live list. It books, holds and charges nothing: " +
+        "the traveller opens the link, reads the terms, agrees and pays themself.",
+      inputSchema: tripLinkInput,
+      // Live, like check_availability: the answer follows the house's booking system.
+      annotations: { ...readOnly, idempotentHint: false, openWorldHint: true },
+    },
+  ];
+}
+
+function tools(online: boolean, trips: boolean) {
   return [
     {
       name: "house_information",
@@ -99,6 +178,7 @@ function tools(online: boolean) {
       inputSchema: stayInput,
       annotations: readOnly,
     },
+    ...(trips ? tripTools() : []),
   ];
 }
 
@@ -144,9 +224,103 @@ function direct(siteUrl: string, stay: Stay): string {
   ].join("\n");
 }
 
+/** Whether the trips tools are offered: rides by card configured, and a way to look the rides up. */
+const tripsOffered = (deps: McpDeps) => Boolean(deps.trips && deps.tripsByCard?.());
+
+/** What an assistant hears when the rides can't be read just now: calm, with the team's ways, never a stack of errors. */
+function tripsOffline(reason: "off" | "busy"): string {
+  const { whatsapp, email } = houseContacts();
+  const why =
+    reason === "busy"
+      ? "The list of rides can't be read just now (the house's booking system is busy or out of reach); try again in a minute."
+      : "Rides aren't sold by card on the website just now.";
+  return `${why} The traveller can ask the team about rides, times and prices on WhatsApp (${whatsapp}) or by email (${email}), and pay cash at reception. Don't quote a price or a time from elsewhere.`;
+}
+
+type LiveTrips = { ok: true; catalogue: OpenCatalogue } | { ok: false; text: string };
+
+async function liveTrips(deps: McpDeps): Promise<LiveTrips> {
+  const config = deps.trips?.config();
+  if (!deps.trips || !config) return { ok: false, text: tripsOffline("off") };
+  const result = await catalogueFor(config, deps.trips.lookup);
+  if (!result.ok) return { ok: false, text: tripsOffline(result.error === "not_configured" ? "off" : "busy") };
+  if (!result.catalogue.online || result.catalogue.routes.length === 0) return { ok: false, text: tripsOffline("off") };
+  return { ok: true, catalogue: result.catalogue };
+}
+
+const issuesOf = (error: z.ZodError) => error.issues.map((issue) => `${issue.path.join(".") || "input"}: ${issue.message}`).join("; ");
+
+async function tripsTool(args: unknown, deps: McpDeps) {
+  const input = tripsSchema.safeParse(args ?? {});
+  if (!input.success) return text(`Invalid input: ${issuesOf(input.error)}`, true);
+  const live = await liveTrips(deps);
+  if (!live.ok) return text(live.text);
+  return text(describeTrips(live.catalogue, deps.siteUrl, houseContacts(), { to: input.data.to, level: 2 }));
+}
+
+async function tripLinkTool(args: unknown, deps: McpDeps) {
+  const input = tripLinkSchema.safeParse(args ?? {});
+  if (!input.success) return text(`Invalid input: ${issuesOf(input.error)}`, true);
+  const live = await liveTrips(deps);
+  if (!live.ok) return text(live.text);
+  const { catalogue } = live;
+  const { option_id: optionId, date } = input.data;
+  const travellers = input.data.travellers ?? 1;
+  const found = findOption(catalogue, optionId);
+  if (!found) {
+    return text(
+      `No departure with the id ${optionId} is sold by card just now. Use the trips tool for the current departures and their ids.`,
+      true,
+    );
+  }
+  const { route, option } = found;
+  const { rules, timezone } = catalogue;
+  const now = deps.trips?.now?.() ?? Date.now();
+  const first = firstBookableDate(option, rules, timezone, now);
+  const last = lastBookableDate(rules, timezone, now);
+  const window = first
+    ? `The first date this departure can be booked by card is ${first}; the last is ${last}.`
+    : "No date in the house's window can be booked by card for this departure just now: ask the team.";
+  const { whatsapp, email } = houseContacts();
+
+  const dateFits = !date || canBook(date, option, rules, timezone, now);
+  if (travellers > rules.max_travellers) {
+    return text(
+      `Card booking takes 1 to ${rules.max_travellers} travellers. For a group of ${travellers}, the traveller can ask the team on WhatsApp (${whatsapp}) or by email (${email}). Link for fewer travellers: ${tripBookingUrl(deps.siteUrl, option.id, dateFits ? date : null)}`,
+    );
+  }
+  if (date && !dateFits) {
+    return text(
+      `${date} can't be booked by card for this departure: a seat must be booked at least ${durationText(rules.cutoff_hours * 60)} before the pick-up (or the departure, when it has no pick-up time), never for the same day, and at most ${rules.window_days} days ahead, in the property's time (${timezone}). ${window} Link without a date, where the traveller chooses one: ${tripBookingUrl(deps.siteUrl, option.id, null, travellers)}`,
+    );
+  }
+
+  const link = tripBookingUrl(deps.siteUrl, option.id, date, travellers);
+  return text(
+    [
+      `Booking link (the card form with this departure${date ? ", the date" : ""}${travellers > 1 ? " and the travellers" : ""} chosen): ${link}`,
+      "",
+      `- Route: ${routeName(route)}${route.note ? `. ${route.note}` : ""}`,
+      `- Departure: ${option.label}. ${timesText(option)} (${timezone} time)`,
+      date ? `- Date: ${date}` : `- Date: not chosen; the traveller chooses it on the form. ${window}`,
+      `- Pick-up place: ${catalogue.pickup_place}`,
+      ...priceLines(option, travellers),
+      "",
+      "Rules:",
+      ...tripRulesLines(catalogue, deps.siteUrl, houseContacts()),
+      "",
+      "Nothing is booked, held or paid yet: the traveller opens the link, reads the terms, agrees and pays themself on the payment company's page, and the team confirms the seat.",
+    ].join("\n"),
+  );
+}
+
 async function callTool(name: string, args: unknown, client: string, deps: McpDeps) {
   const online = deps.onlineBooking();
   switch (name) {
+    case "trips":
+      return tripsOffered(deps) ? tripsTool(args, deps) : null;
+    case "trip_booking_link":
+      return tripsOffered(deps) ? tripLinkTool(args, deps) : null;
     case "house_information":
       return text(buildLlmsFullTxt(deps.siteUrl, { onlineBooking: online }));
     case "booking_link": {
@@ -185,13 +359,18 @@ async function answer(message: z.output<typeof messageSchema>, client: string, d
           "Assistants can look things up and give the traveller a booking link, but can't book: the traveller sends the " +
           "request themselves (on the website, or on WhatsApp or by email) and the team confirms it. Booking direct with the " +
           `house comes first: ${policies.directPrice.value.charAt(0).toLowerCase()}${policies.directPrice.value.slice(1)} ` +
-          "Never quote a price that isn't on the house's own pages or booking sites.",
+          "Never quote a price that isn't on the house's own pages or booking sites." +
+          (tripsOffered(deps)
+            ? " Rides (bus, minivan, train): the trips tool lists them live with both prices, cash at reception (lower, " +
+              "the house's preference) and card online; trip_booking_link gives the traveller the card form with a departure " +
+              "chosen, where they agree to the terms and pay themself."
+            : ""),
       });
     }
     case "ping":
       return result(id, {});
     case "tools/list":
-      return result(id, { tools: tools(deps.onlineBooking()) });
+      return result(id, { tools: tools(deps.onlineBooking(), tripsOffered(deps)) });
     case "tools/call": {
       const name = message.params?.name;
       if (typeof name !== "string") return failure(id, -32602, "params.name is required");

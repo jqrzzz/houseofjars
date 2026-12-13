@@ -9,6 +9,11 @@
  * limits (a 6-hour hold by default, at most 2 active holds per email or
  * phone; beyond them a request is pending with no hold). The other hold cap,
  * a share of each room type's beds, is left to Shadow Check-in's own tests.
+ * It also implements the trips contract (docs/TRIPS_API.md): a small
+ * catalogue with cash prices in kip and baht, trip bookings with
+ * price_changed, terms_changed and unavailable, a stand-in for the payment
+ * company's page (/pay/trips/{id}, where the card is "held"), and the
+ * receipt, whose status a test moves on (setTripStatus) as the team would.
  *
  *   npm run fake-shadow            # http://127.0.0.1:4010 (FAKE_SHADOW_PORT to change)
  *
@@ -98,6 +103,130 @@ export const FAKE_ROOMS: readonly FakeRoom[] = [
   },
 ];
 
+/** A departure the fake sells, with its cash price at the house and its card price in US cents. */
+export interface FakeTripOption {
+  readonly id: string;
+  readonly label: string;
+  readonly pickup: string | null;
+  readonly departs: string;
+  readonly arrives: string | null;
+  readonly arrives_days: number;
+  readonly desk: { readonly amount: number; readonly currency: "LAK" | "THB" };
+  readonly price: number;
+}
+
+export interface FakeTripRoute {
+  readonly id: string;
+  readonly kind: string;
+  readonly region: string | null;
+  readonly from: string;
+  readonly to: string;
+  readonly note: string | null;
+  readonly options: readonly FakeTripOption[];
+}
+
+/**
+ * Test fixtures, not facts about the house: two routes in Laos (a minivan and
+ * a bus to Vang Vieng, a sleeping bus to Pakse with no pick-up time, arriving
+ * the next day) and one to Thailand priced in baht (satang).
+ */
+export const FAKE_TRIP_ROUTES: readonly FakeTripRoute[] = [
+  {
+    id: "a1d3e5f7-1b2c-4d3e-8f4a-5b6c7d8e9f01",
+    kind: "bus",
+    region: "Laos",
+    from: "Vientiane",
+    to: "Vang Vieng",
+    note: null,
+    options: [
+      {
+        id: "b2e4f6a8-2c3d-4e5f-9a6b-7c8d9e0fa102",
+        label: "Minivan",
+        pickup: "08:30",
+        departs: "09:00",
+        arrives: "11:00",
+        arrives_days: 0,
+        desk: { amount: 200_000, currency: "LAK" },
+        price: 1600,
+      },
+      {
+        id: "c3f5a7b9-3d4e-4f6a-8b7c-9d0e1fa2b303",
+        label: "VIP bus",
+        pickup: "13:00",
+        departs: "13:30",
+        arrives: "16:00",
+        arrives_days: 0,
+        desk: { amount: 180_000, currency: "LAK" },
+        price: 1400,
+      },
+    ],
+  },
+  {
+    id: "d4a6b8c0-4e5f-4a7b-9c8d-0e1f2a3b4c04",
+    kind: "bus",
+    region: "Laos",
+    from: "Vientiane",
+    to: "Pakse",
+    note: null,
+    options: [
+      {
+        id: "e5b7c9d1-5f6a-4b8c-8d9e-1f2a3b4c5d05",
+        label: "Sleeping bus",
+        pickup: null,
+        departs: "20:00",
+        arrives: "06:30",
+        arrives_days: 1,
+        desk: { amount: 300_000, currency: "LAK" },
+        price: 2400,
+      },
+    ],
+  },
+  {
+    id: "f6c8d0e2-6a7b-4c9d-9e0f-2a3b4c5d6e06",
+    kind: "bus",
+    region: "Thailand",
+    from: "Vientiane",
+    to: "Udon Thani",
+    note: "Crosses into Thailand: bring your passport.",
+    options: [
+      {
+        id: "a7d9e1f3-7b8c-4dae-8f1a-3b4c5d6e7f07",
+        label: "International bus",
+        pickup: "07:30",
+        departs: "08:00",
+        arrives: "10:30",
+        arrives_days: 0,
+        desk: { amount: 25_000, currency: "THB" },
+        price: 1300,
+      },
+    ],
+  },
+];
+
+const FAKE_TRIP_TERMS = [
+  "Your card is held when you book and charged only when the team confirms your seat.",
+  "Once your seat is confirmed, it can’t be cancelled, changed or refunded.",
+  "If the bus company cancels, the house gives your money back.",
+];
+
+const TRIP_BOOKING_KEYS = [
+  "client_ref",
+  "option_id",
+  "date",
+  "travellers",
+  "name",
+  "email",
+  "phone",
+  "staying",
+  "note",
+  "unit_price",
+  "terms_version",
+  "agree",
+  "return_url",
+] as const;
+
+export type FakeTripStatus = "pending" | "held" | "confirmed" | "declined" | "expired" | "lapsed" | "refunded";
+
 /**
  * open: answers as the contract says. The others answer every call with:
  * not_configured 503, rate_limited 429, server_error 500, malformed a 200
@@ -127,6 +256,25 @@ export interface FakeState {
   hourlyLimit: number;
   /** Milliseconds to wait before answering (to test timeouts). */
   delayMs: number;
+  /** Trips: "Sold on the website" (false: the catalogue answers online false, no routes). */
+  tripsOnline: boolean;
+  /** Trips: payments go to the test bank (the catalogue and receipts say "test": true). */
+  tripsTest: boolean;
+  /** Trips: the payment company can't be reached, so a new booking's payment.url is null. */
+  tripsPaymentDown: boolean;
+  /** Trips: who takes the card payment, and what the statement shows. */
+  tripSeller: { name: string | null; statement: string | null };
+  tripRules: {
+    cutoff_hours: number;
+    window_days: number;
+    max_travellers: number;
+    pay_minutes: number;
+    answer_minutes: number;
+    answer_from: string;
+    answer_until: string;
+  };
+  /** Trip bookings per key in any hour (the contract: 20). */
+  tripHourlyLimit: number;
 }
 
 export interface FakeBooking {
@@ -145,12 +293,26 @@ export interface FakeShadow {
   readonly bookings: Map<string, FakeBooking>;
   /** Inquiries received, by client_ref. */
   readonly inquiries: Map<string, Record<string, unknown>>;
+  /** Trip bookings received, by client_ref: the body, and the receipt as it stands now. */
+  readonly tripBookings: Map<string, { readonly request: Record<string, unknown>; readonly receipt: Record<string, unknown>; readonly at: number }>;
+  /** The terms' version now (it changes with setTripTerms). */
+  tripTermsVersion(): string;
   /** The website's counts received (Insights › Website), as "measure:value" → total. */
   readonly siteCounts: Map<string, number>;
   /** Takes beds for other guests on the nights [from, to), as a booking elsewhere would. */
   occupy(roomId: string, from: string, to: string, beds: number): void;
   /** The house changes a room's rate (null: no rate set), until reset. */
   setRate(roomId: string, rate: FakeRate | null): void;
+  /** The house changes a departure's card price in US cents (null: no longer sold online), until reset. */
+  setTripPrice(optionId: string, cents: number | null): void;
+  /** The house changes its terms (a new version), until reset. */
+  setTripTerms(lines: readonly string[]): void;
+  /** Moves a trip booking on, as the payment company or the team would; returns false for an unknown id. */
+  setTripStatus(
+    id: string,
+    status: FakeTripStatus,
+    more?: { decline?: { reason: string; note: string | null; suggest: { option_id: string; date: string } | null }; refunded?: number },
+  ): boolean;
   /** Back to an empty house, open, with the default settings. */
   reset(): void;
   close(): Promise<void>;
@@ -165,6 +327,20 @@ const defaults = (): FakeState => ({
   limits: { max_guests: 6, min_nights: 1, max_nights: 30, window_days: 365 },
   hourlyLimit: 30,
   delayMs: 0,
+  tripsOnline: true,
+  tripsTest: false,
+  tripsPaymentDown: false,
+  tripSeller: { name: "House of Jars Co., Ltd.", statement: "HOUSEOFJARS TRIPS" },
+  tripRules: {
+    cutoff_hours: 24,
+    window_days: 60,
+    max_travellers: 12,
+    pay_minutes: 30,
+    answer_minutes: 180,
+    answer_from: "08:00",
+    answer_until: "20:00",
+  },
+  tripHourlyLimit: 20,
 });
 
 const vientianeDay = new Intl.DateTimeFormat("en-CA", {
@@ -202,6 +378,8 @@ export async function startFakeShadow(
   const bookings = new Map<string, FakeBooking>();
   const inquiries = new Map<string, Record<string, unknown>>();
   const siteCounts = new Map<string, number>();
+  /** This server's own address, once it listens (the payment pages' links). */
+  let fakeUrl = "";
   /** Beds taken per room and night, by bookings here and elsewhere. */
   const taken = new Map<string, number>();
   const takenOn = (roomId: string, night: string) => taken.get(`${roomId}|${night}`) ?? 0;
@@ -214,6 +392,233 @@ export async function startFakeShadow(
   const rates = new Map<string, FakeRate | null>();
   const rateOf = (room: FakeRoom) => (rates.has(room.id) ? rates.get(room.id)! : room.rate);
   let referenceCount = 0;
+  const nextReference = () => {
+    referenceCount += 1;
+    let code = "";
+    for (let n = referenceCount * 7_919 + 104_729, i = 0; i < 6; i++, n = Math.floor(n / REFERENCE_ALPHABET.length)) {
+      code += REFERENCE_ALPHABET[n % REFERENCE_ALPHABET.length];
+    }
+    return code;
+  };
+
+  /* ---------- Trips (docs/TRIPS_API.md) ---------- */
+  const tripBookings: FakeShadow["tripBookings"] = new Map();
+  const tripById = new Map<string, { request: Record<string, unknown>; receipt: Record<string, unknown>; at: number }>();
+  const tripPrices = new Map<string, number | null>();
+  let tripTerms: readonly string[] = FAKE_TRIP_TERMS;
+  // The terms' version: 12 hex characters that change whenever a line does.
+  const termsVersion = () => {
+    let hash = 0x811c9dc5;
+    for (const char of tripTerms.join("\n")) hash = Math.imul(hash ^ char.charCodeAt(0), 0x01000193) >>> 0;
+    return (hash.toString(16).padStart(8, "0") + (tripTerms.length * 4099).toString(16).padStart(4, "0")).slice(0, 12);
+  };
+  const priceOf = (option: FakeTripOption) => (tripPrices.has(option.id) ? tripPrices.get(option.id)! : option.price);
+  const findTrip = (optionId: unknown) => {
+    for (const route of FAKE_TRIP_ROUTES) {
+      const option = route.options.find((candidate) => candidate.id === optionId);
+      if (option) return { route, option };
+    }
+    return null;
+  };
+  /** A wall-clock time in Vientiane (UTC+7 all year) as an instant. */
+  const vientianeInstant = (date: string, time: string) => Date.parse(`${date}T${time}:00+07:00`);
+  /** When the team's answer is due: answer_minutes counted only between answer_from and answer_until, Vientiane time. */
+  const answerBy = (from: number) => {
+    const rules = state.tripRules;
+    let left = rules.answer_minutes * 60_000;
+    let at = from;
+    for (let guard = 0; guard < 60 && left > 0; guard++) {
+      const day = vientianeDay.format(at);
+      const [open, close] = [vientianeInstant(day, rules.answer_from), vientianeInstant(day, rules.answer_until)];
+      if (at < open) at = open;
+      if (at >= close) {
+        at = vientianeInstant(plusDays(day, 1), rules.answer_from);
+        continue;
+      }
+      const step = Math.min(left, close - at);
+      at += step;
+      left -= step;
+    }
+    return new Date(at).toISOString().replace("Z", "+00:00").replace(/\.\d{3}\+/, "+");
+  };
+
+  function catalogue(): [number, unknown] {
+    const online = state.tripsOnline;
+    return [
+      200,
+      {
+        property: { name: "House of Jars", timezone: "Asia/Vientiane" },
+        online,
+        test: state.tripsTest,
+        currency: "USD",
+        rules: { ...state.tripRules },
+        pickup_place: "House of Jars reception",
+        seller: { ...state.tripSeller },
+        terms: { version: termsVersion(), lines: [...tripTerms] },
+        routes: online
+          ? FAKE_TRIP_ROUTES.map((route) => ({
+              ...route,
+              options: route.options
+                .filter((option) => priceOf(option) !== null)
+                .map((option) => ({ ...option, desk: { ...option.desk }, price: priceOf(option) })),
+            })).filter((route) => route.options.length > 0)
+          : [],
+      },
+    ];
+  }
+
+  /** The contract's body rules, by hand. */
+  function tripIssues(body: Record<string, unknown>): Issue[] {
+    const issues: Issue[] = [];
+    const keys = Object.keys(body);
+    const extras = keys.filter((k) => !(TRIP_BOOKING_KEYS as readonly string[]).includes(k));
+    if (extras.length > 0) issues.push({ field: "body", message: `Unrecognized keys: ${extras.map((k) => `"${k}"`).join(", ")}` });
+    for (const missing of TRIP_BOOKING_KEYS.filter((k) => !keys.includes(k))) {
+      issues.push({ field: missing, message: "Missing (send null for an empty optional field)." });
+    }
+    const text = (value: unknown, min: number, max: number) =>
+      typeof value === "string" && value === value.trim() && value.length >= min && value.length <= max;
+    const nullOr = (value: unknown, ok: (v: unknown) => boolean) => value === null || ok(value);
+    if (!isUuid(body.client_ref)) issues.push({ field: "client_ref", message: "Must be a UUID." });
+    const found = findTrip(body.option_id);
+    if (!isUuid(body.option_id) || !found) issues.push({ field: "option_id", message: "Unknown option." });
+    if (!Number.isInteger(body.travellers) || (body.travellers as number) < 1 || (body.travellers as number) > state.tripRules.max_travellers) {
+      issues.push({ field: "travellers", message: `travellers must be 1 to ${state.tripRules.max_travellers}.` });
+    }
+    if (!isRealDate(body.date)) issues.push({ field: "date", message: "date must be a date (YYYY-MM-DD)." });
+    else if (found) {
+      const date = body.date as string;
+      const at = vientianeInstant(date, found.option.pickup ?? found.option.departs);
+      if (date <= today()) issues.push({ field: "date", message: "No same-day bookings, or the date is past." });
+      else if (at - now() < state.tripRules.cutoff_hours * 3_600_000) issues.push({ field: "date", message: "Too close to the departure." });
+      else if (date > plusDays(today(), state.tripRules.window_days)) issues.push({ field: "date", message: "Beyond the window." });
+    }
+    if (!text(body.name, 1, 120)) issues.push({ field: "name", message: "1 to 120 characters, trimmed." });
+    const email = (v: unknown) => typeof v === "string" && v === v.trim() && v.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    if (!email(body.email)) issues.push({ field: "email", message: "A valid email is required." });
+    if (!nullOr(body.phone, (v) => text(v, 5, 40))) issues.push({ field: "phone", message: "5 to 40 characters or null." });
+    if (!(body.staying === null || typeof body.staying === "boolean")) issues.push({ field: "staying", message: "true, false or null." });
+    if (!nullOr(body.note, (v) => text(v, 1, 500))) issues.push({ field: "note", message: "Up to 500 characters or null." });
+    if (!Number.isInteger(body.unit_price) || (body.unit_price as number) <= 0) issues.push({ field: "unit_price", message: "A positive whole number." });
+    if (typeof body.terms_version !== "string" || body.terms_version.length === 0) issues.push({ field: "terms_version", message: "Required." });
+    if (body.agree !== true) issues.push({ field: "agree", message: "Must be true." });
+    if (!(typeof body.return_url === "string" && /^https?:\/\/\S+$/.test(body.return_url) && body.return_url.length <= 500)) {
+      issues.push({ field: "return_url", message: "An http(s) address of at most 500 characters." });
+    }
+    return issues;
+  }
+
+  const payUrl = (id: string) => `${fakeUrl}/pay/trips/${id}`;
+
+  function tripBooking(body: Record<string, unknown>): [number, unknown] {
+    if (!state.tripsOnline) return [503, { error: "not_configured" }];
+    const issues = tripIssues(body);
+    if (issues.length > 0) return [400, { error: "invalid_request", issues }];
+
+    const repeat = tripBookings.get(body.client_ref as string);
+    if (repeat) {
+      // A payment page is opened again if the booking still waits for one.
+      const payment = repeat.receipt.payment as { url: string | null } | null;
+      if (repeat.receipt.status === "pending" && payment && payment.url === null && !state.tripsPaymentDown) {
+        payment.url = payUrl(repeat.receipt.id as string);
+      }
+      return [200, repeat.receipt];
+    }
+
+    const hourAgo = now() - 3_600_000;
+    if ([...tripBookings.values()].filter((booking) => booking.at > hourAgo).length >= state.tripHourlyLimit) {
+      return [429, { error: "rate_limited" }];
+    }
+    const { route, option } = findTrip(body.option_id)!;
+    const price = priceOf(option);
+    if (price === null) return [409, { error: "unavailable" }];
+    if (body.terms_version !== termsVersion()) return [409, { error: "terms_changed" }];
+    if (body.unit_price !== price) return [409, { error: "price_changed", unit_price: price }];
+
+    const id = randomUUID();
+    const travellers = body.travellers as number;
+    const receipt: Record<string, unknown> = {
+      id,
+      reference: `HOJ-T${nextReference().slice(1)}`,
+      status: "pending",
+      test: state.tripsTest,
+      trip: {
+        kind: route.kind,
+        from: route.from,
+        to: route.to,
+        label: option.label,
+        date: body.date,
+        pickup: option.pickup,
+        departs: option.departs,
+        arrives: option.arrives,
+        arrives_days: option.arrives_days,
+        pickup_place: "House of Jars reception",
+        travellers,
+      },
+      money: {
+        currency: "USD",
+        unit_price: price,
+        total: price * travellers,
+        charged: 0,
+        refunded: 0,
+        desk: { ...option.desk },
+      },
+      payment: {
+        url: state.tripsPaymentDown ? null : payUrl(id),
+        expires_at: new Date(now() + state.tripRules.pay_minutes * 60_000).toISOString().replace(/\.\d{3}Z$/, "+00:00"),
+      },
+      answer_by: null,
+      decline: null,
+    };
+    const stored = { request: body, receipt, at: now() };
+    tripBookings.set(body.client_ref as string, stored);
+    tripById.set(id, stored);
+    return [201, receipt];
+  }
+
+  function moveTrip(
+    id: string,
+    status: FakeTripStatus,
+    more: { decline?: { reason: string; note: string | null; suggest: { option_id: string; date: string } | null }; refunded?: number } = {},
+  ): boolean {
+    const stored = tripById.get(id);
+    if (!stored) return false;
+    const receipt = stored.receipt;
+    const money = receipt.money as { total: number; charged: number; refunded: number };
+    receipt.status = status;
+    if (status !== "pending") receipt.payment = null;
+    receipt.answer_by = status === "held" ? answerBy(now()) : null;
+    if (status === "confirmed") money.charged = money.total;
+    if (status === "refunded") money.refunded = more.refunded ?? money.charged;
+    if (status === "confirmed" && more.refunded) money.refunded = more.refunded;
+    receipt.decline = status === "declined" ? (more.decline ?? { reason: "full", note: null, suggest: null }) : null;
+    return true;
+  }
+
+  /** The payment company's page, as a stand-in: holding the card sends the guest back to the website. */
+  function paymentPage(id: string): [number, string] {
+    const stored = tripById.get(id);
+    if (!stored) return [404, "<!doctype html><title>Not found</title><p>No such payment.</p>"];
+    const money = stored.receipt.money as { total: number };
+    const trip = stored.receipt.trip as { from: string; to: string; date: string };
+    const dollars = `$${(money.total / 100).toFixed(money.total % 100 === 0 ? 0 : 2)}`;
+    return [
+      200,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fake payment page</title></head><body>
+<h1>Fake payment page</h1>
+<p>A stand-in for the payment company: ${trip.from} to ${trip.to}, ${trip.date}. Hold ${dollars} on your card (nothing is charged).</p>
+<form method="post" action="/pay/trips/${id}"><button type="submit">Hold my card</button></form>
+</body></html>`,
+    ];
+  }
+
+  function holdCard(id: string): [number, string, string | null] {
+    const stored = tripById.get(id);
+    if (!stored) return [404, "No such payment.", null];
+    if (stored.receipt.status === "pending") moveTrip(id, "held");
+    const back = String(stored.request.return_url);
+    return [303, "", `${back}${back.includes("?") ? "&" : "?"}trip=${id}`];
+  }
 
   const today = () => vientianeDay.format(now());
 
@@ -382,11 +787,7 @@ export async function startFakeShadow(
     ).length;
     const held = pending && holding < state.holdsPerContact;
     if (!pending || held) take(room.id, nightsOf(from, to), guests);
-    referenceCount += 1;
-    let code = "";
-    for (let n = referenceCount * 7_919 + 104_729, i = 0; i < 6; i++, n = Math.floor(n / REFERENCE_ALPHABET.length)) {
-      code += REFERENCE_ALPHABET[n % REFERENCE_ALPHABET.length];
-    }
+    const code = nextReference();
     const response = {
       id: randomUUID(),
       reference: `HOJ-${code}`,
@@ -440,8 +841,16 @@ export async function startFakeShadow(
   async function answer(request: IncomingMessage): Promise<[number, unknown]> {
     const url = new URL(request.url ?? "/", "http://fake-shadow");
     const route = `${request.method} ${url.pathname}`;
-    const known = ["GET /api/public/availability", "POST /api/public/booking-requests", "POST /api/public/inquiries", "POST /api/public/site-counts"];
-    if (!known.includes(route)) return [404, { error: "not_found" }];
+    const known = [
+      "GET /api/public/availability",
+      "POST /api/public/booking-requests",
+      "POST /api/public/inquiries",
+      "POST /api/public/site-counts",
+      "GET /api/public/trips",
+      "POST /api/public/trip-bookings",
+    ];
+    const tripStatus = /^GET \/api\/public\/trip-bookings\/([^/]+)$/.exec(route);
+    if (!known.includes(route) && !tripStatus) return [404, { error: "not_found" }];
 
     if (state.mode === "not_configured") return [503, { error: "not_configured" }];
     if (request.headers.authorization !== `Bearer ${key}`) return [401, { error: "unauthorized" }];
@@ -450,6 +859,11 @@ export async function startFakeShadow(
     if (state.mode === "malformed") return [route.startsWith("GET") ? 200 : 201, { ok: true }];
 
     if (route === "GET /api/public/availability") return availability(url.searchParams);
+    if (route === "GET /api/public/trips") return catalogue();
+    if (tripStatus) {
+      const stored = tripById.get(decodeURIComponent(tripStatus[1]!));
+      return stored ? [200, stored.receipt] : [404, { error: "not_found" }];
+    }
 
     if (state.mode === "too_large" && route.includes("booking")) return [413, { error: "payload_too_large" }];
     const body = await readBody(request);
@@ -459,10 +873,22 @@ export async function startFakeShadow(
     }
     const json = body.json as Record<string, unknown>;
     if (route === "POST /api/public/site-counts") return siteCount(json);
+    if (route === "POST /api/public/trip-bookings") return tripBooking(json);
     return route === "POST /api/public/booking-requests" ? bookingRequest(json) : inquiry(json);
   }
 
   async function handle(request: IncomingMessage, response: ServerResponse) {
+    // The payment company's page: no key, HTML, as a guest's browser sees it.
+    const pay = /^\/pay\/trips\/([^/?]+)/.exec(request.url ?? "");
+    if (pay) {
+      for await (const chunk of request) void chunk;
+      const id = decodeURIComponent(pay[1]!);
+      const [status, html, location] = request.method === "POST" ? holdCard(id) : [...paymentPage(id), null];
+      calls.push({ method: request.method ?? "", path: request.url ?? "", status });
+      response.writeHead(status, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", ...(location ? { location } : {}) });
+      response.end(html);
+      return;
+    }
     const [status, body] = await answer(request);
     if (state.delayMs > 0) await new Promise((resolve) => setTimeout(resolve, state.delayMs));
     calls.push({ method: request.method ?? "", path: request.url ?? "", status });
@@ -479,15 +905,25 @@ export async function startFakeShadow(
   await new Promise<void>((resolve) => server.listen(options.port ?? 0, options.host ?? "127.0.0.1", resolve));
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : options.port;
+  fakeUrl = `http://${options.host ?? "127.0.0.1"}:${port}`;
 
   return {
-    url: `http://${options.host ?? "127.0.0.1"}:${port}`,
+    url: fakeUrl,
     key,
     state,
     calls,
     bookings,
     inquiries,
     siteCounts,
+    tripBookings,
+    tripTermsVersion: termsVersion,
+    setTripPrice(optionId, cents) {
+      tripPrices.set(optionId, cents);
+    },
+    setTripTerms(lines) {
+      tripTerms = [...lines];
+    },
+    setTripStatus: moveTrip,
     occupy(roomId, from, to, beds) {
       take(roomId, nightsOf(from, to), beds);
     },
@@ -502,6 +938,10 @@ export async function startFakeShadow(
       siteCounts.clear();
       taken.clear();
       rates.clear();
+      tripBookings.clear();
+      tripById.clear();
+      tripPrices.clear();
+      tripTerms = FAKE_TRIP_TERMS;
     },
     close() {
       server.closeAllConnections();
