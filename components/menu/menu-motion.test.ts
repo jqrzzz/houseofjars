@@ -95,6 +95,17 @@ describe("the menu card's stylesheets", () => {
     const turning = rules(read(sheets[0]!)).find((rule) => rule.selector === ".card[data-turning]");
     expect(turning?.declarations).toContainEqual(["perspective", `${TURN_PERSPECTIVE_PX}px`]);
   });
+
+  it("keeps the side that waits out of Chrome's layout shifts: transparent on screen only, and never hidden from find-in-page", () => {
+    // Chrome measures a box with content-visibility: hidden at the size it last painted, so the café side slipping in
+    // behind breakfast on hydration would count as a shift of the whole side (smoke's menuLayoutShifts is the real check).
+    const waiting = rules(read(sheets[0]!)).filter((rule) => rule.selector === ".card[data-turn] .wrap[hidden]");
+    const setting = (property: string) => waiting.filter((rule) => rule.declarations.some(([name]) => name === property));
+    // Under @media screen alone: on paper both sides show, whichever one the phone was showing.
+    expect(setting("opacity").map((rule) => ({ at: rule.at, declarations: rule.declarations }))).toEqual([{ at: ["@media screen"], declarations: [["opacity", "0"]] }]);
+    // The words inside would inherit visibility: hidden, and find-in-page passes over hidden words.
+    expect(setting("visibility")).toEqual([]);
+  });
 });
 
 describe("the turn's timing", () => {
