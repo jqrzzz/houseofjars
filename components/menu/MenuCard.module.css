@@ -147,10 +147,26 @@
 /*
  * The side waiting behind the one shown keeps no height (content-visibility
  * skips its contents): it never covers the side shown, so taps reach that
- * side, and on hydration it never slides into view as a layout shift.
+ * side.
  */
 .card[data-turn] .wrap[hidden] {
   align-self: start;
+}
+
+/*
+ * On screen it is fully transparent as well, though nothing of it is drawn
+ * either way. Chrome goes on measuring a box hidden like this at the size it
+ * last painted, so on hydration the café side, slipping in behind breakfast,
+ * counted as a whole side moving into view: a layout shift of 0.15 on a
+ * 390 x 844 phone, with not a pixel changed. Chrome leaves transparent boxes
+ * out of that measure. Not visibility: hidden: the words inside would inherit
+ * it, and find-in-page passes over hidden words. Not on paper, where both
+ * sides show (below).
+ */
+@media screen {
+  .card[data-turn] .wrap[hidden] {
+    opacity: 0;
+  }
 }
 
 /* The eye's distance for a turn (TURN_PERSPECTIVE_PX); turn.ts sets where it looks from. */
