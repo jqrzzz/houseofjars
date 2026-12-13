@@ -97,8 +97,9 @@ export default function PrivacyPage() {
                 We use these only to book your seat with the bus or train company, answer you and send your ticket and
                 receipt. You then pay on the page of our payment company, Stripe, which holds your card until the team
                 confirms your seat. Your card details go straight to Stripe: they never touch this website, and the team
-                never sees them. Stripe handles them under its own privacy policy. The page you come back to shows only
-                your trip and its booking reference, never your name or contact details.
+                never sees your card number. For your receipt the house keeps only the kind of card and its last four
+                digits. Stripe handles your card details under its own privacy policy. The page you come back to shows
+                only your trip and its booking reference, never your name or contact details.
               </p>
             </>
           ) : null}
@@ -205,6 +206,13 @@ export default function PrivacyPage() {
       <Block id="retention" title="How long we keep it">
         <Prose>
           <p>{privacy.retention.value}</p>
+          {online ? (
+            <p>
+              For a trip booked by card: if your seat is not confirmed, we delete your details within 90 days. For a
+              confirmed trip we keep the booking for our accounts, and remove your name, your contact details and the
+              card’s last four digits one year after the day of travel. You can ask us to remove them sooner.
+            </p>
+          ) : null}
         </Prose>
       </Block>
 

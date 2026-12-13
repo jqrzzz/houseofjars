@@ -42,6 +42,10 @@ describe("the privacy notice", () => {
     expect(text).toContain("The departure, the date, the number of travellers, the price you were shown and the terms you agreed to.");
     expect(text).toContain("Your card details go straight to Stripe: they never touch this website");
     expect(text).toContain("Stripe takes card payments for trips booked by card");
+    expect(text).toContain("the team never sees your card number. For your receipt the house keeps only the kind of card and its last four digits.");
+    // Shadow Check-in's own periods (its trips clean-up): 30 and 90 days unconfirmed, a year after travel once confirmed.
+    expect(text).toContain("if your seat is not confirmed, we delete your details within 90 days");
+    expect(text).toContain("one year after the day of travel");
     const offline = notice(false);
     expect(offline).not.toContain("Stripe");
     expect(offline).not.toContain("by card");
