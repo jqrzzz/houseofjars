@@ -5,8 +5,10 @@ import type { FieldIssue, ShadowTripBooking, TripCatalogue, TripReceipt } from "
 /*
  * The website's three calls to Shadow Check-in's trips API, with the
  * property's inbound key (server side only): Bearer key, a 10-second timeout
- * (the routes give a booking 20), never cached. None throws: every answer maps to a result the routes turn
- * into a calm message for the guest.
+ * (the routes give a booking 20), never cached (a page built ahead of time
+ * keeps the answer for as long as the page itself lasts: `timed`). None
+ * throws: every answer maps to a result the routes turn into a calm message
+ * for the guest.
  */
 
 /**
@@ -35,6 +37,13 @@ export interface ShadowCallDeps {
   readonly timeoutMs?: number;
   /** Payments to a test bank are offered only where allowed (lib/trips/config.ts). */
   readonly testAllowed?: boolean;
+  /**
+   * For a page or a file built ahead of time and built again on its own timer
+   * (lib/trips/published.ts): the lookup carries no cache setting, so it is
+   * made once each time the page is built and the page stays one that is
+   * built ahead of time. Everywhere else the answer is never cached.
+   */
+  readonly timed?: boolean;
   readonly log?: (message: string) => void;
 }
 
@@ -49,7 +58,7 @@ async function call(path: string, init: RequestInit, deps: ShadowCallDeps, what:
       ...init,
       headers: { ...init.headers, authorization: `Bearer ${deps.config.key}` },
       signal: AbortSignal.timeout(deps.timeoutMs ?? 10_000),
-      cache: "no-store",
+      ...(deps.timed ? {} : { cache: "no-store" as const }),
     });
   } catch (error) {
     log(deps, `[trips] Shadow unreachable for ${what}: ${error instanceof Error ? error.name : "unknown error"}`);

@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { startFakeShadow, type FakeShadow } from "@/test/fake-shadow";
+import { FAKE_TRIP_ROUTES, startFakeShadow, type FakeShadow } from "@/test/fake-shadow";
 import { createAvailabilityCache } from "../booking/cache";
 import { createLookupLimiters } from "../booking/limits";
 import { addDays } from "../dates";
 import { createRateLimiter } from "../rate-limit";
+import { createCatalogueCache } from "../trips/cache";
+import { createCatalogueLimiters } from "../trips/limits";
 import { bookingLink, createMcpHandler, methodNotAllowed, PROTOCOL_VERSIONS, type McpDeps } from "./mcp";
 
 const siteUrl = "https://thehouseofjars.com";
@@ -152,6 +154,136 @@ describe("the MCP server for AI assistants", () => {
   });
 });
 
+describe("rides for AI assistants", () => {
+  // Sunday 13 December 2026, midday in Vientiane.
+  const TRIPS_NOW = Date.UTC(2026, 11, 13, 5);
+  const minivan = FAKE_TRIP_ROUTES[0]!.options[0]!;
+  const sleeper = FAKE_TRIP_ROUTES[1]!.options[0]!;
+  let rides: FakeShadow;
+  beforeAll(async () => {
+    rides = await startFakeShadow({ now: () => TRIPS_NOW });
+  });
+  afterAll(async () => {
+    await rides.close();
+  });
+
+  function tripsHandler(options: { tripsByCard?: boolean; configured?: boolean; perInstance?: number } = {}) {
+    const limiters = createCatalogueLimiters(() => TRIPS_NOW);
+    return handler({
+      online: true,
+      tripsByCard: () => options.tripsByCard ?? true,
+      trips: {
+        config: () => (options.configured === false ? null : { apiUrl: rides.url, key: rides.key }),
+        lookup: {
+          cache: createCatalogueCache(() => TRIPS_NOW),
+          limiters:
+            options.perInstance === 0 ? { perInstance: { take: () => ({ allowed: false, retryAfterSeconds: 60 }) } } : limiters,
+          testAllowed: () => false,
+        },
+        now: () => TRIPS_NOW,
+      },
+    });
+  }
+  const tool = async (h: ReturnType<typeof handler>, name: string, args: Record<string, unknown>) =>
+    (await rpc(await h(call("tools/call", { name, arguments: args })))).result!;
+
+  it("offers the trips tools only when rides are sold by card, and they only read", async () => {
+    const names = async (h: ReturnType<typeof handler>) =>
+      ((await rpc(await h(call("tools/list")))).result!.tools as { name: string }[]).map((t) => t.name);
+    expect(await names(tripsHandler())).toEqual(["house_information", "check_availability", "booking_link", "trips", "trip_booking_link"]);
+    expect(await names(tripsHandler({ tripsByCard: false }))).toEqual(["house_information", "check_availability", "booking_link"]);
+    expect(await names(handler({ online: true }))).toEqual(["house_information", "check_availability", "booking_link"]);
+    const listed = (await rpc(await tripsHandler()(call("tools/list")))).result!.tools as { name: string; annotations: Record<string, boolean> }[];
+    for (const t of listed.filter((t) => t.name.startsWith("trip"))) expect(t.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false });
+    // Not offered, not answered.
+    expect((await rpc(await tripsHandler({ tripsByCard: false })(call("tools/call", { name: "trips", arguments: {} })))).error!.code).toBe(-32602);
+  });
+
+  it("mentions the rides in its instructions only when it offers them", async () => {
+    const instructions = async (h: ReturnType<typeof handler>) =>
+      (await rpc(await h(call("initialize", { protocolVersion: "2025-06-18" })))).result!.instructions as string;
+    expect(await instructions(tripsHandler())).toContain("trip_booking_link");
+    expect(await instructions(handler())).not.toContain("trip");
+  });
+
+  it("lists the rides live, with both prices and their links, and keeps to one destination when asked", async () => {
+    const all = await tool(tripsHandler(), "trips", {});
+    expect(all.isError).toBe(false);
+    const text = toolText(all);
+    expect(text).toContain("## Laos");
+    expect(text).toContain("Cash at reception ₭200,000; by card $16.");
+    expect(text).toContain(`${siteUrl}/trips?option=${minivan.id}#card`);
+    expect(text).toContain("Anyone can book, not only guests staying at the house.");
+    const pakse = toolText(await tool(tripsHandler(), "trips", { to: "pakse" }));
+    expect(pakse).toContain("Vientiane to Pakse");
+    expect(pakse).not.toContain("Vientiane to Vang Vieng");
+    expect((await tool(tripsHandler(), "trips", { from: "x" })).isError).toBe(true);
+  });
+
+  it("answers calmly, with the team's ways, when the rides can't be read", async () => {
+    for (const h of [tripsHandler({ configured: false }), tripsHandler({ perInstance: 0 })]) {
+      const reply = await tool(h, "trips", {});
+      expect(reply.isError).toBe(false);
+      expect(toolText(reply)).toMatch(/https:\/\/wa\.me\/\d+/);
+      expect(toolText(reply)).not.toContain("₭");
+    }
+    expect(toolText(await tool(tripsHandler({ perInstance: 0 }), "trip_booking_link", { option_id: minivan.id }))).toContain("try again in a minute");
+  });
+
+  it("gives the card form with a departure, date and travellers chosen, with both prices for them, the rules and the terms", async () => {
+    const reply = await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, date: "2026-12-20", travellers: 2 });
+    expect(reply.isError).toBe(false);
+    const text = toolText(reply);
+    expect(text.split("\n")[0]).toBe(
+      `Booking link (the card form with this departure, the date and the travellers chosen): ${siteUrl}/trips?option=${minivan.id}&date=2026-12-20&travellers=2#card`,
+    );
+    expect(text).toContain("- Route: Vientiane to Vang Vieng");
+    expect(text).toContain("- Departure: Minivan. Pick-up 08:30, departs 09:00, arrives about 11:00 (Asia/Vientiane time)");
+    expect(text).toContain("- Pick-up place: House of Jars reception");
+    expect(text).toContain("- Cash at reception: ₭400,000 for 2 travellers (₭200,000 each).");
+    expect(text).toContain("- By card online: $32 for 2 travellers ($16 each), in US dollars.");
+    expect(text).toContain("The terms the traveller agrees to before paying, word for word:");
+    expect(text).toContain("the traveller opens the link, reads the terms, agrees and pays themself");
+  });
+
+  it("leaves the date to the traveller when none is given, and says which dates can be booked", async () => {
+    const text = toolText(await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id }));
+    expect(text).toContain(`${siteUrl}/trips?option=${minivan.id}#card`);
+    expect(text).toContain("- Date: not chosen; the traveller chooses it on the form. The first date this departure can be booked by card is 2026-12-15; the last is 2027-02-11.");
+  });
+
+  it("explains a date the house can't take, and offers the link without it", async () => {
+    for (const date of ["2026-12-13", "2026-12-14", "2027-03-01"]) {
+      const reply = await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, date });
+      expect(reply.isError).toBe(false);
+      const text = toolText(reply);
+      expect(text).toContain(`${date} can't be booked by card for this departure: a seat must be booked at least 24 hours before the pick-up`);
+      expect(text).toContain("The first date this departure can be booked by card is 2026-12-15; the last is 2027-02-11.");
+      expect(text).toContain(`${siteUrl}/trips?option=${minivan.id}#card`);
+    }
+    // The sleeping bus leaves at 20:00: tomorrow evening is more than 24 hours away.
+    expect(toolText(await tool(tripsHandler(), "trip_booking_link", { option_id: sleeper.id, date: "2026-12-14" }))).toMatch(/^Booking link/);
+  });
+
+  it("refuses a departure it doesn't know and too many travellers, inventing nothing", async () => {
+    const unknown = await tool(tripsHandler(), "trip_booking_link", { option_id: "00000000-0000-4000-8000-000000000000" });
+    expect(unknown.isError).toBe(true);
+    expect(toolText(unknown)).toContain("No departure with the id 00000000-0000-4000-8000-000000000000 is sold by card just now.");
+    expect(toolText(unknown)).not.toContain("₭");
+    const group = toolText(await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, travellers: 20 }));
+    expect(group).toContain("Card booking takes 1 to 12 travellers.");
+    // The link for fewer travellers keeps a date the house takes, and drops one it doesn't.
+    const groupLater = toolText(await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, date: "2026-12-20", travellers: 20 }));
+    expect(groupLater).toContain(`${siteUrl}/trips?option=${minivan.id}&date=2026-12-20#card`);
+    const groupToday = toolText(await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, date: "2026-12-13", travellers: 20 }));
+    expect(groupToday).toContain(`${siteUrl}/trips?option=${minivan.id}#card`);
+    expect(groupToday).not.toContain("date=");
+    expect((await tool(tripsHandler(), "trip_booking_link", { option_id: "not-a-uuid" })).isError).toBe(true);
+    expect((await tool(tripsHandler(), "trip_booking_link", { option_id: minivan.id, date: "20/12/2026" })).isError).toBe(true);
+    expect((await tool(tripsHandler(), "trip_booking_link", {})).isError).toBe(true);
+  });
+});
+
 describe("the API description", async () => {
   const { openApiDocument } = await import("./openapi");
 
@@ -163,5 +295,19 @@ describe("the API description", async () => {
     expect(JSON.stringify(document)).not.toContain("/api/inquiry");
     expect(document.paths["/api/availability"].get.description).toContain("not_configured");
     expect(openApiDocument(siteUrl, true).paths["/api/mcp"].post.description).toContain("check_availability");
+    expect(JSON.stringify(document)).not.toContain("/api/trips");
+    expect(document).not.toHaveProperty("components");
+  });
+
+  it("describes the rides, read-only, and the link to book one, only when rides are sold by card", () => {
+    const document = openApiDocument(siteUrl, true, true);
+    expect(Object.keys(document.paths)).toEqual(["/api/availability", "/api/trips", "/api/mcp"]);
+    const trips = (document.paths as Record<string, { get?: { responses: Record<string, unknown> } }>)["/api/trips"]!;
+    expect(Object.keys(trips)).toEqual(["get"]);
+    expect(JSON.stringify(trips.get!.responses["200"])).toContain("#/components/schemas/ClosedTripCatalogue");
+    expect(document.info.description).toContain(`${siteUrl}/trips?option=<departure id>&date=YYYY-MM-DD&travellers=N#card`);
+    expect(document.paths["/api/mcp"].post.description).toContain("trip_booking_link");
+    expect(JSON.stringify(document)).not.toContain("/api/trips/booking");
+    expect(JSON.stringify(document)).not.toMatch(/mark-?up|%/i);
   });
 });

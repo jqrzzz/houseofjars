@@ -8,8 +8,10 @@ import { bathrooms } from "@/content/stay";
 import { isA, typesOf, validateJsonLd } from "@/test/schema-org";
 import { collectFacts, factsMentionedIn } from "./content-audit";
 import { allPages, findPage } from "./pages";
-import { absoluteUrl } from "./site";
+import { absoluteUrl, pages } from "./site";
 import { COUNTRY_CODES, LANGUAGE_CODES, pageJsonLd } from "./structured-data";
+import { deskMajorUnits } from "./trips/flow";
+import type { OpenCatalogue, TripOption } from "./trips/types";
 
 type Node = Record<string, unknown>;
 
@@ -181,5 +183,101 @@ describe("what an assistant can do for a guest", () => {
     expect(target.urlTemplate).toMatch(
       new RegExp(`^${absoluteUrl("/book").replace(/[.?]/g, "\\$&")}\\?check_in=\\{check_in\\}&check_out=\\{check_out\\}&guests=\\{guests\\}`),
     );
+  });
+});
+
+describe("the rides on /trips", () => {
+  const option = (more: Partial<TripOption>): TripOption => ({
+    id: "b2e4f6a8-2c3d-4e5f-9a6b-7c8d9e0fa102",
+    label: "Minivan",
+    pickup: "08:30",
+    departs: "09:00",
+    arrives: "11:00",
+    arrives_days: 0,
+    desk: { amount: 200_000, currency: "LAK" },
+    price: 1600,
+    ...more,
+  });
+  const trips: OpenCatalogue = {
+    online: true,
+    test: false,
+    timezone: "Asia/Vientiane",
+    rules: { cutoff_hours: 24, window_days: 60, max_travellers: 12, pay_minutes: 30, answer_minutes: 180, answer_from: "08:00", answer_until: "20:00" },
+    pickup_place: "House of Jars reception",
+    seller: { name: null, statement: null },
+    terms: { version: "0123456789ab", lines: ["One."] },
+    routes: [
+      { id: "a1d3e5f7-1b2c-4d3e-8f4a-5b6c7d8e9f01", kind: "bus", region: "Laos", from: "Vientiane", to: "Vang Vieng", note: null, options: [option({})] },
+      {
+        id: "d4a6b8c0-4e5f-4a7b-9c8d-0e1f2a3b4c04",
+        kind: "train",
+        region: "Laos",
+        from: "Vientiane",
+        to: "Luang Prabang",
+        note: null,
+        options: [option({ id: "e5b7c9d1-5f6a-4b8c-8d9e-1f2a3b4c5d05", label: "Second class", pickup: null, departs: "20:00", arrives: "06:30", arrives_days: 1, desk: { amount: 32_050, currency: "THB" }, price: 1650 })],
+      },
+      { id: "f6c8d0e2-6a7b-4c9d-9e0f-2a3b4c5d6e06", kind: null, region: null, from: "Vientiane", to: "Buddha Park", note: "Half a day.", options: [option({ id: "a7d9e1f3-7b8c-4dae-8f1a-3b4c5d6e7f07", label: "Tuk-tuk", desk: { amount: 350_000, currency: "VND" }, price: 900 })] },
+    ],
+  };
+  const tripsPage = findPage(pages.trips.path);
+  const graph = pageJsonLd(tripsPage, { trips })["@graph"] as Node[];
+  const [rides] = nodeOfType(graph, "ItemList").filter((node) => node["@type"] === "ItemList");
+  const items = (rides!.itemListElement as Node[]).map((element) => element.item as Node);
+
+  it("is valid schema.org, and the page names the list as its main subject", () => {
+    expect(validateJsonLd(pageJsonLd(tripsPage, { trips }))).toEqual([]);
+    expect(nodeOfType(graph, "WebPage")[0]!.mainEntity).toEqual({ "@id": absoluteUrl(`${pages.trips.path}#rides`) });
+    expect(rides).toMatchObject({ "@id": absoluteUrl(`${pages.trips.path}#rides`), numberOfItems: 3 });
+    expect((rides!.itemListElement as Node[]).map((element) => element.position)).toEqual([1, 2, 3]);
+  });
+
+  it("gives every departure its kind, origin, destination and times", () => {
+    expect(items.map((item) => item["@type"])).toEqual(["BusTrip", "TrainTrip", "Trip"]);
+    expect(items[0]).toMatchObject({
+      name: "Vientiane to Vang Vieng, Minivan",
+      tripOrigin: { "@type": "Place", name: "Vientiane" },
+      itinerary: { "@type": "Place", name: "Vang Vieng" },
+      departureTime: "09:00:00",
+      arrivalTime: "11:00:00",
+    });
+    expect(items[0]!.description).toBe("Pick-up 08:30, departs 09:00, arrives about 11:00 (Asia/Vientiane time). Pick-up: House of Jars reception.");
+    // An arrival the next day can't be said with a bare time: the description says it.
+    expect(items[1]).not.toHaveProperty("arrivalTime");
+    expect(items[1]!.description).toContain("arrives about 06:30 the next day");
+  });
+
+  it("offers each departure two ways, cash at the house and card online, in major units", () => {
+    const offers = items.map((item) => item.offers as Node[]);
+    expect(offers[0]).toEqual([
+      expect.objectContaining({ "@type": "Offer", name: "Cash at reception", price: 200_000, priceCurrency: "LAK", seller: { "@id": expect.stringMatching(/#hostel$/) } }),
+      expect.objectContaining({
+        "@type": "Offer",
+        name: "By card online",
+        price: 16,
+        priceCurrency: "USD",
+        url: absoluteUrl("/trips?option=b2e4f6a8-2c3d-4e5f-9a6b-7c8d9e0fa102#card"),
+      }),
+    ]);
+    expect(offers[1]!.map((offer) => [offer.price, offer.priceCurrency])).toEqual([[320.5, "THB"], [16.5, "USD"]]);
+    expect(offers[2]!.map((offer) => [offer.price, offer.priceCurrency])).toEqual([[350_000, "VND"], [9, "USD"]]);
+    expect(deskMajorUnits({ amount: 4_000_000, currency: "KHR" })).toBe(40_000);
+    expect(deskMajorUnits({ amount: 1250, currency: "USD" })).toBe(12.5);
+    expect(JSON.stringify(graph)).not.toMatch(/%|mark-?up/i);
+  });
+
+  it("says once what the two prices mean, and when the catalogue is a test", () => {
+    expect(rides!.description).toMatch(/^Every ride has two prices for one traveller\. Cash at reception is the lower price/);
+    expect(rides!.description).not.toContain("no money moves");
+    // Said on the list, not thirty times over on the offers.
+    expect(items.flatMap((item) => item.offers as Node[]).some((offer) => "description" in offer)).toBe(false);
+    const test = pageJsonLd(tripsPage, { trips: { ...trips, test: true } })["@graph"] as Node[];
+    expect(test.at(-1)!.description).toMatch(/^A test: card payments go to a test bank and no money moves\. Every ride has two prices/);
+  });
+
+  it("leaves the graph exactly as it was without rides, and on every other page", () => {
+    expect(pageJsonLd(tripsPage, { trips: null })).toEqual(pageJsonLd(tripsPage));
+    expect(pageJsonLd(findPage("/"), { trips })).toEqual(pageJsonLd(findPage("/")));
+    expect(JSON.stringify(pageJsonLd(tripsPage))).not.toContain('"offers"');
   });
 });

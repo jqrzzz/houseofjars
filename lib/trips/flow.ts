@@ -3,6 +3,7 @@ import { tripText } from "./text";
 import {
   MAX_NAME,
   MAX_NOTE,
+  MAX_TRAVELLERS,
   PHONE_LENGTH,
   type DeskPrice,
   type FieldIssue,
@@ -160,6 +161,22 @@ export function formatDesk(desk: DeskPrice): string {
   }
 }
 
+/**
+ * The cash price as a plain number in its currency's main unit, for data a
+ * machine reads (lib/structured-data.ts): 200000 kip, 320.5 baht, 12.5 dollars.
+ */
+export function deskMajorUnits(desk: DeskPrice): number {
+  switch (desk.currency) {
+    case "LAK":
+    case "VND":
+      return desk.amount;
+    case "THB":
+    case "KHR":
+    case "USD":
+      return desk.amount / 100;
+  }
+}
+
 /** The same price for several travellers. */
 export function timesDesk(desk: DeskPrice, travellers: number): DeskPrice {
   return { amount: desk.amount * travellers, currency: desk.currency };
@@ -283,6 +300,88 @@ export function routesByRegion(routes: readonly TripRoute[]): { region: string; 
   ];
 }
 
+/* ---------- The rides menu ---------- */
+
+/** Where every trip leaves from, when it is the same place for all of them; else null. */
+export function sharedOrigin(routes: readonly TripRoute[]): string | null {
+  const first = routes[0]?.from ?? null;
+  return first !== null && routes.every((route) => route.from === first) ? first : null;
+}
+
+/**
+ * A note every route under one heading carries (a border crossing, say), to be
+ * said once under the heading; null when the notes differ, when a route has
+ * none, or when the heading has one route (its note stays with the route).
+ */
+export function sharedNote(routes: readonly TripRoute[]): string | null {
+  const first = routes[0]?.note ?? null;
+  return first !== null && routes.length > 1 && routes.every((route) => route.note === first) ? first : null;
+}
+
+/** A route as one line of the menu. */
+export interface RouteSummary {
+  /** The vehicles or classes, each once, in the route's order. */
+  readonly labels: readonly string[];
+  /** The departure times, each once, earliest first. */
+  readonly departs: readonly string[];
+  /** The departure that costs least by card: the line's two prices are its prices. */
+  readonly cheapest: TripOption;
+  /** Whether another departure costs something else: the prices then read "from". */
+  readonly varies: boolean;
+}
+
+/** One route in a line: its vehicles, its departure times and the least it costs. Null for a route with no departures. */
+export function routeSummary(route: Pick<TripRoute, "options">): RouteSummary | null {
+  const [first, ...rest] = route.options;
+  if (!first) return null;
+  const cheapest = rest.reduce((least, option) => (option.price < least.price ? option : least), first);
+  const samePrice = (option: TripOption) =>
+    option.price === cheapest.price && option.desk.amount === cheapest.desk.amount && option.desk.currency === cheapest.desk.currency;
+  return {
+    labels: [...new Set(route.options.map((option) => option.label))],
+    departs: [...new Set(route.options.map((option) => option.departs))].sort(),
+    cheapest,
+    varies: !route.options.every(samePrice),
+  };
+}
+
+/** The departures of a route that are the same thing at the same two prices: one fare, with its times under it. */
+export interface RouteFare {
+  readonly label: string;
+  readonly desk: DeskPrice;
+  /** The card price for one traveller, in US cents. */
+  readonly price: number;
+  readonly options: readonly TripOption[];
+}
+
+/** A route's departures gathered into fares, in the route's order: three minivans a day at one price are one fare with three times. */
+export function routeFares(route: Pick<TripRoute, "options">): RouteFare[] {
+  const fares: { label: string; desk: DeskPrice; price: number; options: TripOption[] }[] = [];
+  for (const option of route.options) {
+    const fare = fares.find(
+      (candidate) =>
+        candidate.label === option.label &&
+        candidate.price === option.price &&
+        candidate.desk.amount === option.desk.amount &&
+        candidate.desk.currency === option.desk.currency,
+    );
+    if (fare) fare.options.push(option);
+    else fares.push({ label: option.label, desk: option.desk, price: option.price, options: [option] });
+  }
+  return fares;
+}
+
+/** "Minivan", "VIP bus or Sleeping bus", "5 choices". */
+export function vehiclesText(labels: readonly string[]): string {
+  return labels.length <= 2 ? labels.join(" or ") : `${labels.length} choices`;
+}
+
+/** "departs 20:00", "departs 09:00, 12:00 and 14:00". */
+export function departsText(times: readonly string[]): string {
+  if (times.length <= 1) return `departs ${times[0] ?? ""}`.trim();
+  return `departs ${times.slice(0, -1).join(", ")} and ${times[times.length - 1]}`;
+}
+
 /* ---------- The guest's booking ---------- */
 
 export interface TripChoice {
@@ -395,18 +494,40 @@ export function tripClientRef(
 
 /* ---------- Links ---------- */
 
-/** The departure and date a /trips link chooses (?option=<id>&date=YYYY-MM-DD), as the team sends it. */
-export function tripLink(search: string): { optionId: string | null; date: string | null } {
+/** What a /trips link chooses: the departure, and the date and the number of travellers when it names them. */
+export interface TripLink {
+  readonly optionId: string | null;
+  readonly date: string | null;
+  readonly travellers: number | null;
+}
+
+/**
+ * The departure, date and travellers a /trips link chooses
+ * (?option=<id>&date=YYYY-MM-DD&travellers=2), as the rides menu, the team or
+ * an assistant acting for a traveller writes it. Anything that isn't a
+ * well-formed value is left out, and the form starts as it always does.
+ */
+export function tripLink(search: string): TripLink {
   const params = new URLSearchParams(search);
   const option = params.get("option");
   const date = params.get("date");
+  const travellers = params.get("travellers");
+  const count = travellers && /^\d{1,2}$/.test(travellers) ? Number(travellers) : 0;
   return {
     optionId: option && /^[0-9a-f-]{36}$/i.test(option) ? option : null,
     date: isIsoDate(date) ? date : null,
+    travellers: count >= 1 && count <= MAX_TRAVELLERS ? count : null,
   };
 }
 
-/** The card block with a departure and date chosen: "/trips?option=…&date=…#card". */
-export function tripLinkTo(optionId: string, date: string): string {
-  return `/trips?${new URLSearchParams({ option: optionId, date })}#card`;
+/**
+ * The card form with a departure chosen: "/trips?option=…#card", with the
+ * date and the travellers when given ("&date=…&travellers=2"). The traveller
+ * still reads the terms, agrees and pays there themself.
+ */
+export function tripLinkTo(optionId: string, date?: string | null, travellers?: number | null): string {
+  const query = new URLSearchParams({ option: optionId });
+  if (date) query.set("date", date);
+  if (travellers && travellers > 1) query.set("travellers", String(travellers));
+  return `/trips?${query}#card`;
 }

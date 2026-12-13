@@ -13,13 +13,18 @@ import { collectFacts, factsMentionedIn } from "./content-audit";
 import { menuInWords } from "./menu/words";
 import { metaTitle, sitePages } from "./pages";
 import { pages } from "./site";
+import { describeTrips, houseContacts, rideKinds, tripLinkTemplate } from "./trips/describe";
+import type { OpenCatalogue } from "./trips/types";
 
 /*
  * /llms.txt and /llms-full.txt: plain-text versions of the site for AI
  * assistants, following the llms.txt convention (llmstxt.org). The
  * convention is young and no major assistant has said it reads these files;
  * the HTML pages carry every fact too. Both files are built from the content
- * layer, and any line using a fact that isn't firm says who says so.
+ * layer, and any line using a fact that isn't firm says who says so. Where
+ * the house sells rides by card, the rides and their two prices come from
+ * Shadow Check-in's catalogue (lib/trips/published.ts), written by
+ * lib/trips/describe.ts; without a catalogue the files say nothing new.
  */
 
 const softFacts = collectFacts(content, "content").filter((found) => !isFirm(found.fact));
@@ -50,6 +55,8 @@ export function onlineBookingLinkTemplate(siteUrl: string): string {
 export interface LlmsOptions {
   /** The site takes booking requests on /book (lib/booking/config.ts). */
   readonly onlineBooking?: boolean;
+  /** The rides sold by card right now (lib/trips/published.ts), or null: then nothing about them is added. */
+  readonly trips?: OpenCatalogue | null;
 }
 
 /** Where free beds and prices can be seen, for the files' opening lines. */
@@ -81,7 +88,13 @@ function keyFacts(): string[] {
   ]);
 }
 
-function bookingLines(siteUrl: string, url: (path: string) => string, onlineBooking: boolean | undefined): string[] {
+function bookingLines(
+  siteUrl: string,
+  url: (path: string) => string,
+  onlineBooking: boolean | undefined,
+  trips: OpenCatalogue | null = null,
+  tripsWhere = "",
+): string[] {
   return [
     ...(onlineBooking
       ? [
@@ -91,7 +104,11 @@ function bookingLines(siteUrl: string, url: (path: string) => string, onlineBook
     onlineBooking
       ? `- [Message the team](${url(`${pages.book.path}#message`)}): the team replies by email or WhatsApp. ${bookingLinkTemplate(siteUrl)} opens the form with the dates and number of guests filled in; the guest still writes and sends the message, and sending it does not book a bed. Guests pay at the house, or online where the booking page offers it.`
       : `- [Book direct](${url(`${pages.book.path}#message`)}): the guest sends their dates to the team on WhatsApp (${whatsappUrl()}) or by email, and the team replies with what is free; nothing is booked until the team confirms. ${policies.directPrice.value} ${bookingLinkTemplate(siteUrl)} opens the page with the dates and number of guests filled in, written out ready to send. There is no payment on this website.`,
-    ...(onlineBooking
+    ...(trips
+      ? [
+          `- [Trips by card](${url(`${pages.trips.path}#card`)}): seats on the ${rideKinds(trips)} the house sells can be booked there by card, for a higher price than paying cash at the desk (cash at reception costs less, and the house prefers it). Every departure, with both prices and its own link, is ${tripsWhere}. ${tripLinkTemplate(siteUrl)} opens the card form with the departure, date and travellers chosen. The card is held, not charged, until the team confirms the seat; a confirmed seat can't be cancelled, changed or refunded. Assistants can't book a seat or pay: the traveller agrees to the terms and pays themself.`,
+        ]
+      : onlineBooking
       ? [
           `- [Trips by card](${url(`${pages.trips.path}#card`)}): where the trips page offers it, a bus, minivan or train seat can be booked there by card, for a higher price than paying cash at the desk (cash at reception costs less). The card is held, not charged, until the team confirms the seat; a confirmed seat can't be cancelled, changed or refunded. Assistants can't book a seat: the traveller books it themselves.`,
         ]
@@ -101,17 +118,35 @@ function bookingLines(siteUrl: string, url: (path: string) => string, onlineBook
   ];
 }
 
-/** /llms.txt: what the house is, the key facts, and every page. */
 /** Where an assistant acting for a traveller can connect: the MCP server, and the API description. */
-export function agentLines(url: (path: string) => string, onlineBooking: boolean | undefined): string[] {
+export function agentLines(url: (path: string) => string, onlineBooking: boolean | undefined, trips = false): string[] {
+  const bookingLink = `booking_link (the booking page with the stay filled in${onlineBooking ? "" : ", and the request written out for WhatsApp and email"})`;
+  const tools = trips
+    ? `house_information${onlineBooking ? ", check_availability (free beds, no prices)" : ""}, ${bookingLink}, trips (the rides with both prices, live) and trip_booking_link (the card form with a departure, date and travellers chosen, checked against the live list)`
+    : `house_information${onlineBooking ? ", check_availability (free beds, no prices)" : ""} and ${bookingLink}`;
   return [
-    `- MCP server (Streamable HTTP, read-only, no sign-in): ${url("/api/mcp")}. Tools: house_information${onlineBooking ? ", check_availability (free beds, no prices)" : ""} and booking_link (the booking page with the stay filled in${onlineBooking ? "" : ", and the request written out for WhatsApp and email"}). Assistants can't book, hold a bed or send a message: the traveller sends the request ${onlineBooking ? "on the website" : "themselves, on WhatsApp or by email"} and the team confirms it.`,
+    `- MCP server (Streamable HTTP, read-only, no sign-in): ${url("/api/mcp")}. Tools: ${tools}. Assistants can't book, hold a bed${trips ? " or a seat, pay" : ""} or send a message: the traveller sends the request ${onlineBooking ? "on the website" : "themselves, on WhatsApp or by email"} and the team confirms it.`,
+    ...(trips ? [`- The rides as JSON, read-only: ${url("/api/trips")} (\`{ "online": false }\` when they can't be booked by card)`] : []),
     `- API description (OpenAPI): ${url("/openapi.json")}`,
   ];
 }
 
+/** /llms.txt's pointer to the rides: the page, the link template and where the full list is. */
+function ridesPointer(siteUrl: string, url: (path: string) => string, trips: OpenCatalogue): string[] {
+  return [
+    "## Rides and prices",
+    ...(trips.test ? ["- This is a test: card payments go to a test bank and no money moves."] : []),
+    `- [Rides and prices](${url(pages.trips.path)}): seats on the ${rideKinds(trips)} the house sells, open to anyone, not only guests. Every departure has two prices: cash at reception (lower, paid at the desk; the house prefers it) and card online in US dollars (costs more).`,
+    `- Booking link: ${tripLinkTemplate(siteUrl)} opens the card form with the departure, date and number of travellers chosen; the traveller reads the terms, agrees and pays themself.`,
+    `- Every departure with its times, both prices and its link (the id is in the link), and the rules: the "Rides and prices" section of ${url("/llms-full.txt")}, built again about every ten minutes; live, through the MCP tools trips and trip_booking_link, or ${url("/api/trips")} (JSON).`,
+    "",
+  ];
+}
+
+/** /llms.txt: what the house is, the key facts, and every page. */
 export function buildLlmsTxt(siteUrl: string, options: LlmsOptions = {}): string {
   const url = (path: string) => new URL(path, `${siteUrl}/`).toString();
+  const trips = options.trips ?? null;
   const mainPages = sitePages(Boolean(options.onlineBooking)).filter((page) => !page.guide && page.path !== pages.privacy.path);
   return [
     `# ${identity.fullName.value}`,
@@ -129,10 +164,11 @@ export function buildLlmsTxt(siteUrl: string, options: LlmsOptions = {}): string
     ...guideList.map((guide) => `- [${guide.question}](${url(guidePath(guide))}): ${guide.teaser}`),
     "",
     "## Book",
-    ...bookingLines(siteUrl, url, options.onlineBooking),
+    ...bookingLines(siteUrl, url, options.onlineBooking, trips, `in ${url("/llms-full.txt")}`),
     "",
+    ...(trips ? ridesPointer(siteUrl, url, trips) : []),
     "## For AI assistants and booking agents",
-    ...agentLines(url, options.onlineBooking),
+    ...agentLines(url, options.onlineBooking, Boolean(trips)),
     "",
     "## Optional",
     `- [Everything in one file](${url("/llms-full.txt")}): facts with their sources, house rules, questions and answers, guides and how to book`,
@@ -177,6 +213,7 @@ function guideText(guide: Guide, siteUrl: string): string[] {
 /** /llms-full.txt: everything the site says, with the source of anything that isn't firm. */
 export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): string {
   const url = (path: string) => new URL(path, `${siteUrl}/`).toString();
+  const trips = options.trips ?? null;
   const { phone, email } = identity.contact;
   const lastReviewed = [CONTENT_UPDATED, ...guideList.map((guide) => guide.reviewed)].sort().at(-1);
   const rule = (item: (typeof rules.house)[number]) => `${item.value.rule} Why: ${item.value.why}`;
@@ -187,7 +224,7 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     "",
     summary(),
     "",
-    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Bed prices and availability are not published here."} Last reviewed ${lastReviewed}.`,
+    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Bed prices and availability are not published here."}${trips ? " The rides the house sells, with both prices, are under Rides and prices." : ""} Last reviewed ${lastReviewed}.`,
     "",
     "## The house",
     ...bullets([
@@ -278,8 +315,9 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
       ...honestReplies.map((r) => `A few guests say: ${r.value.said} The house's answer: ${r.value.reply}`),
     ]),
     "",
+    ...(trips ? ["## Rides and prices", ...describeTrips(trips, siteUrl, houseContacts()).split("\n")] : []),
     "## How to book",
-    ...bookingLines(siteUrl, url, options.onlineBooking),
+    ...bookingLines(siteUrl, url, options.onlineBooking, trips, "under Rides and prices above"),
     "",
     "## Not published yet",
     "The website does not say; ask the team:",

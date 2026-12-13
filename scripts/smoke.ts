@@ -35,13 +35,18 @@
  * card is checked too, from a canned reply (this test doesn't fake Claude):
  * its stay, its rooms, and Book these dates opening /book at those dates.
  * Trips by card (docs/TRIPS_API.md): without Shadow Check-in /trips shows
- * no card block; against the fake it shows one below the message form, and a
- * guest books a seat on a phone and a desktop (route, departure, date,
- * travellers, details, terms, Hold my seat), passes the fake payment page and
- * comes back to /trips/booking held, then confirmed once the fake's team
- * confirms; a price that changes while booking (409 price_changed, then the
- * guest holds the seat at the new price); an unknown booking; and a catalogue
- * in test mode, which the site (without BOOKING_TEST_PAYMENTS) must not offer.
+ * no rides menu and no card block; against the fake it shows the menu of
+ * rides with both prices first, the message form, then the card block, and
+ * Book by card on the menu chooses that departure in the block. A guest
+ * books a seat on a phone (from the menu) and a desktop (from the block's own
+ * list: place, departure, date, travellers, details, terms, Hold my seat),
+ * passes the fake payment page and comes back to /trips/booking held, then
+ * confirmed once the fake's team confirms; a price that changes while
+ * booking (409 price_changed, then the guest holds the seat at the new
+ * price); an unknown booking; and a catalogue in test mode, which the site
+ * (without BOOKING_TEST_PAYMENTS) must not offer. The door for AI assistants
+ * (/api/mcp) offers its two rides tools only then, and answers from the same
+ * rides.
  * Against a real Shadow Check-in nothing is sent (no test bookings or
  * inquiries reach the team). Screenshots are saved to ./screenshots.
  *
@@ -1401,7 +1406,18 @@ async function files(context: BrowserContext) {
 const [vangVieng] = FAKE_TRIP_ROUTES;
 const minivan = vangVieng!.options[0]!;
 
-/** /trips: the card block only with Shadow Check-in selling trips online, and always after the message form. */
+/** The menu's own link for a departure: its words name the ride for a screen reader. */
+const bookByCard = (page: Page) =>
+  page.locator("#rides").getByRole("link", {
+    name: new RegExp(`^Book by card\\s*: ${vangVieng!.from} to ${vangVieng!.to}, ${minivan.label}, departs ${minivan.departs}$`),
+  });
+
+/**
+ * /trips: the rides menu and the card block only with Shadow Check-in selling
+ * trips online; the menu first, with both prices, and the card block always
+ * after the message form. Book by card on the menu chooses that departure in
+ * the block, with nothing else on the page moved.
+ */
 async function tripsPage(browser: Browser, mode: BookingMode) {
   const { context, page, errors } = await open(browser, viewports[0], "light");
   await page.goto(`${base}/trips`, { waitUntil: "networkidle" });
@@ -1409,14 +1425,88 @@ async function tripsPage(browser: Browser, mode: BookingMode) {
   if (mode === "off") {
     check(catalogue.online === false, "/api/trips without Shadow Check-in: not { online: false }");
     check((await page.locator("#card").count()) === 0, "/trips without Shadow Check-in: a card block");
+    check((await page.locator("#rides").count()) === 0, "/trips without Shadow Check-in: a rides menu");
   } else if (mode === "fake") {
-    await page.locator("#card").getByRole("heading", { name: "Book a seat by card" }).waitFor();
+    const card = page.locator("#card");
+    const rides = page.locator("#rides");
+    await card.getByRole("heading", { name: "Book a seat by card" }).waitFor();
+    await rides.getByRole("heading", { name: "Rides and prices" }).waitFor();
     const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((section) => section.id));
-    check(order.indexOf("ask") >= 0 && order.indexOf("ask") < order.indexOf("card"), `/trips: the card block isn't after the message form (${order.join(", ")})`);
-    const lead = (await page.locator("#card").textContent()) ?? "";
+    const [ridesAt, askAt, cardAt] = ["rides", "ask", "card"].map((id) => order.indexOf(id));
+    check(ridesAt! >= 0 && ridesAt! < askAt! && askAt! < cardAt!, `/trips: not the rides, the message form, then the card block (${order.join(", ")})`);
+    const lead = (await card.textContent()) ?? "";
     check(/cash/i.test(lead) && lead.includes("much more than the price at the desk"), "/trips: the card block doesn't say cash at the desk costs less");
+
+    // The menu: every ride the fake sells, its lowest prices on its line, and each departure's own two prices inside.
+    const listed = await rides.locator("details").count();
+    check(listed === FAKE_TRIP_ROUTES.length, `/trips: the menu lists ${listed} rides, the fake sells ${FAKE_TRIP_ROUTES.length}`);
+    const intro = (await rides.textContent()) ?? "";
+    check(/Cash at reception, the cheaper way/.test(intro) && /Card online, which costs more/.test(intro), "/trips: the menu doesn't say which price is which");
+    check(!/\d\s?%|mark-?up/i.test(intro), "/trips: the menu names a percentage or a mark-up");
+    const line = rides.locator("summary", { hasText: vangVieng!.to });
+    const lineText = ((await line.textContent()) ?? "").replace(/\s+/g, " ");
+    check(lineText.includes("from ₭180,000") && lineText.includes("from $14"), `/trips: the Vang Vieng line reads "${lineText}"`);
+    check((await rides.locator("details[open]").count()) === 0, "/trips: a ride is open before anyone opened it");
+    await line.click();
+    const open = ((await rides.locator("details[open]").textContent()) ?? "").replace(/\s+/g, " ");
+    check(open.includes("₭200,000") && open.includes("$16") && open.includes(`departs ${minivan.departs}`), `/trips: the open ride reads "${open}"`);
+    const book = bookByCard(page);
+    check((await book.getAttribute("href")) === `/trips?option=${minivan.id}#card`, `/trips: Book by card links to ${await book.getAttribute("href")}`);
+    const sideways = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    check(sideways <= 0, `/trips: the page scrolls sideways by ${sideways}px with a ride open`);
+    await rides.screenshot({ path: `${outDir}/trips-rides-${viewports[0].width}-light.png` });
+
+    // Book by card: that departure chosen in the card block, the address a link to it, and the block's title in focus.
+    await book.click();
+    const chosen = card.getByRole("radio", { name: new RegExp(`^${minivan.label}`) });
+    await chosen.waitFor();
+    check(await chosen.isChecked(), "/trips: Book by card on the menu didn't choose the departure in the card block");
+    const address = new URL(page.url());
+    check(address.searchParams.get("option") === minivan.id && address.hash === "#card", `/trips: after Book by card the address is ${address.pathname}${address.search}${address.hash}`);
+    await page.waitForFunction(() => document.activeElement?.id === "card-title", null, { timeout: 5_000 }).catch(() => undefined);
+    check(await page.evaluate(() => document.activeElement?.id === "card-title"), "/trips: after Book by card the card block's title isn't in focus");
+    check(await card.getByLabel("Date", { exact: true }).isVisible(), "/trips: no date to choose after Book by card");
   }
   check(errors.length === 0, `/trips: console errors: ${errors.join(" | ")}`);
+  await context.close();
+}
+
+/** One message to the door for AI assistants (lib/agents/mcp.ts), as an assistant sends it: no browser's headers. */
+async function askAssistantsDoor(context: BrowserContext, method: string, params?: unknown) {
+  const response = await context.request.post(`${base}/api/mcp`, {
+    headers: { accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-11-25" },
+    data: { jsonrpc: "2.0", id: 1, method, ...(params === undefined ? {} : { params }) },
+  });
+  const body = (await response.json()) as { result?: { tools?: { name: string }[]; content?: { text?: string }[]; isError?: boolean } };
+  return body.result ?? {};
+}
+
+/** The door for AI assistants offers its rides tools only where trips are sold by card, and answers from the same rides. */
+async function tripsForAssistants(browser: Browser, mode: BookingMode) {
+  if (mode === "live") return;
+  const { context } = await open(browser, viewports[0], "light");
+  const names = ((await askAssistantsDoor(context, "tools/list")).tools ?? []).map((tool) => tool.name);
+  const offered = ["trips", "trip_booking_link"].filter((name) => names.includes(name));
+  if (mode === "off") {
+    check(offered.length === 0, `assistants: rides tools without Shadow Check-in (${names.join(", ")})`);
+  } else {
+    check(offered.length === 2, `assistants: the rides tools aren't offered (${names.join(", ")})`);
+    const rides = await askAssistantsDoor(context, "tools/call", { name: "trips", arguments: { to: vangVieng!.to } });
+    const text = rides.content?.[0]?.text ?? "";
+    check(
+      rides.isError !== true && text.includes("Cash at reception ₭200,000; by card $16.") && text.includes(`${siteUrl}/trips?option=${minivan.id}#card`),
+      `assistants: the trips tool answered "${text.slice(0, 200)}"`,
+    );
+    check(!text.includes(FAKE_TRIP_ROUTES[1]!.to), `assistants: rides to ${vangVieng!.to} also list ${FAKE_TRIP_ROUTES[1]!.to}`);
+    const link = await askAssistantsDoor(context, "tools/call", { name: "trip_booking_link", arguments: { option_id: minivan.id, travellers: 2 } });
+    const linkText = link.content?.[0]?.text ?? "";
+    check(
+      link.isError !== true && linkText.includes(`${siteUrl}/trips?option=${minivan.id}&travellers=2#card`) && linkText.includes("₭400,000 for 2 travellers"),
+      `assistants: trip_booking_link answered "${linkText.slice(0, 200)}"`,
+    );
+    const unknown = await askAssistantsDoor(context, "tools/call", { name: "trip_booking_link", arguments: { option_id: "0b3a0f2e-5c4d-4e7f-8a9b-0c1d2e3f4a5b" } });
+    check(unknown.isError === true, "assistants: a link for a departure nobody sells");
+  }
   await context.close();
 }
 
@@ -1439,11 +1529,21 @@ async function openTrips(browser: Browser, viewport: Viewport, scheme: Scheme, f
   return { ...opened, returns };
 }
 
-/** Fills in the card block for the minivan to Vang Vieng, two travellers, and ticks the terms. */
-async function fillTrip(page: Page) {
+/**
+ * Fills in the card block for the minivan to Vang Vieng, two travellers, and
+ * ticks the terms. The ride is chosen on the menu of rides ("menu") or in
+ * the block's own list of places ("form").
+ */
+async function fillTrip(page: Page, via: "menu" | "form" = "form") {
   const card = page.locator("#card");
-  await card.getByRole("radio", { name: `${vangVieng!.from} to ${vangVieng!.to}` }).check();
-  await card.getByRole("radio", { name: new RegExp(`^${minivan.label}`) }).check();
+  await card.getByRole("heading", { name: "Book a seat by card" }).waitFor();
+  if (via === "menu") {
+    await page.locator("#rides").locator("summary", { hasText: vangVieng!.to }).click();
+    await bookByCard(page).click();
+  } else {
+    await card.getByLabel(`From ${vangVieng!.from} to`).selectOption(vangVieng!.id);
+    await card.getByRole("radio", { name: new RegExp(`^${minivan.label}`) }).check();
+  }
   const date = card.getByLabel("Date", { exact: true });
   const first = await date.getAttribute("min");
   await date.fill(first ?? "");
@@ -1459,7 +1559,8 @@ async function tripsWalk(browser: Browser, viewport: Viewport, scheme: Scheme, f
   const { context, page, errors, returns } = await openTrips(browser, viewport, scheme, fake);
   const label = `trips by card (${viewport.name}, ${scheme})`;
   await page.goto(`${base}/trips#card`, { waitUntil: "networkidle" });
-  const { card, date } = await fillTrip(page);
+  // On a phone from the menu of rides, on a desktop from the block's own list.
+  const { card, date } = await fillTrip(page, viewport === viewports[0] ? "menu" : "form");
   check(Boolean(date), `${label}: the date has no first bookable day`);
   const summary = card.getByRole("region", { name: "Your booking" });
   check(((await summary.textContent()) ?? "").includes("₭400,000"), `${label}: the summary doesn't show the cash price for two`);
@@ -1542,7 +1643,10 @@ async function tripsUnknownAndTest(browser: Browser, fake: FakeShadow) {
     const catalogue = (await (await context.request.get(`${base}/api/trips`)).json()) as { online?: boolean };
     check(catalogue.online === false, "trips: a test-mode catalogue is offered without BOOKING_TEST_PAYMENTS");
     await page.goto(`${base}/trips`, { waitUntil: "networkidle" });
+    // The page may have been built with the rides in it: they go as soon as this visit's own answer says so.
+    await page.locator("#rides").waitFor({ state: "detached", timeout: 10_000 }).catch(() => undefined);
     check((await page.locator("#card").count()) === 0, "trips: a card block for a test-mode catalogue");
+    check((await page.locator("#rides").count()) === 0, "trips: a rides menu for a test-mode catalogue");
   } finally {
     fake.state.tripsTest = false;
   }
@@ -1623,6 +1727,7 @@ async function main() {
     await concierge(browser, viewports[1], "dark");
     await bookingPages(browser, mode);
     await tripsPage(browser, mode);
+    await tripsForAssistants(browser, mode);
     await bookingSoftNavigation(browser, mode, fake);
     await menuCard(browser);
     await menuLayoutShifts(browser);

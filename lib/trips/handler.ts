@@ -53,7 +53,7 @@ export interface TripStatusHandlerDeps extends TripsDeps {
  */
 const BOOKING_TIMEOUT_MS = 20_000;
 
-const callDeps = (config: ShadowConfig, deps: TripsDeps) => ({
+const callDeps = (config: ShadowConfig, deps: Pick<TripsDeps, "fetch" | "timeoutMs" | "testAllowed" | "log">) => ({
   config,
   fetch: deps.fetch,
   timeoutMs: deps.timeoutMs,
@@ -61,11 +61,21 @@ const callDeps = (config: ShadowConfig, deps: TripsDeps) => ({
   log: deps.log,
 });
 
-/** The catalogue from the cache, or from Shadow when the instance's allowance lets it ask. */
-function catalogueFor(
-  config: ShadowConfig,
-  deps: TripsDeps & { readonly cache: CatalogueCache; readonly limiters: Pick<CatalogueLimiters, "perInstance"> },
-): Promise<CatalogueResult> {
+/** What a live lookup of the catalogue needs: the one cache and the one allowance of this server instance. */
+export interface CatalogueLookupDeps extends Pick<TripsDeps, "fetch" | "timeoutMs" | "testAllowed" | "log"> {
+  readonly cache: CatalogueCache;
+  /** Lookups that reach Shadow, per instance. */
+  readonly limiters: Pick<CatalogueLimiters, "perInstance">;
+}
+
+/**
+ * The catalogue from the cache, or from Shadow when the instance's allowance
+ * lets it ask ("busy" when it doesn't). Shared with the door for AI
+ * assistants (lib/agents/mcp.ts), so every live lookup of the rides, whoever
+ * asks, is answered from the same minute's catalogue and counts against the
+ * same allowance, strictly inside Shadow's limit for the website's key.
+ */
+export function catalogueFor(config: ShadowConfig, deps: CatalogueLookupDeps): Promise<CatalogueResult> {
   const cached = deps.cache.get();
   if (cached) return cached;
   const everyone = deps.limiters.perInstance.take("all");

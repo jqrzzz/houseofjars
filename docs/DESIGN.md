@@ -490,7 +490,7 @@ The home page gains about 14 kB of HTML and ≤ 4 kB gzip of new JS.
   - The plan is `aria-hidden`; the "Where" line carries the fact.
   - "When you arrive" gets the film (§7).
 - **/vientiane:** the header art becomes a small `Diorama` in which the tuk-tuk rolls in once (900 ms). "On foot" keeps the riverside drawing, with parallax layers. No map.
-- **/trips:** a `PaperTrain` slides into the header once (900 ms). By Evening its windows glow. `TripRequest` is untouched.
+- **/trips:** a `PaperTrain` slides into the header once (900 ms). By Evening its windows glow. `TripRequest` is untouched. Where the house sells trips by card (README, "Trips by card"), a ruled list of rides and prices (`RideMenu`) sits above the message form and the card block below it; a ride opens in place and nothing in either moves.
 - **/faq:** the topic chips become square paper index tabs. Nothing moves.
 - **/about:**
   - Three paper stone jars (seeded `stoneJar()`) pop up beside the Plain of Jars text. The name story keeps "nods to".

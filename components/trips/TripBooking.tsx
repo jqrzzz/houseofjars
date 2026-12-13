@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { waitText } from "@/lib/booking/flow";
 import { formatDay } from "@/lib/dates";
 import { pages } from "@/lib/site";
@@ -11,7 +11,6 @@ import {
   arrivesText,
   checkTrip,
   durationText,
-  fetchTripCatalogue,
   fieldOf,
   findOption,
   firstBookableDate,
@@ -21,6 +20,7 @@ import {
   postTripBooking,
   routeName,
   routesByRegion,
+  sharedOrigin,
   siteNow,
   timesDesk,
   timesText,
@@ -33,16 +33,26 @@ import {
   type TripFailure,
 } from "@/lib/trips/flow";
 import { CARD_COSTS_MORE } from "@/lib/trips/text";
-import { MAX_NAME, MAX_NOTE, type OpenCatalogue, type TripBookingRequest, type TripOption, type TripRoute } from "@/lib/trips/types";
+import {
+  MAX_NAME,
+  MAX_NOTE,
+  type OpenCatalogue,
+  type TripBookingRequest,
+  type TripCatalogue,
+  type TripKind,
+  type TripOption,
+  type TripRoute,
+} from "@/lib/trips/types";
 import { uuid } from "@/lib/uuid";
 import { focusField } from "../book/focus-field";
 import form from "../book/InquiryForm.module.css";
 import { Block } from "../page/Block";
 import buttons from "../ui/button.module.css";
-import { HouseIcon } from "../ui/HouseIcon";
 import styles from "./TripBooking.module.css";
+import { useTrips, type TripPick } from "./TripsLive";
 
-const subscribeNothing = () => () => {};
+/** A train or a tour says so in the list of places: two rides can go to the same town. */
+const KIND_NOTES: Readonly<Record<TripKind, string>> = { bus: "", train: " (train)", tour: " (tour)" };
 
 /** A notice above the button: what happened, in the guest's words. */
 type Notice =
@@ -54,45 +64,46 @@ type Notice =
 
 /**
  * Booking a seat by card on /trips (docs/TRIPS_API.md): the second, quieter
- * way under the message form, shown only while Shadow Check-in says the house
- * sells trips by card (GET /api/trips). Until then, and whenever it doesn't,
- * it renders nothing and the page is as it always was. The guest chooses a
- * route and a departure (cash and card prices side by side), a date and how
- * many, gives a name and an email, agrees to the terms, and leaves for the
- * payment company's page, where the card is held, not charged.
+ * way under the message form, shown only once Shadow Check-in has said, for
+ * this visit, that the house sells trips by card (TripsLive.tsx). Until then,
+ * and whenever it doesn't, it renders nothing and the page is as it always
+ * was. The guest chooses a ride here or in the rides menu above (cash and
+ * card prices side by side), then a date and how many, gives a name and an
+ * email, agrees to the terms, and leaves for the payment company's page,
+ * where the card is held, not charged.
  */
 export function TripBooking() {
-  // The page is static: the catalogue, today and the link's query string are known only in the browser.
-  const inBrowser = useSyncExternalStore(subscribeNothing, () => true, () => false);
-  return inBrowser ? <Loader /> : null;
+  // Today, the link's query string and Shadow's answer for this visit are known only in the browser.
+  const { catalogue, live, pick, refresh } = useTrips();
+  return live && catalogue ? <CardBlock catalogue={catalogue} pick={pick} refresh={refresh} /> : null;
 }
 
-function Loader() {
-  const [catalogue, setCatalogue] = useState<OpenCatalogue | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetchTripCatalogue(controller.signal).then((answer) => {
-      if (answer.online) setCatalogue(answer);
-    });
-    return () => controller.abort();
-  }, []);
-  return catalogue ? <CardBlock first={catalogue} /> : null;
-}
-
-function CardBlock({ first }: { first: OpenCatalogue }) {
+function CardBlock({
+  catalogue,
+  pick,
+  refresh,
+}: {
+  catalogue: OpenCatalogue;
+  /** A departure chosen in the rides menu. */
+  pick: TripPick | null;
+  /** Shadow's catalogue again; an open answer replaces `catalogue`. */
+  refresh: () => Promise<TripCatalogue>;
+}) {
   const id = useId();
   const router = useRouter();
-  const [catalogue, setCatalogue] = useState(first);
   const [now, setNow] = useState(siteNow);
-  // A link the team sent (?option=<id>&date=YYYY-MM-DD#card) chooses the departure and the date.
+  // A link from the rides menu, the team or an assistant (?option=<id>&date=YYYY-MM-DD&travellers=2#card) chooses the departure, the date and how many.
   const [link] = useState(() => tripLink(window.location.search));
-  const linked = findOption(first, link.optionId);
-  const [routeId, setRouteId] = useState<string | null>(linked?.route.id ?? (first.routes.length === 1 ? first.routes[0]!.id : null));
+  const [linked] = useState(() => findOption(catalogue, link.optionId));
+  const [routeId, setRouteId] = useState<string | null>(linked?.route.id ?? (catalogue.routes.length === 1 ? catalogue.routes[0]!.id : null));
   const [optionId, setOptionId] = useState<string | null>(linked?.option.id ?? null);
   const [date, setDate] = useState(() =>
-    linked ? (link.date ?? firstBookableDate(linked.option, first.rules, first.timezone, siteNow()) ?? "") : "",
+    linked ? (link.date ?? firstBookableDate(linked.option, catalogue.rules, catalogue.timezone, siteNow()) ?? "") : "",
   );
-  const [travellers, setTravellers] = useState(1);
+  const [travellers, setTravellers] = useState(() => (linked ? Math.min(link.travellers ?? 1, catalogue.rules.max_travellers) : 1));
+  // The rest of the form waits until there is a departure to book: until then the block is the choice alone.
+  const [started, setStarted] = useState(linked !== null);
+  const [taken, setTaken] = useState(0);
   const [details, setDetails] = useState<TripDetails>(EMPTY_TRIP_DETAILS);
   const [errors, setErrors] = useState<Partial<Record<TripField, string>>>({});
   const [attempts, setAttempts] = useState(0);
@@ -105,10 +116,21 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
   const noticeRef = useRef<HTMLDivElement>(null);
   const termsRef = useRef<HTMLDivElement>(null);
 
-  // Following the team's link: the block appears after the page has loaded, so the browser's own jump to #card missed it.
+  // Following a link: the block appears after the page has loaded, so the browser's own jump to #card missed it.
   useEffect(() => {
     if (window.location.hash === "#card") document.getElementById("card")?.scrollIntoView({ block: "start" });
   }, []);
+
+  // A departure chosen in the rides menu: on to the form, which now holds it, and its heading for a keyboard or a screen reader.
+  const turn = pick?.turn ?? 0;
+  useEffect(() => {
+    if (turn === 0) return;
+    document.getElementById("card")?.scrollIntoView({ block: "start" });
+    const title = document.getElementById("card-title");
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+  }, [turn]);
 
   useEffect(() => {
     if (attempts > 0) summaryRef.current?.focus();
@@ -124,8 +146,7 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
   const option = chosen?.option ?? null;
   const unitPrice = option ? (newPrice?.optionId === option.id ? newPrice.unitPrice : option.price) : null;
   const { rules, timezone } = catalogue;
-  // Where every trip leaves from, when it is the same place for all of them.
-  const origin = catalogue.routes.every((candidate) => candidate.from === catalogue.routes[0]?.from) ? (catalogue.routes[0]?.from ?? null) : null;
+  const origin = sharedOrigin(catalogue.routes);
   const minDate = option ? firstBookableDate(option, rules, timezone, now) : null;
   const maxDate = lastBookableDate(rules, timezone, now);
   const tomorrow = zonedClock(now + 86_400_000, timezone).date;
@@ -133,13 +154,12 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
 
   /** Shadow's catalogue again (after a new price, new terms or a departure gone); the guest's choices and words are kept. */
   function reload() {
-    void fetchTripCatalogue().then((answer) => {
+    void refresh().then((answer) => {
       setNow(siteNow());
       if (!answer.online) {
         setNotice({ kind: "problem", failure: { ok: false, problem: "not_configured", issues: [], retryAfterSeconds: null, unitPrice: null } });
         return;
       }
-      setCatalogue(answer);
       setNewPrice((current) => {
         const found = current ? findOption(answer, current.optionId)?.option : null;
         return found && found.price !== current?.unitPrice ? current : null;
@@ -158,6 +178,7 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
 
   function chooseOption(next: TripOption) {
     setOptionId(next.id);
+    setStarted(true);
     setErrors((before) => ({ ...before, option: undefined, date: undefined }));
     if (notice?.kind === "sold_out") setNotice(null);
     // The first date it can be booked, unless the guest's date still can be.
@@ -261,6 +282,16 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
     send({ ...draft, client_ref: last.ref });
   }
 
+  // The rides menu chose a departure since the last render: the form takes it up, as if it had been chosen here.
+  if (pick && pick.turn !== taken) {
+    setTaken(pick.turn);
+    const found = findOption(catalogue, pick.optionId);
+    if (found) {
+      setRouteId(found.route.id);
+      chooseOption(found.option);
+    }
+  }
+
   const errorList = TRIP_FIELDS.filter((name) => errors[name]);
   const describedBy = (name: TripField, hint?: string) =>
     [hint, errors[name] ? `${field(name)}-error` : null].filter(Boolean).join(" ") || undefined;
@@ -277,7 +308,7 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
     <Block
       id="card"
       title="Book a seat by card"
-      aside="Cash at the desk costs less. By card, your card is held until the team confirms your seat."
+      aside="Cash at reception costs less. By card, your card is held until the team confirms your seat."
     >
       <div className={styles.card} data-hides-launcher="">
         {catalogue.test ? <p className={styles.test}>Test: no money moves</p> : null}
@@ -303,37 +334,35 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
             </div>
           ) : null}
 
-          <fieldset className={styles.group}>
-            <legend className={styles.legend}>{origin ? `From ${origin} to` : "Where to?"}</legend>
-            {routesByRegion(catalogue.routes).map((group) => (
-              <fieldset key={group.region} className={styles.region}>
-                <legend className={styles.regionTitle}>{group.region}</legend>
-                <div className={styles.routes} data-compact={origin ? true : undefined}>
+          <div className={form.field}>
+            <label htmlFor={`${id}-route`} className={form.label}>
+              {origin ? `From ${origin} to` : "Where to?"}
+            </label>
+            <select
+              id={`${id}-route`}
+              value={route?.id ?? ""}
+              onChange={(event) => {
+                const next = catalogue.routes.find((candidate) => candidate.id === event.target.value);
+                if (next) chooseRoute(next);
+              }}
+            >
+              {route ? null : (
+                <option value="" disabled>
+                  Choose a place
+                </option>
+              )}
+              {routesByRegion(catalogue.routes).map((group) => (
+                <optgroup key={group.region} label={group.region}>
                   {group.routes.map((candidate) => (
-                    <label key={candidate.id} className={styles.route} data-chosen={route?.id === candidate.id || undefined}>
-                      <input
-                        type="radio"
-                        name={`${id}-route`}
-                        value={candidate.id}
-                        checked={route?.id === candidate.id}
-                        onChange={() => chooseRoute(candidate)}
-                      />
-                      {candidate.kind ? <HouseIcon name={candidate.kind} className={styles.routeIcon} /> : null}
-                      {origin ? (
-                        // Every trip leaves from the same place: the tile says where to, and a screen reader still hears the whole route.
-                        <span>
-                          <span className="visually-hidden">{candidate.from} to </span>
-                          {candidate.to}
-                        </span>
-                      ) : (
-                        <span>{routeName(candidate)}</span>
-                      )}
-                    </label>
+                    <option key={candidate.id} value={candidate.id}>
+                      {origin ? candidate.to : routeName(candidate)}
+                      {candidate.kind ? KIND_NOTES[candidate.kind] : ""}
+                    </option>
                   ))}
-                </div>
-              </fieldset>
-            ))}
-          </fieldset>
+                </optgroup>
+              ))}
+            </select>
+          </div>
 
           {route ? (
             <fieldset
@@ -346,6 +375,7 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
                   {route.note}
                 </p>
               ) : null}
+              <p className={styles.routeNote}>Both prices are for each traveller.</p>
               <div className={styles.options}>
                 {route.options.map((candidate, index) => {
                   const price = newPrice?.optionId === candidate.id ? newPrice.unitPrice : candidate.price;
@@ -368,14 +398,13 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
                       </span>
                       <span className={styles.prices}>
                         <span className={styles.price}>
-                          <span className={styles.priceLabel}>Cash at the house</span>
+                          <span className={styles.priceLabel}>Cash at reception</span>
                           <span className={`${styles.amount} tnum`}>{formatDesk(candidate.desk)}</span>
                         </span>
                         <span className={styles.price}>
                           <span className={styles.priceLabel}>Card online</span>
                           <span className={`${styles.amount} tnum`}>{formatUsd(price)}</span>
                         </span>
-                        <span className={styles.per}>each traveller</span>
                       </span>
                     </label>
                   );
@@ -385,240 +414,245 @@ function CardBlock({ first }: { first: OpenCatalogue }) {
             </fieldset>
           ) : (
             <p className={styles.hint} id={field("option")} tabIndex={-1}>
-              Choose where you are going to see the departures and their prices.
+              Choose where you are going, here or in the rides above, to see the departures and their prices.
             </p>
           )}
 
-          <div className={form.pair}>
-            <div className={form.field}>
-              <label htmlFor={field("date")} className={form.label}>
-                Date
-              </label>
-              <input
-                id={field("date")}
-                type="date"
-                min={minDate ?? tomorrow}
-                max={maxDate}
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  setErrors((before) => ({ ...before, date: undefined }));
-                }}
-                aria-invalid={errors.date ? true : undefined}
-                aria-describedby={describedBy("date", `${id}-date-hint`)}
-              />
-              <p className={form.hint} id={`${id}-date-hint`}>
-                {minDate
-                  ? `The first date this departure can be booked by card is ${formatDay(minDate, "long")}.`
-                  : `At least ${rules.cutoff_hours} hours before the pick-up.`}
-              </p>
-              {error("date")}
-            </div>
-            <div className={form.field}>
-              <label htmlFor={field("travellers")} className={form.label}>
-                Travellers
-              </label>
-              <select
-                id={field("travellers")}
-                value={travellers}
-                onChange={(event) => setTravellers(Number(event.target.value))}
-                aria-invalid={errors.travellers ? true : undefined}
-                aria-describedby={describedBy("travellers")}
-              >
-                {travellerOptions.map((count) => (
-                  <option key={count} value={count}>
-                    {count}
-                  </option>
-                ))}
-              </select>
-              {error("travellers")}
-            </div>
-          </div>
+          {started ? (
+            <>
 
-          <div className={form.field}>
-            <label htmlFor={field("name")} className={form.label}>
-              Your name
-            </label>
-            <input
-              id={field("name")}
-              value={details.name}
-              onChange={(event) => change("name", event.target.value)}
-              autoComplete="name"
-              maxLength={MAX_NAME}
-              required
-              aria-invalid={errors.name ? true : undefined}
-              aria-describedby={describedBy("name")}
-            />
-            {error("name")}
-          </div>
-          <div className={form.pair}>
-            <div className={form.field}>
-              <label htmlFor={field("email")} className={form.label}>
-                Email
-              </label>
-              <input
-                id={field("email")}
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                value={details.email}
-                onChange={(event) => change("email", event.target.value)}
-                required
-                aria-invalid={errors.email ? true : undefined}
-                aria-describedby={describedBy("email", `${id}-email-hint`)}
-              />
-              <p className={form.hint} id={`${id}-email-hint`}>
-                Your ticket and receipt go here.
-              </p>
-              {error("email")}
-            </div>
-            <div className={form.field}>
-              <label htmlFor={field("phone")} className={form.label}>
-                WhatsApp or phone<span className={form.optional}> (optional)</span>
-              </label>
-              <input
-                id={field("phone")}
-                type="tel"
-                autoComplete="tel"
-                maxLength={40}
-                value={details.phone}
-                onChange={(event) => change("phone", event.target.value)}
-                aria-invalid={errors.phone ? true : undefined}
-                aria-describedby={describedBy("phone")}
-              />
-              {error("phone")}
-            </div>
-          </div>
-
-          <fieldset className={styles.staying}>
-            <legend className={form.label}>
-              Are you staying with us?<span className={form.optional}> (optional: anyone may book)</span>
-            </legend>
-            <span className={styles.chips}>
-              {(
-                [
-                  ["yes", "Yes"],
-                  ["no", "No"],
-                ] as const
-              ).map(([value, label]) => (
-                <label key={value} className={styles.chip}>
+              <div className={form.pair}>
+                <div className={form.field}>
+                  <label htmlFor={field("date")} className={form.label}>
+                    Date
+                  </label>
                   <input
-                    type="radio"
-                    name={`${id}-staying`}
-                    value={value}
-                    checked={details.staying === value}
-                    onChange={() => change("staying", value)}
+                    id={field("date")}
+                    type="date"
+                    min={minDate ?? tomorrow}
+                    max={maxDate}
+                    value={date}
+                    onChange={(event) => {
+                      setDate(event.target.value);
+                      setErrors((before) => ({ ...before, date: undefined }));
+                    }}
+                    aria-invalid={errors.date ? true : undefined}
+                    aria-describedby={describedBy("date", `${id}-date-hint`)}
                   />
-                  <span>{label}</span>
+                  <p className={form.hint} id={`${id}-date-hint`}>
+                    {minDate
+                      ? `The first date this departure can be booked by card is ${formatDay(minDate, "long")}.`
+                      : `At least ${rules.cutoff_hours} hours before the pick-up.`}
+                  </p>
+                  {error("date")}
+                </div>
+                <div className={form.field}>
+                  <label htmlFor={field("travellers")} className={form.label}>
+                    Travellers
+                  </label>
+                  <select
+                    id={field("travellers")}
+                    value={travellers}
+                    onChange={(event) => setTravellers(Number(event.target.value))}
+                    aria-invalid={errors.travellers ? true : undefined}
+                    aria-describedby={describedBy("travellers")}
+                  >
+                    {travellerOptions.map((count) => (
+                      <option key={count} value={count}>
+                        {count}
+                      </option>
+                    ))}
+                  </select>
+                  {error("travellers")}
+                </div>
+              </div>
+
+              <div className={form.field}>
+                <label htmlFor={field("name")} className={form.label}>
+                  Your name
                 </label>
-              ))}
-            </span>
-          </fieldset>
+                <input
+                  id={field("name")}
+                  value={details.name}
+                  onChange={(event) => change("name", event.target.value)}
+                  autoComplete="name"
+                  maxLength={MAX_NAME}
+                  required
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={describedBy("name")}
+                />
+                {error("name")}
+              </div>
+              <div className={form.pair}>
+                <div className={form.field}>
+                  <label htmlFor={field("email")} className={form.label}>
+                    Email
+                  </label>
+                  <input
+                    id={field("email")}
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    value={details.email}
+                    onChange={(event) => change("email", event.target.value)}
+                    required
+                    aria-invalid={errors.email ? true : undefined}
+                    aria-describedby={describedBy("email", `${id}-email-hint`)}
+                  />
+                  <p className={form.hint} id={`${id}-email-hint`}>
+                    Your ticket and receipt go here.
+                  </p>
+                  {error("email")}
+                </div>
+                <div className={form.field}>
+                  <label htmlFor={field("phone")} className={form.label}>
+                    WhatsApp or phone<span className={form.optional}> (optional)</span>
+                  </label>
+                  <input
+                    id={field("phone")}
+                    type="tel"
+                    autoComplete="tel"
+                    maxLength={40}
+                    value={details.phone}
+                    onChange={(event) => change("phone", event.target.value)}
+                    aria-invalid={errors.phone ? true : undefined}
+                    aria-describedby={describedBy("phone")}
+                  />
+                  {error("phone")}
+                </div>
+              </div>
 
-          <div className={form.field}>
-            <label htmlFor={field("note")} className={form.label}>
-              Anything the team should know?<span className={form.optional}> (optional)</span>
-            </label>
-            <textarea
-              id={field("note")}
-              rows={3}
-              maxLength={MAX_NOTE}
-              value={details.note}
-              onChange={(event) => change("note", event.target.value)}
-              aria-invalid={errors.note ? true : undefined}
-              aria-describedby={describedBy("note")}
-            />
-            {error("note")}
-          </div>
+              <fieldset className={styles.staying}>
+                <legend className={form.label}>
+                  Are you staying with us?<span className={form.optional}> (optional: anyone may book)</span>
+                </legend>
+                <span className={styles.chips}>
+                  {(
+                    [
+                      ["yes", "Yes"],
+                      ["no", "No"],
+                    ] as const
+                  ).map(([value, label]) => (
+                    <label key={value} className={styles.chip}>
+                      <input
+                        type="radio"
+                        name={`${id}-staying`}
+                        value={value}
+                        checked={details.staying === value}
+                        onChange={() => change("staying", value)}
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
+                </span>
+              </fieldset>
 
-          {option && chosen && unitPrice !== null ? (
-            <section className={styles.summary} aria-labelledby={`${id}-summary`}>
-              <h3 id={`${id}-summary`} className={styles.subtitle}>
-                Your booking
-              </h3>
-              <dl className={styles.summaryList}>
-                <Row term="Trip">
-                  {routeName(chosen.route)}, {option.label}
-                </Row>
-                <Row term="Date">{date ? formatDay(date, "long") : "Not chosen yet"}</Row>
-                <Row term="Pick-up">
-                  {option.pickup ? `${option.pickup} at ${catalogue.pickup_place}` : `At ${catalogue.pickup_place}: the team tells you the time`}
-                </Row>
-                <Row term="Departs">
-                  {option.departs}
-                  {arrivesText(option) ? `, ${arrivesText(option)}` : ""}
-                </Row>
-                <Row term="Travellers">{travellers}</Row>
-                <Row term="By card online" strong>
-                  {total}
-                </Row>
-                <Row term="In cash at the desk">
-                  {formatDesk(timesDesk(option.desk, travellers))}, for the same seats
-                </Row>
-              </dl>
-            </section>
-          ) : null}
+              <div className={form.field}>
+                <label htmlFor={field("note")} className={form.label}>
+                  Anything the team should know?<span className={form.optional}> (optional)</span>
+                </label>
+                <textarea
+                  id={field("note")}
+                  rows={3}
+                  maxLength={MAX_NOTE}
+                  value={details.note}
+                  onChange={(event) => change("note", event.target.value)}
+                  aria-invalid={errors.note ? true : undefined}
+                  aria-describedby={describedBy("note")}
+                />
+                {error("note")}
+              </div>
 
-          <div ref={termsRef} tabIndex={-1} className={styles.terms} aria-labelledby={`${id}-terms`} role="group">
-            <h3 id={`${id}-terms`} className={styles.subtitle}>
-              The terms
-            </h3>
-            {notice?.kind === "terms" ? (
-              <p role="alert" className={styles.alert}>
-                The terms changed while you were booking, so nothing has been booked. Please read them again and tick the box.
-              </p>
-            ) : null}
-            <ol className={styles.termList}>
-              {catalogue.terms.lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ol>
-            <div className={form.consent}>
-              <input
-                id={field("agree")}
-                type="checkbox"
-                checked={details.agree}
-                onChange={(event) => change("agree", event.target.checked)}
-                aria-invalid={errors.agree ? true : undefined}
-                aria-describedby={describedBy("agree")}
-              />
-              <label htmlFor={field("agree")}>
-                I agree to these terms and to the{" "}
-                {/* A new tab, so reading it never loses what the guest has typed. */}
-                <a href={pages.privacy.path} target="_blank" rel="noopener">
-                  privacy notice<span className="visually-hidden"> (opens in a new tab)</span>
-                </a>
-                .
-              </label>
-              {error("agree")}
-            </div>
-          </div>
-
-          {notice && notice.kind !== "terms" ? (
-            <div ref={noticeRef} tabIndex={-1} role="alert" className={styles.notice}>
-              <NoticeText notice={notice} travellers={travellers} />
-              {notice.kind === "no_payment_page" ? (
-                <p>
-                  <button type="button" className={`${buttons.button} ${buttons.secondary}`} aria-disabled={sending || undefined} onClick={tryAgain}>
-                    {sending ? "Opening the payment page…" : "Try again"}
-                  </button>
-                </p>
+              {option && chosen && unitPrice !== null ? (
+                <section className={styles.summary} aria-labelledby={`${id}-summary`}>
+                  <h3 id={`${id}-summary`} className={styles.subtitle}>
+                    Your booking
+                  </h3>
+                  <dl className={styles.summaryList}>
+                    <Row term="Trip">
+                      {routeName(chosen.route)}, {option.label}
+                    </Row>
+                    <Row term="Date">{date ? formatDay(date, "long") : "Not chosen yet"}</Row>
+                    <Row term="Pick-up">
+                      {option.pickup ? `${option.pickup} at ${catalogue.pickup_place}` : `At ${catalogue.pickup_place}: the team tells you the time`}
+                    </Row>
+                    <Row term="Departs">
+                      {option.departs}
+                      {arrivesText(option) ? `, ${arrivesText(option)}` : ""}
+                    </Row>
+                    <Row term="Travellers">{travellers}</Row>
+                    <Row term="By card online" strong>
+                      {total}
+                    </Row>
+                    <Row term="In cash at reception">
+                      {formatDesk(timesDesk(option.desk, travellers))}, for the same seats
+                    </Row>
+                  </dl>
+                </section>
               ) : null}
-            </div>
-          ) : null}
 
-          <div className={form.actions}>
-            <button type="submit" className={`${buttons.button} ${buttons.primary}`} aria-disabled={sending || undefined}>
-              {sending ? "Opening the payment page…" : total ? `Hold my seat: ${total}` : "Hold my seat"}
-            </button>
-          </div>
-          <p className="visually-hidden" aria-live="polite">
-            {sending ? "Sending your booking and opening the payment page." : ""}
-          </p>
-          <p className={form.note}>
-            You type your card details on the payment company’s page, never on this website, and have {durationText(rules.pay_minutes)}{" "}
-            to finish there. Nothing is charged until the team confirms your seat.
-          </p>
+              <div ref={termsRef} tabIndex={-1} className={styles.terms} aria-labelledby={`${id}-terms`} role="group">
+                <h3 id={`${id}-terms`} className={styles.subtitle}>
+                  The terms
+                </h3>
+                {notice?.kind === "terms" ? (
+                  <p role="alert" className={styles.alert}>
+                    The terms changed while you were booking, so nothing has been booked. Please read them again and tick the box.
+                  </p>
+                ) : null}
+                <ol className={styles.termList}>
+                  {catalogue.terms.lines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ol>
+                <div className={form.consent}>
+                  <input
+                    id={field("agree")}
+                    type="checkbox"
+                    checked={details.agree}
+                    onChange={(event) => change("agree", event.target.checked)}
+                    aria-invalid={errors.agree ? true : undefined}
+                    aria-describedby={describedBy("agree")}
+                  />
+                  <label htmlFor={field("agree")}>
+                    I agree to these terms and to the{" "}
+                    {/* A new tab, so reading it never loses what the guest has typed. */}
+                    <a href={pages.privacy.path} target="_blank" rel="noopener">
+                      privacy notice<span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                    .
+                  </label>
+                  {error("agree")}
+                </div>
+              </div>
+
+              {notice && notice.kind !== "terms" ? (
+                <div ref={noticeRef} tabIndex={-1} role="alert" className={styles.notice}>
+                  <NoticeText notice={notice} travellers={travellers} />
+                  {notice.kind === "no_payment_page" ? (
+                    <p>
+                      <button type="button" className={`${buttons.button} ${buttons.secondary}`} aria-disabled={sending || undefined} onClick={tryAgain}>
+                        {sending ? "Opening the payment page…" : "Try again"}
+                      </button>
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
+
+              <div className={form.actions}>
+                <button type="submit" className={`${buttons.button} ${buttons.primary}`} aria-disabled={sending || undefined}>
+                  {sending ? "Opening the payment page…" : total ? `Hold my seat: ${total}` : "Hold my seat"}
+                </button>
+              </div>
+              <p className="visually-hidden" aria-live="polite">
+                {sending ? "Sending your booking and opening the payment page." : ""}
+              </p>
+              <p className={form.note}>
+                You type your card details on the payment company’s page, never on this website, and have {durationText(rules.pay_minutes)}{" "}
+                to finish there. Nothing is charged until the team confirms your seat.
+              </p>
+            </>
+          ) : null}
         </form>
       </div>
     </Block>

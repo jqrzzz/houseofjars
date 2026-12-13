@@ -16,8 +16,14 @@ import {
   timesText,
   tripBody,
   tripClientRef,
+  departsText,
+  routeFares,
+  routeSummary,
+  sharedNote,
+  sharedOrigin,
   tripLink,
   tripLinkTo,
+  vehiclesText,
   zonedInstant,
 } from "./flow";
 import { tripText } from "./text";
@@ -193,9 +199,82 @@ describe("the guest's booking", () => {
 
 describe("links the team sends", () => {
   it("chooses a departure and a date, and ignores anything else", () => {
-    expect(tripLink(`?option=${minivan.id}&date=2026-12-20`)).toEqual({ optionId: minivan.id, date: "2026-12-20" });
-    expect(tripLink("?option=<script>&date=2026-02-30")).toEqual({ optionId: null, date: null });
+    expect(tripLink(`?option=${minivan.id}&date=2026-12-20`)).toEqual({ optionId: minivan.id, date: "2026-12-20", travellers: null });
+    expect(tripLink("?option=<script>&date=2026-02-30")).toEqual({ optionId: null, date: null, travellers: null });
     expect(tripLinkTo(minivan.id, "2026-12-20")).toBe(`/trips?option=${minivan.id}&date=2026-12-20#card`);
+  });
+
+  it("carries the number of travellers when a link names it, and the departure alone when that is all there is", () => {
+    expect(tripLinkTo(minivan.id)).toBe(`/trips?option=${minivan.id}#card`);
+    expect(tripLinkTo(minivan.id, null, 1)).toBe(`/trips?option=${minivan.id}#card`);
+    expect(tripLinkTo(minivan.id, "2026-12-20", 3)).toBe(`/trips?option=${minivan.id}&date=2026-12-20&travellers=3#card`);
+    expect(tripLink(`?option=${minivan.id}&travellers=3`)).toEqual({ optionId: minivan.id, date: null, travellers: 3 });
+    // Round trip: what one writes, the other reads.
+    const written = tripLinkTo(minivan.id, "2026-12-20", 4);
+    expect(tripLink(written.slice(written.indexOf("?"), written.indexOf("#")))).toEqual({ optionId: minivan.id, date: "2026-12-20", travellers: 4 });
+    // Never more than a house could carry, never a fraction, a sign or words.
+    for (const bad of ["0", "-2", "2.5", "51", "999", "two", "", "1e1", " 2"]) {
+      expect(tripLink(`?option=${minivan.id}&travellers=${encodeURIComponent(bad)}`).travellers).toBeNull();
+    }
+  });
+});
+
+describe("the rides menu", () => {
+  const noon: TripOption = { ...minivan, id: "c3f5a7b9-3d4e-4f6a-8b7c-9d0e1f2a3b03", pickup: "11:30", departs: "12:00", arrives: "14:00" };
+
+  it("says where every trip leaves from only when it is one place", () => {
+    expect(sharedOrigin(catalogue.routes)).toBe("Vientiane");
+    expect(sharedOrigin([route({}), route({ from: "Vang Vieng", to: "Vientiane" })])).toBeNull();
+    expect(sharedOrigin([])).toBeNull();
+  });
+
+  it("says a note once under a heading only when every route there carries it", () => {
+    const border = "Crosses into Thailand: bring your passport.";
+    expect(sharedNote([route({ note: border }), route({ to: "Udon Thani", note: border })])).toBe(border);
+    expect(sharedNote([route({ note: border }), route({ to: "Udon Thani", note: null })])).toBeNull();
+    expect(sharedNote([route({ note: border }), route({ to: "Udon Thani", note: "Another." })])).toBeNull();
+    // One route keeps its own note.
+    expect(sharedNote([route({ note: border })])).toBeNull();
+    expect(sharedNote([])).toBeNull();
+  });
+
+  it("sums a route up in a line: its vehicles, its times, and the least it costs", () => {
+    // Three minivans a day at one price: the price as it is, the times earliest first.
+    expect(routeSummary(route({ options: [noon, minivan] }))).toEqual({
+      labels: ["Minivan"],
+      departs: ["09:00", "12:00"],
+      cheapest: noon,
+      varies: false,
+    });
+    // Two vehicles at two prices: "from" the cheaper one, by card and in cash alike.
+    const mixed = routeSummary(route({ options: [sleeper, minivan] }));
+    expect(mixed).toMatchObject({ labels: ["Sleeping bus", "Minivan"], departs: ["09:00", "20:00"], cheapest: minivan, varies: true });
+    // The same card price for a different cash price still varies.
+    expect(routeSummary(route({ options: [minivan, { ...noon, desk: { amount: 210_000, currency: "LAK" } }] }))?.varies).toBe(true);
+    expect(routeSummary(route({ options: [] }))).toBeNull();
+  });
+
+  it("gathers a route's departures into fares: the same thing at the same two prices, with its times", () => {
+    expect(routeFares(route({ options: [minivan, noon, sleeper] }))).toEqual([
+      { label: "Minivan", desk: minivan.desk, price: 1600, options: [minivan, noon] },
+      { label: "Sleeping bus", desk: sleeper.desk, price: 2400, options: [sleeper] },
+    ]);
+    // The same name at another price is another fare; so is another name at the same price.
+    const dearer = { ...noon, price: 1700 };
+    const coach = { ...noon, label: "Bus" };
+    expect(routeFares(route({ options: [minivan, dearer, coach] })).map((fare) => fare.options.length)).toEqual([1, 1, 1]);
+    // Every departure is in exactly one fare.
+    expect(routeFares(route({ options: [minivan, sleeper, noon] })).flatMap((fare) => fare.options)).toEqual([minivan, noon, sleeper]);
+    expect(routeFares(route({ options: [] }))).toEqual([]);
+  });
+
+  it("words the vehicles and the times", () => {
+    expect(vehiclesText(["Minivan"])).toBe("Minivan");
+    expect(vehiclesText(["VIP bus", "Sleeping bus"])).toBe("VIP bus or Sleeping bus");
+    expect(vehiclesText(["1st class", "2nd class", "3rd class"])).toBe("3 choices");
+    expect(departsText(["20:00"])).toBe("departs 20:00");
+    expect(departsText(["09:00", "12:00"])).toBe("departs 09:00 and 12:00");
+    expect(departsText(["09:00", "12:00", "14:00"])).toBe("departs 09:00, 12:00 and 14:00");
   });
 });
 

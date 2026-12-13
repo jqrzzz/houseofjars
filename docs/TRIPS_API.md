@@ -162,6 +162,7 @@ The trip and the prices are the ones the guest booked, kept as they were. The re
 | Where | Limit |
 | --- | --- |
 | Shadow, catalogue lookups per key | **600 in any hour**. The website caches the answer for 60 seconds. |
+| Website, catalogue lookups for what it publishes | one each time the trips page, `/llms.txt` or `/llms-full.txt` is built: with the site, then about every 10 minutes each (the rides are in the page's HTML and in those two files) |
 | Shadow, trip bookings per key | **20 in any hour** (counted from the bookings stored). A repeat of a `client_ref` is answered from the stored booking. |
 | Shadow, body size | 16 KB |
 | Website, new trip bookings per client (an IPv4 address or IPv6 /64) | at most 3 in any hour and 6 in any day |
