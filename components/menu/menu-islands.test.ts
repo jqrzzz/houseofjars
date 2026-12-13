@@ -6,14 +6,14 @@ import { describe, expect, it } from "vitest";
 import { MenuCard } from "./MenuCard";
 
 /*
- * The menu card's island (MenuCard.tsx and turn.ts) is all the JavaScript the
- * menu page adds: it stays small, carries none of the house's content into
- * the browser (the faces arrive drawn by the server), and never fetches or
- * sends anything, since nothing can be ordered or paid here.
+ * The menu card's island (MenuCard.tsx, turn.ts and highlight.ts) is all the
+ * JavaScript the menu page adds: it stays small, carries none of the house's
+ * content into the browser (the faces arrive drawn by the server), and never
+ * fetches or sends anything, since nothing can be ordered or paid here.
  */
 const dir = join(process.cwd(), "components/menu");
 const read = (file: string) => readFileSync(join(dir, file), "utf8");
-const island = ["MenuCard.tsx", "turn.ts"];
+const island = ["MenuCard.tsx", "turn.ts", "highlight.ts"];
 
 /** Each import of a file: where from, and whether it brings only types. */
 const imports = (source: string) =>

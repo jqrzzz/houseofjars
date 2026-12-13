@@ -63,7 +63,8 @@
  * The café menu card has checks of its own (docs/DESIGN.md §10.14): on a
  * phone, in Day and Evening, its sides turn over by the plates, by the card's
  * own "on the other side" and by a hash, the hidden side waiting with
- * hidden="until-found"; under Still the turn is a swap; it reads without
+ * hidden="until-found"; a highlight link's words open the side they are on;
+ * under Still the turn is a swap; it reads without
  * JavaScript, side by side on a desktop and on paper; nothing shifts as it
  * loads; its scripts stay within MENU_JS_BUDGET; and its two PDFs are served,
  * readable and linked (menu-cafe-*.png).
@@ -88,6 +89,7 @@ import { encodeEvent, type AvailabilityCard, type ConciergeEvent } from "../lib/
 import { addDays, formatDay, houseToday, nightsBetween } from "../lib/dates";
 import { dateWindow } from "../lib/inquiry/dates";
 import { collectFacts, factsMentionedIn } from "../lib/content-audit";
+import { cardText, menuCard as menuFaces, nameText } from "../lib/menu/card";
 import { EDITION_LIST, PDF_TITLE } from "../lib/menu/print-spec";
 import { MOTION_KEY } from "../lib/motion/prefs";
 import { metaTitle, sitePages } from "../lib/pages";
@@ -1158,7 +1160,9 @@ const MENU_PLATES = 'nav[aria-label="Sides of the menu card"] a';
  * entry and focuses the café's title; the board's "on the other side" turns
  * it too; a hash into the hidden side reveals it (beforematch). Under Still
  * the turn is a swap with nothing animating, and /menu#cafe opens on the
- * café. Then the card without JavaScript (both sides stacked, the plates
+ * café, as does a highlight link (#:~:text=) to words only the café side has,
+ * at normal speed and with the processor slowed. Then the card without
+ * JavaScript (both sides stacked, the plates
  * jump links), on a desktop (side by side, no plates) and printed from a phone
  * (both sides; no plates, panel or shades). Saved as menu-cafe-390-{scheme}.png.
  */
@@ -1255,6 +1259,36 @@ async function menuCard(browser: Browser) {
     check(sides.back && !sides.front && top >= 0 && top < viewports[0].height / 2, `/menu#cafe (phone): ${JSON.stringify(sides)}, the café's top at ${top}px`);
     check(errors.length === 0, `/menu#cafe (phone): console errors: ${errors.join(" | ")}`);
     await context.close();
+  }
+
+  // A highlight link (a text fragment) to words that are only on the café side opens on it with the words in view,
+  // whichever comes first, the card's island or the browser's own scroll to the words: at this machine's speed the
+  // island does, and with the processor slowed the scroll does.
+  {
+    const breakfast = cardText("front").join(" ").toLowerCase();
+    const drink = menuFaces().back.drinks.rows.map(nameText).find((name) => !breakfast.includes(name.toLowerCase()));
+    check(drink !== undefined, "/menu highlight link: no drink is named on the café side alone, so there are no words to try it with");
+    for (const slowed of [1, 6]) {
+      if (drink === undefined) break;
+      const label = `/menu#:~:text=${drink} (phone${slowed > 1 ? `, processor slowed ${slowed}x` : ""})`;
+      const { context, page, errors } = await open(browser, viewports[0], "light");
+      if (slowed > 1) await (await context.newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: slowed });
+      await page.goto(`${base}/menu#:~:text=${encodeURIComponent(drink)}`, { waitUntil: "networkidle" });
+      await page.locator("[data-menu-card][data-turn]").waitFor({ state: "attached" });
+      await page.waitForTimeout(1_500);
+      const sides = await menuSides(page);
+      const words = await page.evaluate((name) => {
+        const row = [...document.querySelectorAll("#cafe tbody th")].find((cell) => (cell.textContent ?? "").replace(/\s+/g, " ").trim() === name);
+        const box = row?.getBoundingClientRect();
+        return box ? { top: Math.round(box.top), bottom: Math.round(box.bottom) } : null;
+      }, drink);
+      check(
+        sides.back && !sides.front && words !== null && words.top >= 0 && words.bottom <= viewports[0].height,
+        `${label}: ${JSON.stringify(sides)}, the words at ${JSON.stringify(words)} of ${viewports[0].height}px`,
+      );
+      check(errors.length === 0, `${label}: console errors: ${errors.join(" | ")}`);
+      await context.close();
+    }
   }
 
   // Without JavaScript: both sides, stacked, and the plates are jump links.

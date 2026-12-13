@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { motionAllowed } from "@/lib/motion/prefs";
+import { highlightStart, plain } from "./highlight";
 import type { Side } from "./MenuFaces";
 import styles from "./MenuCard.module.css";
 import { turnCard, type Turn } from "./turn";
@@ -18,6 +19,17 @@ const WIDE = "(min-width: 60rem)";
 export interface SidePlate {
   readonly name: string;
   readonly note: string;
+}
+
+/** Whether an element's own text has a highlight link's words (highlight.ts). */
+const holds = (element: Element, words: string) => plain(element.textContent).includes(words);
+
+/** The page's text from its top down to an element. */
+function textBefore(element: Element): string {
+  const range = document.createRange();
+  range.setStart(document.body, 0);
+  range.setEndBefore(element);
+  return range.toString();
 }
 
 /**
@@ -74,16 +86,26 @@ export function MenuCard({ front, back, plates }: { front: ReactNode; back: Reac
       if (!live || wide.matches || card.hasAttribute("data-turn")) return;
       // First the side the link led to (#cafe, or anything on it), else the café if the guest is already reading it;
       // after that, whichever side they saw last.
-      const target = document.getElementById(location.hash.slice(1));
-      const linked = side ? undefined : SIDES.find((s) => target && wraps[s].contains(target));
+      let target: Element | null = document.getElementById(location.hash.slice(1));
+      let linked = side ? undefined : SIDES.find((s) => target && wraps[s].contains(target));
+      // A highlight link leads to words, not an element. The browser found them while the sides were still stacked and
+      // glides to where they were then, so if they are the café's (and nowhere earlier on the page, where the browser
+      // would stop first), breakfast must not hide them: no beforematch follows. The café is then the side the link
+      // led to, and its target the smallest element that holds the words.
+      const words = side || linked ? "" : highlightStart(performance.getEntriesByType("navigation")[0]?.name, location.pathname);
+      if (words && holds(wraps.back, words) && !plain(textBefore(wraps.back)).includes(words)) {
+        linked = "back";
+        for (let inner: Element | undefined = wraps.back; inner; inner = [...inner.children].find((child) => holds(child, words))) target = inner;
+      }
       side ??= linked ?? (wraps.back.getBoundingClientRect().top < innerHeight / 2 ? "back" : "front");
       const top = wraps[side].getBoundingClientRect().top;
       card.setAttribute("data-turn", "");
       show(side);
       if (linked) {
         // The page may still be gliding to the link's target (the site scrolls smoothly): land on it in the card's new
-        // place, and again in the next frame, after the glide's last step.
-        const land = () => target!.scrollIntoView({ block: "start", behavior: "instant" });
+        // place, and again in the next frame, after the glide's last step. An element lands at the top of the screen;
+        // words in the middle, where the browser puts them.
+        const land = () => target!.scrollIntoView({ block: words ? "center" : "start", behavior: "instant" });
         land();
         requestAnimationFrame(land);
         return;
