@@ -22,6 +22,8 @@ npm run dev                  # http://localhost:3000
 | `npm run typecheck` | Generates Next's route types, then `tsc --noEmit` (strict) |
 | `npm test` | Vitest unit tests |
 | `npm run content:check` | Lists every fact the house has not confirmed yet (`-- --strict` fails if any remain) |
+| `npm run shadow:profile` | Rebuilds the house profile for Shadow Check-in |
+| `npm run shadow:walk` | Rebuilds the [private walkthrough for Shadow](docs/CONTENT.md#the-private-walkthrough-for-shadow) from the house model |
 | `npm run smoke` | Browser smoke test against a running server (see below) |
 | `npm run fake-shadow` | A stand-in for Shadow Check-in's public API on port 4010, to try online booking locally ([docs/BOOKING_API.md](docs/BOOKING_API.md)) |
 | `npm run indexnow` | After a deploy: tells Bing and the other IndexNow search engines which pages changed (see [docs/SEO.md](docs/SEO.md)) |

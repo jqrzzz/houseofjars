@@ -90,11 +90,22 @@ The frames waiting for photos are the bathroom, the café and the luggage storag
 
 `shadow/house-profile.json` is what the site knows about the house, in the shape Shadow Check-in imports (its console, "House profiles"): the property's details, the dorms with every pod as a bed (top or bottom bunk), the FAQ and a few more facts for Shadow to answer from, and the house rules guests read on the tablet. `lib/shadow/profile.ts` builds it from `content/` and the house model, so it says what the pages say; the name's unconfirmed story and the concierge describing itself stay on the site. A test fails while the committed file differs from a fresh build, so run `npm run shadow:profile` after editing. Shadow keeps its own copy (its `lib/house-profile/profiles/`), refreshed from this file.
 
+## The private walkthrough for Shadow
+
+Run `npm run shadow:walk` after changing the house model. Review the diff in `shadow/house-walk.json` and keep it with the model change. A test checks that the file matches a fresh export. This example is visible in the public repository. Include only public details. Keep private client walks out of this repository and the website. Shadow imports a walk into the owner’s private workspace. The command writes only the local file and never contacts Shadow.
+
+`lib/shadow/house-walk.ts` selects the stops guests can visit, from the terrace to the second floor. It uses the seating side of the café to leave space for the entrance and check-in counter. Staff spaces and source notes stay out of the file. All stops start unconfirmed and room and bed IDs start empty. Check the dimensions, pod sides and bunk labels on site. The second floor follows the first floor's plan and still needs checking in person.
+
+For another property, pass its own model and ordered stops to `buildShadowWalk(model, route)` in `lib/shadow/walk.ts`, then serialize the result with `walkJson`. The small guesthouse in `lib/shadow/walk.test.ts` shows the required fields. Select each area by ID, assign its kind and write any note explicitly. For a space that nests or overlaps another, select one clear rectangle with `rect`. Use metres throughout the model, with x increasing to the right as seen from the street and y towards the back. Label each `bed` or `pod` fixture in a sleeping area and use `upper`, `lower`, `single` or `double` for its variant. An unknown bed type stays empty.
+
+The `shadow-walk` version 1 file uses integer decimetres with one origin for all floors, shifted as needed to include the terrace. A bed's x and y give its centre as percentages of its room. Two bunks in one stack share those coordinates. The exporter checks for overlapping stops on a floor, duplicate labels in a room and Shadow's size limits before writing.
+
 ## After editing
 
 ```bash
 npm run content:check   # what is still unconfirmed
 npm run shadow:profile  # the house profile for Shadow Check-in
+npm run shadow:walk     # the private walkthrough for Shadow
 npm test                # the content and Shadow's knowledge still build
 npm run build           # the site builds
 ```

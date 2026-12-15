@@ -1,0 +1,373 @@
+{
+  "format": "shadow-walk",
+  "version": 1,
+  "stops": [
+    {
+      "name": "Terrace",
+      "kind": "outside",
+      "floor": 0,
+      "x": 0,
+      "y": 0,
+      "w": 44,
+      "d": 25,
+      "note": "Start at the street facing the house. Sizes and positions throughout this plan are approximate.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Entrance",
+      "kind": "entrance",
+      "floor": 0,
+      "x": 2,
+      "y": 26,
+      "w": 15,
+      "d": 14,
+      "note": "Enter through the glass door on the left.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Café",
+      "kind": "shared",
+      "floor": 0,
+      "x": 19,
+      "y": 26,
+      "w": 23,
+      "d": 77,
+      "note": "The plan marks the seating side of the café. Check its extent beside the counter.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Front desk",
+      "kind": "reception",
+      "floor": 0,
+      "x": 2,
+      "y": 70,
+      "w": 17,
+      "d": 32,
+      "note": "The café counter doubles as the front desk.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Water",
+      "kind": "shared",
+      "floor": 0,
+      "x": 37,
+      "y": 122,
+      "w": 5,
+      "d": 17,
+      "note": "Find drinking water along the right wall beside the stairs.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Toilet",
+      "kind": "wash",
+      "floor": 0,
+      "x": 2,
+      "y": 131,
+      "w": 20,
+      "d": 27,
+      "note": "Pass the stairs and turn left for the shared toilet.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Stairs",
+      "kind": "stairs",
+      "floor": 0,
+      "x": 2,
+      "y": 112,
+      "w": 30,
+      "d": 19,
+      "note": "Return to the foot of the stairs. Take off shoes before going up.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "First floor landing",
+      "kind": "stairs",
+      "floor": 1,
+      "x": 2,
+      "y": 112,
+      "w": 40,
+      "d": 40,
+      "note": "Leave shoes in the cubbies here.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Dorm H",
+      "kind": "sleep",
+      "floor": 1,
+      "x": 2,
+      "y": 26,
+      "w": 40,
+      "d": 86,
+      "note": "On the plan, three stacks run along each side and one lies across by the door. Check the sides and the bunk labels in person, especially 09 above 08.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": [
+        {
+          "name": "H01",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 71,
+          "bedId": null
+        },
+        {
+          "name": "H02",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 71,
+          "bedId": null
+        },
+        {
+          "name": "H03",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 47,
+          "bedId": null
+        },
+        {
+          "name": "H05",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 47,
+          "bedId": null
+        },
+        {
+          "name": "H06",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 17,
+          "bedId": null
+        },
+        {
+          "name": "H07",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 17,
+          "bedId": null
+        },
+        {
+          "name": "H08",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 15,
+          "bedId": null
+        },
+        {
+          "name": "H09",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 15,
+          "bedId": null
+        },
+        {
+          "name": "H10",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 46,
+          "bedId": null
+        },
+        {
+          "name": "H11",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 46,
+          "bedId": null
+        },
+        {
+          "name": "H12",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 76,
+          "bedId": null
+        },
+        {
+          "name": "H15",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 76,
+          "bedId": null
+        },
+        {
+          "name": "H16",
+          "type": "bottom_bunk",
+          "x": 26,
+          "y": 94,
+          "bedId": null
+        },
+        {
+          "name": "H17",
+          "type": "top_bunk",
+          "x": 26,
+          "y": 94,
+          "bedId": null
+        }
+      ]
+    },
+    {
+      "name": "Women's bathroom",
+      "kind": "wash",
+      "floor": 1,
+      "x": 2,
+      "y": 152,
+      "w": 40,
+      "d": 34,
+      "note": "Cross the landing to the back of the house.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Second floor landing",
+      "kind": "stairs",
+      "floor": 2,
+      "x": 2,
+      "y": 112,
+      "w": 40,
+      "d": 40,
+      "note": "The second floor was copied from the first and has yet to be photographed. Check the stairs and doorways.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    },
+    {
+      "name": "Dorm J",
+      "kind": "sleep",
+      "floor": 2,
+      "x": 2,
+      "y": 26,
+      "w": 40,
+      "d": 86,
+      "note": "The second floor was copied from the first and has yet to be photographed. On the plan, three stacks run along each side and one lies across by the door. Check the sides and the bunk labels in person, especially 09 above 08.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": [
+        {
+          "name": "J01",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 71,
+          "bedId": null
+        },
+        {
+          "name": "J02",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 71,
+          "bedId": null
+        },
+        {
+          "name": "J03",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 47,
+          "bedId": null
+        },
+        {
+          "name": "J05",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 47,
+          "bedId": null
+        },
+        {
+          "name": "J06",
+          "type": "top_bunk",
+          "x": 84,
+          "y": 17,
+          "bedId": null
+        },
+        {
+          "name": "J07",
+          "type": "bottom_bunk",
+          "x": 84,
+          "y": 17,
+          "bedId": null
+        },
+        {
+          "name": "J08",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 15,
+          "bedId": null
+        },
+        {
+          "name": "J09",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 15,
+          "bedId": null
+        },
+        {
+          "name": "J10",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 46,
+          "bedId": null
+        },
+        {
+          "name": "J11",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 46,
+          "bedId": null
+        },
+        {
+          "name": "J12",
+          "type": "bottom_bunk",
+          "x": 16,
+          "y": 76,
+          "bedId": null
+        },
+        {
+          "name": "J15",
+          "type": "top_bunk",
+          "x": 16,
+          "y": 76,
+          "bedId": null
+        },
+        {
+          "name": "J16",
+          "type": "bottom_bunk",
+          "x": 26,
+          "y": 94,
+          "bedId": null
+        },
+        {
+          "name": "J17",
+          "type": "top_bunk",
+          "x": 26,
+          "y": 94,
+          "bedId": null
+        }
+      ]
+    },
+    {
+      "name": "Men's bathroom",
+      "kind": "wash",
+      "floor": 2,
+      "x": 2,
+      "y": 152,
+      "w": 40,
+      "d": 34,
+      "note": "The second floor was copied from the first and has yet to be photographed. Check the bathroom location.",
+      "confirmed": false,
+      "roomId": null,
+      "beds": []
+    }
+  ]
+}
