@@ -1,4 +1,4 @@
-/* The hero: the headline beside a real photograph of the dorms, framed in the house's arch under three of its lamps. */
+/* The hero: the headline beside an illustration of the dorms, framed in the house's arch under three of its lamps. */
 .hero {
   padding-block: clamp(1.5rem, 0.75rem + 2.4vw, 3rem) var(--space-3xl);
   /* The lamps rise a little as the hero leaves the screen (its exit, measured from the very top). */
@@ -77,6 +77,25 @@
   margin-top: var(--space-l);
 }
 
+.copy .arrival {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  min-height: 2.75rem;
+  margin-top: var(--space-2xs);
+  font-size: var(--step--1);
+}
+
+@media (max-width: 24rem) {
+  .actions {
+    gap: var(--space-xs);
+  }
+
+  .actions > :is(button, a) {
+    padding-inline: 0.875rem;
+  }
+}
+
 .now {
   order: 2;
   margin-top: var(--space-m);
@@ -94,7 +113,7 @@
   position: relative;
   width: min(100%, 22rem);
   justify-self: center;
-  margin-top: var(--space-l);
+  margin-top: var(--space-s);
   padding-top: var(--ceiling);
 }
 
@@ -155,6 +174,44 @@
 .photo {
   position: relative;
   z-index: 1;
+}
+
+/* The whole drawing opens the gallery. Its paper tab leaves the bed in view. */
+.reveal {
+  position: absolute;
+  inset: var(--ceiling) 0 6rem;
+  z-index: 2;
+  cursor: zoom-in;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.reveal span {
+  position: absolute;
+  top: 19%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-s);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-s);
+  font-size: var(--step--1);
+  font-weight: 650;
+  background: var(--paper-near);
+  box-shadow: var(--edge-x) var(--edge-y) 0 var(--paper-edge);
+}
+
+.reveal svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--accent-text);
+}
+
+.reveal:is(:hover, :focus-visible) span {
+  border-color: var(--accent-text);
 }
 
 /*
@@ -250,7 +307,7 @@
   }
 
   .now {
-    margin-top: var(--space-l);
+    margin-top: var(--space-2xs);
   }
 
   .photoWrap {

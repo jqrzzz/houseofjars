@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { PhotoLink } from "@/components/gallery/PhotoLink";
 import { PhotoFrame, type Photo } from "@/components/PhotoFrame";
 import { AskShadowButton } from "@/components/concierge/AskShadowButton";
 import buttons from "@/components/ui/button.module.css";
-import { ArrowIcon } from "@/components/ui/icons";
+import { ArrowIcon, ChevronIcon } from "@/components/ui/icons";
 import { HeroLamps } from "./HeroLamps";
 import styles from "./Hero.module.css";
 import now from "./HouseNow.module.css";
@@ -60,6 +61,10 @@ export function HeroView({
           </Link>
           <AskShadowButton className={`${buttons.button} ${buttons.secondary}`}>Ask Shadow</AskShadowButton>
         </div>
+        <Link href="/arrival" className={`${buttons.textLink} ${styles.arrival}`} transitionTypes={["nav-forward"]}>
+          <span>I’m arriving today</span>
+          <ArrowIcon />
+        </Link>
         <p className={`${now.now} ${styles.now}`}>
           {Object.entries(lines).map(([phase, line]) => (
             <span key={phase} data-phase={phase}>
@@ -96,6 +101,9 @@ export function HeroView({
             </p>
           }
         />
+        <PhotoLink start="podCurtain" className={styles.reveal}>
+          <span>See the real pod <ChevronIcon /></span>
+        </PhotoLink>
       </div>
     </div>
   );

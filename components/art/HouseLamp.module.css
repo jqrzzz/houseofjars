@@ -19,9 +19,9 @@
   pointer-events: none;
 }
 
-/* Under the splash, as the curtain clears the top of the screen (Splash.module.css lifts it from 1600 to 2720 ms). */
+/* Under the splash, as the curtain clears the top of the screen (Splash.module.css lifts it from 620 to 1200 ms). */
 :global(html.splash) .lamp {
-  --t0: 2320ms;
+  --t0: 980ms;
 }
 
 /*
@@ -146,8 +146,8 @@
  *   hung   6600 ms in, with the last mote gone, the lamp is marked hung and
  *          --light-at drops to 0 (moving the light's start any earlier would
  *          make a running mote jump).
- * They start 480 ms after load, or 2320 ms under the splash, and the last
- * mote is gone by 8.7 s (before the boot script lifts html.splash at 9.6 s:
+ * They start 480 ms after load, or 980 ms under the splash, and the last
+ * mote is gone by 7.4 s (before the boot script lifts html.splash at 9.6 s:
  * lifting it moves --t0, so nothing may still be playing then).
  * The pace is the site's unhurried one (docs/DESIGN.md §10.6). The light's
  * dips are its only quick change of light, and small: a lamp, never the

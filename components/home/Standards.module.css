@@ -28,3 +28,19 @@
     align-items: start;
   }
 }
+
+@media (max-width: 47.99rem) {
+  .split {
+    gap: var(--space-m);
+  }
+
+  .lede {
+    font-size: var(--step-0);
+    margin-block: var(--space-m) var(--space-xs);
+  }
+
+  .intro a {
+    min-height: 2.75rem;
+    padding-block: 0.625rem;
+  }
+}

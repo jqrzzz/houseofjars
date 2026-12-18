@@ -64,6 +64,42 @@
   margin-inline-start: auto;
 }
 
+/* Very narrow screens and desktop keep the same action in the footer. */
+.backTop {
+  display: none;
+}
+
+@media (min-width: 23.4rem) and (max-width: 47.99rem) {
+  .backTop {
+    display: grid;
+    place-items: center;
+    flex: 0 0 2.75rem;
+    min-height: 2.75rem;
+    margin-inline-start: auto;
+    color: var(--text);
+    font-size: 1.375rem;
+    line-height: 1;
+    text-decoration: none;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+  }
+
+  .backTop:is(:hover, :focus-visible) {
+    background: var(--surface);
+    border-color: var(--text-soft);
+  }
+}
+
+@media (max-width: 25rem) {
+  .dock {
+    gap: var(--space-xs);
+  }
+
+  .dock .book {
+    padding-inline: var(--space-s);
+  }
+}
+
 /* Phones: the dock comes up once the header, with its own Book button, has scrolled away (and not before that is known). */
 @media (max-width: 47.99rem) {
   .dock:not([data-header="false"]) {

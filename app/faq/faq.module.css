@@ -1,32 +1,97 @@
-.topics {
-  padding-bottom: var(--space-xl);
+.search {
+  max-width: 40rem;
+  margin-bottom: var(--space-l);
 }
 
-/*
- * Square paper index tabs: each a slip of paper with its card edge and a
- * coloured top, like the tabs of a card index. Pointing at one inks its top
- * in the thread's orange; nothing moves.
- */
+@media (scripting: none) {
+  .search {
+    display: none;
+  }
+}
+
+.search label {
+  display: block;
+  margin-bottom: var(--space-xs);
+  font-weight: 650;
+}
+
+.field {
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.field input {
+  min-width: 0;
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.625rem var(--space-s);
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-m);
+  color: var(--text);
+  background: var(--paper-near);
+  font-size: 1rem;
+}
+
+.field input::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+/* The labelled Clear button has a larger touch target than the native x. */
+.field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.field button {
+  min-width: 3.5rem;
+  padding: var(--space-xs);
+  font-weight: 600;
+  background: transparent;
+  border: 0;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: var(--underline-offset);
+}
+
+.status:not(:empty) {
+  margin-top: var(--space-s);
+  color: var(--text-soft);
+}
+
+.help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-l);
+  margin-top: var(--space-m);
+}
+
+.help a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+/* Square paper index tabs, numbered in Lao like the rest of the house. */
 .topicList {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s) var(--space-xs);
-  margin: 0;
+  gap: var(--space-s);
 }
 
 .tab {
   --tab-top: color-mix(in oklab, var(--teak) 50%, var(--paper-near));
-  display: inline-flex;
-  align-items: baseline;
+  display: flex;
+  align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0.6rem 0.95rem 0.55rem;
+  min-height: 2.875rem;
+  height: 100%;
+  padding: 0.5rem 0.875rem;
   border-top: 3px solid var(--tab-top);
-  border-radius: 0;
   background: var(--paper-near);
   box-shadow: var(--edge-x) var(--edge-y) 0 var(--paper-edge);
   color: var(--text);
-  font-size: var(--step--1);
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.3;
   text-decoration: none;
@@ -41,35 +106,73 @@
 .tabNumber {
   font-family: var(--font-lao-stack);
   font-weight: 500;
-  color: var(--stone-dark);
+  color: var(--text-soft);
+}
+
+@media (max-width: 39.99rem) {
+  .topicList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .tab {
+    padding-inline: var(--space-xs);
+    gap: 0.35rem;
+    overflow-wrap: anywhere;
+  }
 }
 
 .list {
-  display: grid;
-  margin: 0;
+  border-top: 1px solid var(--rule);
 }
 
 .entry {
-  display: grid;
-  gap: var(--space-xs);
-  padding-block: var(--space-l);
   border-bottom: 1px solid var(--rule);
-  scroll-margin-top: var(--space-xl);
-}
-
-.entry:first-child {
-  padding-top: 0;
 }
 
 .question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  min-height: 3.5rem;
+  padding-block: var(--space-m);
   font-family: var(--font-display-stack);
   font-weight: var(--display-weight);
-  font-size: var(--step-2);
-  line-height: 1.25;
-  text-wrap: balance;
+  font-size: var(--step-1);
+  line-height: 1.3;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  list-style: none;
+  cursor: pointer;
+}
+
+.question::-webkit-details-marker {
+  display: none;
+}
+
+.question svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--accent-text);
+  rotate: 90deg;
+  transition: rotate var(--dur-press) ease-out;
+}
+
+.entry[open] .question svg {
+  rotate: -90deg;
+}
+
+.question:is(:hover, :focus-visible),
+.entry[open] .question {
+  color: var(--accent-text);
 }
 
 .answer {
+  padding-bottom: var(--space-l);
   max-width: var(--measure);
   color: var(--text-soft);
+  overflow-wrap: anywhere;
 }

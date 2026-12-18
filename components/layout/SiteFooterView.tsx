@@ -141,6 +141,9 @@ export function SiteFooterView({ address, phone, email, whatsapp, nav, paths, bo
               </a>
             </p>
           ) : null}
+          <a className={styles.backTop} href="#top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </div>
     </footer>

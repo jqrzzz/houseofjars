@@ -186,3 +186,33 @@
     padding-bottom: var(--space-m);
   }
 }
+
+@media (max-width: 34rem) {
+  .places .row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+
+  .places .value {
+    justify-content: end;
+    white-space: normal;
+    text-wrap: pretty;
+  }
+
+  .places .value::before {
+    display: none;
+  }
+
+  .standards {
+    padding-right: var(--space-s);
+  }
+
+  .standards .value {
+    font-size: var(--step-0);
+    text-wrap: balance;
+  }
+
+  .standards .value::before {
+    min-width: 0;
+  }
+}

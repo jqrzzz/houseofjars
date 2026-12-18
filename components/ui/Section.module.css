@@ -65,3 +65,17 @@
   color: currentColor;
   opacity: 0.9;
 }
+
+@media (max-width: 47.99rem) {
+  .space-l {
+    padding-block: 2.5rem;
+  }
+
+  .space-m {
+    padding-block: 2rem;
+  }
+
+  .eyebrow {
+    margin-bottom: var(--space-m);
+  }
+}

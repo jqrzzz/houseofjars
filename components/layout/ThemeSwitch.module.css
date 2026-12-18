@@ -6,6 +6,7 @@
  */
 .toggle {
   display: grid;
+  grid-template-rows: 1.55rem auto;
   place-items: start center;
   width: 2.75rem;
   height: 2.75rem;
@@ -16,6 +17,9 @@
   border-radius: var(--radius-s);
   background: transparent;
   color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
   cursor: pointer;
   transition:
     background-color var(--dur-hover) ease,
@@ -28,6 +32,7 @@
 }
 
 .lamp {
+  margin-top: -0.5rem;
   width: 1.5rem;
   height: 2.625rem;
   overflow: visible;
@@ -188,7 +193,7 @@
 .legend {
   margin-bottom: var(--space-s);
   padding: 0;
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   font-weight: 650;
   letter-spacing: 0.03em;
   color: var(--deep-accent);
@@ -196,6 +201,8 @@
 
 .options {
   display: inline-flex;
+  flex-wrap: wrap;
+  max-width: 100%;
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--deep-rule);
@@ -217,6 +224,13 @@
   transition:
     background-color var(--dur-hover) ease,
     color var(--dur-hover) ease;
+}
+
+@media (max-width: 23.4rem) {
+  .option {
+    gap: 0.25rem;
+    padding-inline: 0.6rem;
+  }
 }
 
 .option:hover {

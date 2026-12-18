@@ -40,3 +40,35 @@
     align-items: start;
   }
 }
+
+.directions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+  margin-top: var(--space-l);
+}
+
+@media (max-width: 47.99rem) {
+  .directions a {
+    flex: 1 0 auto;
+    padding-inline: var(--space-s);
+  }
+
+  .links {
+    margin-top: var(--space-s);
+    gap: 0 var(--space-l);
+  }
+
+  .links a {
+    min-height: 2.75rem;
+    padding-block: 0.625rem;
+  }
+
+  .split {
+    gap: var(--space-m);
+  }
+
+  .diorama {
+    margin-top: var(--space-xl);
+  }
+}

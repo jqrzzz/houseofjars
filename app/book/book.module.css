@@ -1,3 +1,32 @@
+.directHeader {
+  padding-block: var(--space-m) var(--space-l);
+}
+
+.directHeader > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.directHeader > div > p {
+  margin: 0;
+}
+
+.directHeader h1 {
+  margin-block: var(--space-xs);
+  font-size: var(--step-4);
+}
+
+.directHeader > p {
+  color: var(--text-soft);
+}
+
+@media (min-width: 48rem) {
+  .directHeader {
+    padding-block: var(--space-xl);
+  }
+}
+
 .addressLabel {
   font-size: var(--step--2);
   font-weight: 650;
@@ -50,7 +79,7 @@
 }
 
 .request {
-  padding: var(--space-m) var(--space-m) var(--space-xl);
+  padding: var(--space-m);
 }
 
 @media (min-width: 40rem) {

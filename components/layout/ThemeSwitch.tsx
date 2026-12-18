@@ -47,6 +47,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={() => setTheme(toEvening ? "dark" : "light")}
     >
       <HouseLampIcon />
+      <span className="for-day">Dark</span>
+      <span className="for-evening">Light</span>
     </button>
   );
 }

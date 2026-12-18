@@ -295,7 +295,7 @@ async function bookingLink(browser: Browser, mode: BookingMode) {
   if (mode === "off") {
     const direct = page.locator("#message");
     check(await direct.getByRole("heading", { name: "Send your dates" }).isVisible(), "booking link: no Send your dates section");
-    const whatsapp = (await direct.getByRole("link", { name: /^Send on WhatsApp/ }).getAttribute("href")) ?? "";
+    const whatsapp = (await direct.getByRole("link", { name: /^Ask about availability on WhatsApp/ }).getAttribute("href")) ?? "";
     const email = (await direct.getByRole("link", { name: "Send by email" }).getAttribute("href")) ?? "";
     const asked = `2 beds from ${formatDay(checkIn, "long")} to ${formatDay(checkOut, "long")} (3 nights)`;
     check(
@@ -500,8 +500,8 @@ async function bookingPages(browser: Browser, mode: BookingMode) {
   if (mode === "off") {
     check(messageForm === 0, "/book without Shadow Check-in: a message form that could never send");
     check(
-      await page.locator("#message").getByRole("link", { name: /^Send on WhatsApp/ }).isVisible(),
-      "/book without Shadow Check-in: no Send on WhatsApp at #message",
+      await page.locator("#message").getByRole("link", { name: /^Ask about availability on WhatsApp/ }).isVisible(),
+      "/book without Shadow Check-in: no Ask about availability on WhatsApp at #message",
     );
     // Booking direct comes before the booking sites.
     const order = await page.evaluate(() => [...document.querySelectorAll("main section[id]")].map((section) => section.id));
@@ -519,7 +519,7 @@ async function bookingPages(browser: Browser, mode: BookingMode) {
   if (mode === "off") {
     const checkInDay = addDays(houseToday(), 10);
     const card = page.locator('[data-hides-launcher]').filter({ has: page.locator("#booking-card-title") });
-    const whatsapp = card.getByRole("link", { name: /^Send on WhatsApp/ });
+    const whatsapp = card.getByRole("link", { name: /^Ask about availability on WhatsApp/ });
     check((await whatsapp.getAttribute("href"))?.startsWith("https://wa.me/") ?? false, "booking card: no WhatsApp link");
     check((await card.getByRole("link", { name: "Send by email" }).getAttribute("href"))?.startsWith("mailto:") ?? false, "booking card: no email link");
     // Choosing a date writes it into the request.
@@ -995,6 +995,10 @@ async function theatre(browser: Browser, viewport: Viewport, scheme: Scheme) {
 
   const { context, page, errors } = await open(browser, viewport, scheme, { theme: scheme, skipSplash: true });
   await page.goto(`${base}/`, { waitUntil: "networkidle" });
+  const tour = page.locator("details > summary", { hasText: "Explore the house" });
+  check(!await page.locator("#theatre").isVisible(), `${label}: tour should start folded`);
+  await tour.click();
+  await page.locator("#theatre").waitFor({ state: "visible" });
   const shots = await page.evaluate(() => {
     const section = document.getElementById("the-house-story");
     const cues = [...document.querySelectorAll<HTMLElement>("#theatre-cues > span")];
@@ -1061,6 +1065,7 @@ async function theatre(browser: Browser, viewport: Viewport, scheme: Scheme) {
   const end = shots.at(-1)!.y;
   const still = await open(browser, viewport, scheme, { theme: scheme, still: true, skipSplash: true });
   await still.page.goto(`${base}/`, { waitUntil: "networkidle" });
+  await still.page.locator("details > summary", { hasText: "Explore the house" }).click();
   await scrollTo(still.page, end);
   await still.page.waitForTimeout(600);
   await shoot(still.page, "still");
@@ -1681,6 +1686,47 @@ async function security(context: BrowserContext) {
   }
 }
 
+/** The busiest mobile paths, without opening a messenger or invoking a booking endpoint. */
+async function guestShortcuts(browser: Browser) {
+  const { context, page, errors } = await open(browser, viewports[0], "dark", { still: true, skipSplash: true });
+  await page.goto(base + "/", { waitUntil: "networkidle" });
+  const opener = page.getByRole("link", { name: "See the real pod" });
+  const tab = opener.locator("span");
+  const box = await tab.boundingBox();
+  check(box !== null && box.height <= 52 && box.y + box.height < viewports[0].height, "home: the photo shortcut should fit the first phone screen");
+  await opener.click();
+  const photosDialog = page.getByRole("dialog", { name: "House photos" });
+  await photosDialog.getByAltText(photos.podCurtain.alt).waitFor();
+  await photosDialog.getByRole("button", { name: "Next photo" }).click();
+  await photosDialog.getByAltText(photos.podLadder.alt).waitFor();
+  await page.keyboard.press("ArrowLeft");
+  await photosDialog.getByAltText(photos.podCurtain.alt).waitFor();
+  await photosDialog.getByRole("button", { name: "Lockers" }).click();
+  await photosDialog.getByAltText(photos.locker.alt).waitFor();
+  await page.keyboard.press("Escape");
+  await photosDialog.waitFor({ state: "hidden" });
+  check(await opener.evaluate((el) => el === document.activeElement), "gallery: closing should return focus to the picture");
+  await page.locator("header summary").click();
+  await page.locator('header details[open] a[href="/arrival"]').click();
+  await page.getByRole("button", { name: "Show your driver" }).click();
+  const driver = page.getByRole("dialog", { name: "Show your driver" });
+  await driver.getByAltText(photos.entrance.alt).waitFor();
+  check(await driver.locator('a[href^="tel:"]').isVisible(), "arrival: no tap-to-call link in driver view");
+  check(await driver.evaluate((el) => el.clientWidth >= el.scrollWidth), "arrival: driver view overflows");
+  await driver.getByRole("button", { name: "Close driver view" }).click();
+  await driver.waitFor({ state: "hidden" });
+  await page.goto(base + "/faq#deposit", { waitUntil: "networkidle" });
+  check(await page.locator("#deposit[open]").isVisible(), "FAQ: a shared deposit link should reveal its answer");
+  const search = page.locator('input[type="search"]');
+  await search.fill("wifi");
+  await page.locator("#comfort[open]").waitFor();
+  check((await page.locator("main details[open]").count()) === 1, "FAQ: Wi-Fi should show one matching open answer");
+  await search.fill("xyzxyz");
+  check(await page.getByRole("search").locator("[data-ask-shadow]").isVisible(), "FAQ: no way to ask Shadow after an empty search");
+  check(errors.length === 0, `guest shortcuts: console errors: ${errors.join(" | ")}`);
+  await context.close();
+}
+
 async function main() {
   await mkdir(outDir, { recursive: true });
   const fake = fakeShadowPort
@@ -1718,6 +1764,7 @@ async function main() {
     }
     for (const viewport of viewports) await stillPages(browser, routes, viewport);
     await chosenTheme(browser, routes);
+    await guestShortcuts(browser);
     await skipLink(browser);
     await bookingLink(browser, mode);
     await concierge(browser, viewports[0], "light");

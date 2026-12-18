@@ -13,7 +13,7 @@ const orList = (items: readonly (string | number)[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`;
 
 /**
- * ① The house, as a paper theatre (docs/DESIGN.md §5.1, §4.3, §10.1): a tall
+ * ② The house, as a paper theatre (docs/DESIGN.md §5.1, §4.3, §10.1): a tall
  * section in which the stage stands still (sticky) while the reader scrolls,
  * and its acts play on the section's view timeline (--theatre):
  *   A  the street front opens onto the house (the intro);

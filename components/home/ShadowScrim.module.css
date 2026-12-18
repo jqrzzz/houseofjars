@@ -142,3 +142,36 @@
     width: min(100%, 25rem);
   }
 }
+
+@media (max-width: 47.99rem) {
+  .grid {
+    position: relative;
+  }
+
+  .art {
+    position: absolute;
+    right: var(--gutter);
+    top: 0;
+    width: min(24vw, 6.25rem);
+  }
+
+  .heading {
+    font-size: var(--step-3);
+    padding-right: min(26vw, 7rem);
+  }
+
+  .lede {
+    font-size: var(--step-0);
+    margin-top: var(--space-m);
+  }
+
+  .questions {
+    margin-top: var(--space-m);
+  }
+
+  .questions button {
+    padding-block: var(--space-s);
+    min-height: 3rem;
+    font-size: var(--step-0);
+  }
+}

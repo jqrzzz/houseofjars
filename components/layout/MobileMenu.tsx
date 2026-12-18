@@ -36,18 +36,42 @@ export function MobileMenu({ className, summaryClassName, children }: { classNam
     const onFocusOut = (event: FocusEvent) => {
       if (event.relatedTarget instanceof Node && !details.contains(event.relatedTarget)) details.open = false;
     };
+    // Choosing this very page won't change the pathname. Don't leave the menu over it.
+    const onCurrentPage = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('a[aria-current="page"]')) {
+        details.open = false;
+        details.querySelector("summary")?.focus();
+      }
+    };
+    // A menu left open through a resize would also keep Shadow's dock hidden.
+    const desktop = window.matchMedia("(min-width: 60rem)");
+    const onResize = () => {
+      if (desktop.matches) details.open = false;
+    };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     details.addEventListener("focusout", onFocusOut);
+    details.addEventListener("click", onCurrentPage);
+    desktop.addEventListener("change", onResize);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
       details.removeEventListener("focusout", onFocusOut);
+      details.removeEventListener("click", onCurrentPage);
+      desktop.removeEventListener("change", onResize);
     };
   }, [open]);
 
   return (
-    <details ref={ref} className={className} onToggle={(event) => setOpen(event.currentTarget.open)}>
+    <details
+      ref={ref}
+      className={className}
+      onToggle={(event) => {
+        const menu = event.currentTarget;
+        if (menu.open) menu.querySelector("nav")?.scrollTo(0, 0);
+        setOpen(menu.open);
+      }}
+    >
       <summary className={summaryClassName}>
         <span className="visually-hidden">Menu</span>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="24" height="24">

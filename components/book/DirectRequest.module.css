@@ -2,7 +2,7 @@
 .request {
   container-type: inline-size;
   display: grid;
-  gap: var(--space-m);
+  gap: var(--space-s);
 }
 
 .fields {
@@ -16,7 +16,7 @@
 .field {
   display: grid;
   gap: 0.3rem;
-  font-size: var(--step--2);
+  font-size: var(--step--1);
   font-weight: 650;
   letter-spacing: 0.03em;
   color: var(--text-soft);
@@ -59,6 +59,7 @@
 .preferences,
 .summary {
   font-size: var(--step--1);
+  line-height: 1.45;
   color: var(--text-soft);
 }
 
@@ -68,6 +69,7 @@
   color: var(--accent-text);
   font-weight: 650;
   cursor: pointer;
+  text-wrap: balance;
 }
 
 .preferences p {
@@ -97,11 +99,6 @@
   accent-color: var(--jar-orange);
 }
 
-.check:has(:disabled) {
-  cursor: default;
-  color: var(--text-soft);
-}
-
 .summary {
   display: grid;
   gap: var(--space-2xs);
@@ -110,11 +107,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.summary p:first-child {
+.total {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: space-between;
   column-gap: var(--space-s);
+  font-weight: 650;
   color: var(--text);
 }
 
@@ -126,21 +125,27 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-s);
+  gap: var(--space-xs);
+}
+
+.actions a {
+  flex: 1 0 auto;
+  padding-inline: var(--space-xs);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .note {
-  margin-top: calc(var(--space-xs) - var(--space-m));
   max-width: 32rem;
   font-size: var(--step--1);
+  line-height: 1.45;
   color: var(--text-soft);
 }
 
-@container (max-width: 24rem) {
+@container (max-width: 29rem) {
   .actions a {
     width: 100%;
-    padding-inline: var(--space-xs);
-    white-space: normal;
   }
 }
 

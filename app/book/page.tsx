@@ -12,6 +12,8 @@ import { PageHeader } from "@/components/page/PageHeader";
 import { PageJsonLd } from "@/components/PageJsonLd";
 import { RatingStrip } from "@/components/RatingStrip";
 import { Ledger } from "@/components/ui/Ledger";
+import { Eyebrow } from "@/components/ui/Section";
+import { ShareButton } from "@/components/ui/ShareButton";
 import { addressLines, identity, mapsSearch, whatsappUrl } from "@/content/identity";
 import { breakfast, policies, rules, times } from "@/content/stay";
 import { lowerFirst } from "@/content/text";
@@ -52,7 +54,7 @@ export default function BookPage() {
   const online = onlineBookingConfigured();
   // The full gallery follows the booking form, linked from the three photos on the homepage.
   const photosBlock = (
-    <Block id="photos" title="Real photos" aside="The house as it is. Every drawing on this site is drawn from these photos.">
+    <Block id="photos" title="Real photos" aside="The house as it is. Open any photo to explore the pods, dorms, lockers and shared spaces.">
       <RealPhotos />
     </Block>
   );
@@ -101,14 +103,16 @@ export default function BookPage() {
         </>
       ) : (
         <>
-          <PageHeader
-            eyebrow="Book"
-            morph="book"
-            title="Book direct"
-            lede={`${policies.directPriceShort.value} Send us your dates on WhatsApp or by email. Your bed is booked once our team confirms.`}
-          />
+          <header className={`container ${styles.directHeader}`}>
+            <div>
+              <Eyebrow morph="book">Book</Eyebrow>
+              <ShareButton />
+            </div>
+            <h1>Book direct</h1>
+            <p>US${rates.usd} per pod per night, breakfast included.</p>
+          </header>
           {/* Every "message the team" link lands here: the guest's dates, written out for their own WhatsApp or mail app. */}
-          <Block id="message" title="Send your dates" aside="We’ll check availability and reply to you directly.">
+          <Block id="message" title="Send your dates">
             <ViewTransition name="booking-ticket" share="morph" default="none">
               {/* A booking form: Shadow's dock steps aside while it is at the bottom of the screen. */}
               <div className={styles.ticket} data-hides-launcher="">

@@ -202,3 +202,61 @@
     font-size: var(--step-3);
   }
 }
+
+.shortAction {
+  display: none;
+}
+
+/* Put all three review sources side by side on phones. Leave full credit
+   and the link description in the accessible name for each badge. */
+@media (min-width: 20rem) and (max-width: 47.99rem) {
+  .strip[data-compact] ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-xs);
+  }
+
+  .strip[data-compact] a {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "mark" "words" "action";
+    grid-template-rows: 2rem 1fr auto;
+    justify-items: center;
+    padding: var(--space-s) var(--space-2xs);
+    text-align: center;
+  }
+
+  .strip[data-compact] a > img {
+    height: 2rem;
+  }
+
+  .strip[data-compact] a > span:first-of-type {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+    overflow-wrap: anywhere;
+  }
+
+  .strip[data-compact] a > span:first-of-type > span:first-child {
+    justify-self: center;
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: var(--step--2);
+    letter-spacing: 0;
+  }
+
+  .strip[data-compact] a > span:nth-of-type(2) > span:first-of-type {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .shortAction {
+    display: inline;
+  }
+
+  .strip[data-compact] b {
+    font-size: var(--step-3);
+  }
+}

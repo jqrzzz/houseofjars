@@ -96,10 +96,54 @@
  * the house's answer under a jar-orange rule, on the page's own paper (no
  * card), said calmly and with confidence.
  */
-.subheading {
-  margin-block: var(--space-2xl) var(--space-l);
-  font-size: var(--step-2);
-  line-height: 1.15;
+.disclosure {
+  margin-top: var(--space-l);
+}
+
+.disclosure summary {
+  min-height: 2.75rem;
+  padding-block: var(--space-s);
+  color: var(--accent-text);
+  font-size: var(--step-0);
+  font-weight: 650;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.disclosure[open] summary {
+  margin-bottom: var(--space-m);
+}
+
+/* Leave the next quote visible and keep every review link in the tab order. */
+@media (max-width: 47.99rem) {
+  .section .quotes {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(88%, 22rem);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--space-xs) var(--gutter) var(--space-m);
+    gap: var(--space-m);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-text) var(--rule);
+  }
+
+  .section .quotes > li {
+    scroll-snap-align: start;
+    animation: none;
+    padding: 2.25rem var(--space-m) var(--space-m);
+  }
+
+  .heading {
+    margin-bottom: var(--space-s);
+  }
+
+  .disclosure {
+    margin-top: var(--space-xs);
+  }
 }
 
 .replies {
