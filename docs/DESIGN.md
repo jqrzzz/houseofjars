@@ -328,10 +328,11 @@ export function MotionChoice(props: { tone?: "deep" | "page" }): JSX.Element;
 - `data-vt-phase`, from Vientiane time (UTC+7, no daylight saving).
 
 The phases start at these times:
-- `quiet` at 21:00;
-- `morning` at 07:00;
-- `day` at 10:30;
-- `arrivals` at 14:00.
+- `morning` at 07:00 when the front door unlocks
+- `day` at 10:30
+- `arrivals` at 14:00
+- `late` at 21:00 when regular check-in ends
+- `quiet` at 22:00. The house publishes only the start of quiet hours.
 
 The boundaries come from `content/stay` when the script string is built. This adds about 400 bytes. `app/theme.test.ts` covers each key, storage that throws, and a mocked clock.
 
@@ -414,12 +415,13 @@ Every hook stays:
 - **Photo:** `dormCorridor` in a mat, with `preload` instead of `priority`.
 - **Lamps:** three `HouseLamp`s hang above the arch's crown, at 22%, 50% and 78% across, with cords of 28, 44 and 36 px. Their halos sit behind the mat.
 - **Motion:** Lamplighting on load. Over the hero's `view()` exit, the lamps rise 24 px, linear.
-- **House-now line** *(day)*: five server-rendered spans. CSS shows the one matching `html[data-vt-phase]`.
-  - **default (no JS):** "Check-in 14:00–21:00 · quiet hours 21:00–07:00 (Vientiane time, UTC+7)."
-  - **quiet:** "Quiet hours in Vientiane until 07:00. The team is on site all night: message any time."
+- **House-now line** *(day)* uses six server-rendered spans. CSS shows the one matching `html[data-vt-phase]`.
+  - **default (no JS)** "Check-in 14:00–21:00 · quiet hours from 22:00 (Vientiane time, UTC+7)."
+  - **quiet** "Quiet hours from 22:00. Please keep your voice down."
   - **morning:** "Morning in Vientiane: breakfast 08:00–10:30 in the café."
   - **day:** "Check-in opens at 14:00 (Vientiane time)."
-  - **arrivals:** "Check-in is open until 21:00 (Vientiane time)."
+  - **arrivals** "Regular check-in ends at 21:00 (Vientiane time)."
+  - **late** "Already booked? JUU, our night guard, can help you check in."
 
   Every time is a `content/stay` variable.
 
@@ -535,7 +537,7 @@ The home page gains about 14 kB of HTML and ≤ 4 kB gzip of new JS.
    - check out (deposit back);
    - the night staff opens the door before 07:00.
 
-**Win.** Each errand earns `3 − nudges` lamps, with a minimum of 1. When all three errands are done, the house lights in sequence and the curtain closes: "Sleep well. Quiet hours 21:00–07:00."
+**Win.** Each errand earns `3 − nudges` lamps, with a minimum of 1. When all three errands are done, the house lights in sequence and the curtain closes with "Sleep well. Quiet hours from 22:00."
 
 **After the win:**
 - a secondary "Book direct" link;
@@ -794,9 +796,9 @@ These override the sections above where they disagree.
 2. **The new house drawing is approved.** The owner asked for the new model to be used, so `/the-house` replaces `HouseCutaway` with `HouseStage`. Delete `HouseCutaway` once nothing uses it.
 3. **The housekeeping round is firm.** The owner said it (`staff.housekeepingRound`, confirmed), so the "The team's round" walk chip shows on `/the-house`.
 4. **Bed numbering is firm.** `beds.numbering` (skipped 4, 13 and 14, "so no guest is given an unlucky bed") is confirmed by the owner.
-5. **Every photograph is drawn; real photographs only on the booking page (6 October 2026).** The owner asked for the whole site in the drawn style, with the real photographs kept for the moment a guest books, as Booking.com and Agoda show them before you pay. This overrides "photos stay real" in §1, §2.4 and §5:
+5. **Drawings and real photographs (updated December 2026).** The owner asked for the whole site in the drawn style, with the real photographs kept for the moment a guest books, as Booking.com and Agoda show them before you pay. This overrides "photos stay real" in §1, §2.4 and §5:
    - **Drawn from the photograph.** Each photograph in `content/photos.ts` has a drawing (`scripts/art-paper/d/`, built to `public/art/` with its Evening twin), drawn at the shape of the frame it fills. A drawing is faithful: the same view, the same things in the same places, countable things kept to their count, nothing invented, nothing made nicer than it is, no legible words except the house's own name where it is painted on the real thing (the sign over the entrance, in Lao and English, from the site's fonts).
-   - **One switch.** `PhotoFrame` shows a photograph's drawing, with the photograph's caption and the drawing's own alt text, unless the page passes `real`. Only `/book` does, in "Real photos" right after the booking itself, each photograph whole at its own shape.
+   - **One switch.** `PhotoFrame` shows a photograph's drawing, with the photograph's caption and the drawing's own alt text, unless the page passes `real`. The homepage shows three real photos under the illustrated hero and links to the full gallery on `/book`. Each photograph keeps its own shape.
    - **Everywhere else** (the hero, the team, "A look inside", the lockers, `/about`, the share image) shows the drawings. The hero's LCP is the dorm drawing.
    - **The paper twins go.** Beside a drawing, a crop of the house drawing says the same thing twice; the numbered dots stay and now read "Seen in…".
 6. **An unhurried, premium pace (6 October 2026).** The owner asked for the motion to feel luxurious: same direction, slower and softer. Every time-based phrase, transition and page change takes about 1.6 times as long (`--dur-*` in `app/globals.css`, and the few timings written in place), with the same choreography in proportion. `--ease-out` lands long and soft, and `--ease-paper` glides into place with no overshoot: nothing bounces. A press still answers at once (`--dur-press` 160 ms). The lamps sway ±1° and pictures lean in 2% under the pointer. Scroll-linked scenes keep following the reader's scroll. Still and reduced motion are unchanged, and the splash class stays 8 s so the slower Lamplighting ends under it.

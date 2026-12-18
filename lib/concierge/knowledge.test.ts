@@ -33,7 +33,7 @@ describe("Shadow's house knowledge", () => {
   });
 
   it("would catch what guests say written as certain", () => {
-    expect(uncredited("## Getting here\n- The team can arrange transport from the airport.")).toHaveLength(1);
+    expect(uncredited("## Bathrooms\n- Cleaned several times a day.")).toHaveLength(1);
   });
 
   it("counts the floors as the house has them: two floors of dorms above the café", () => {

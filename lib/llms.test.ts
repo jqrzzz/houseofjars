@@ -70,7 +70,7 @@ describe("llms-full.txt", () => {
   });
 
   it("publishes the direct rate, the house's own fees and the laundries' starting price, where it talks about them", () => {
-    expect(full).toContain("100,000 kip for your padlock and towel");
+    expect(full).toContain("100,000 kip per person for your padlock and towel");
     expect(full).toContain("from about 100,000 kip a load");
     // No amount anywhere else (the same test Shadow's replies get); the money guide may name the currency.
     expect(mentionsMoney(full)).toBe(false);

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { collectFacts, factsMentionedIn } from "@/lib/content-audit";
 import { allPages } from "@/lib/pages";
 import { CONTENT_UPDATED, content } from ".";
-import { airportTransport } from "./area";
+import { bathrooms } from "./stay";
 import { creditCues, isFirm, standingOf } from "./certainty";
 import { faq } from "./faq";
 import { guideList, guidePath, type Guide } from "./guides";
@@ -107,12 +107,12 @@ describe("guides", () => {
     const [airportGuide] = guideList;
     const bold = {
       ...airportGuide!,
-      answer: [`${airportTransport.value} Just message them.`],
-      facts: airportGuide!.facts.filter((used) => used !== airportTransport),
+      answer: [`${bathrooms.cleaning.value}.`],
+      facts: airportGuide!.facts.filter((used) => used !== bathrooms.cleaning),
     };
     expect(uncredited(bold)).toEqual([
-      "answer: content.airportTransport without its source",
-      "answer: content.airportTransport is not in the guide's facts",
+      "answer: content.bathrooms.cleaning without its source",
+      "answer: content.bathrooms.cleaning is not in the guide's facts",
     ]);
   });
 

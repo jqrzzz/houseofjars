@@ -1,4 +1,4 @@
-import { addressLines, formatAddress } from "@/content/identity";
+import { addressLines, formatAddress, mapsSearch } from "@/content/identity";
 import { CopyButton } from "./CopyButton";
 import styles from "./DriverAddress.module.css";
 
@@ -12,7 +12,12 @@ export function DriverAddress({ label = "The address, to show a driver" }: { lab
           <span key={line}>{line}</span>
         ))}
       </address>
-      <CopyButton value={formatAddress()} what="address" />
+      <div className={styles.actions}>
+        <CopyButton value={formatAddress()} what="address" />
+        <a href={mapsSearch} target="_blank" rel="noopener noreferrer">
+          Find House of Jars on Google Maps<span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
+      </div>
     </div>
   );
 }

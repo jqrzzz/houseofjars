@@ -105,21 +105,19 @@ const podHas = joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}
 const fromTheAirport: Guide = {
   slug: "from-wattay-airport",
   name: "From the airport",
-  teaser: `${airport.value.distance} from ${airport.value.place}: asking the team for a ride, and the address for your driver.`,
+  teaser: `Our address for your driver and how we can help with the ride back to ${airport.value.place}.`,
   title: "Wattay Airport to the house",
-  description: `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. Find our address, check-in times and how to request a ride.`,
+  description: `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. Find our address, check-in times and help with your return trip.`,
   question: `How do I get from Wattay Airport to ${identity.name.value}?`,
   answer: [
-    `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. Guests say ${lowerFirst(airportTransport.value)} `,
-    { text: "Message them on WhatsApp", href: whatsappUrl() },
-    " with your flight and arrival time.",
+    `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. ${airportTransport.value.arrival}`,
   ],
   glance: {
     variant: "standards",
     rows: [
       { term: "Distance", value: airport.value.distance },
-      { term: "A ride", value: "The team can arrange one", note: "From guest reviews: ask when you message them." },
-      { term: "Its price", value: "Ask the team", note: "Not published yet." },
+      { term: "From the airport", value: "Arrange your own ride", note: "Show your driver the address below." },
+      { term: "To the airport", value: "Ask at reception", note: "We can book through a local app. Pay the driver in cash." },
       { term: "Reception", value: staff.hours.value.summary },
       {
         term: "Check-in",
@@ -139,8 +137,9 @@ const fromTheAirport: Guide = {
         {
           title: "Before you fly",
           body: [
-            { text: "Message the team on WhatsApp", href: whatsappUrl() },
-            ` (${phone.value.display}) with your flight and arrival time, and ask about a ride from the airport. Then check whether you can fill in the `,
+            `If you’ll arrive after ${times.checkInUntil.value}, book before ${times.checkInUntil.value} and `,
+            { text: "message us on WhatsApp", href: whatsappUrl() },
+            " with your arrival time. JUU, our night guard, can help you check in. Check whether you can fill in the ",
             { text: "Lao Digital Immigration Form", href: "/guides/lao-digital-immigration-form" },
             " online before you travel.",
           ],
@@ -148,13 +147,13 @@ const fromTheAirport: Guide = {
         {
           title: "When you land",
           body: [
-            `The house is ${lowerFirst(airport.value.distance)} away. Show your driver the address below: copy it to your phone, or print this page.`,
+            `Try ${airportTransport.value.apps}. ${airportTransport.value.fare} Check the fare in the app before you book.`,
           ],
         },
         {
           title: "At the house",
           body: [
-            `Check-in is from ${times.checkIn.value} until ${times.checkInUntil.value}. ${staff.hours.value.summary}. ${staff.hours.value.late} ${earlyCheckIn.value.rule} Until then there is ${lowerFirst(luggage.value.name)} for your bags. ${registration.value}`,
+            `Check-in is from ${times.checkIn.value} until ${times.checkInUntil.value}. ${earlyCheckIn.value.rule} We have ${lowerFirst(luggage.value.name)} if your pod isn’t ready. ${registration.value}`,
           ],
         },
       ],
@@ -163,7 +162,14 @@ const fromTheAirport: Guide = {
       kind: "address",
       id: "address",
       title: "The address, for your driver",
-      aside: "Copy it, or print this page: the address prints large.",
+      aside: "Copy it to your phone or print this page.",
+    },
+    {
+      kind: "list",
+      id: "to-the-airport",
+      title: "Back to Wattay Airport",
+      aside: "Leaving from House of Jars",
+      items: [[airportTransport.value.departure]],
     },
   ],
   related: ["/vientiane", "/guides/lao-digital-immigration-form", "/house-rules"],
@@ -182,7 +188,7 @@ const fromTheAirport: Guide = {
     passport,
     ...address,
   ],
-  reviewed: "2026-09-26",
+  reviewed: "2026-12-18",
 };
 
 const immigrationForm: Guide = {
@@ -365,7 +371,7 @@ const quietStay: Guide = {
       { term: "Smoking", value: "Outside only, past the terrace", note: "Not in the house or on the terrace: smoke drifts into the café." },
       { term: "Reception", value: staff.hours.value.summary },
       { term: "Bathrooms", value: bathrooms.cleaning.value, note: "From guest reviews. Shared, with hot showers." },
-      { term: "Air-conditioning", value: "Strong", note: "From guest reviews." },
+      { term: "Air-conditioning", value: "Strong, guests say", note: "Feel chilly? Ask us for an extra blanket." },
     ],
   },
   sections: [
@@ -414,7 +420,7 @@ const quietStay: Guide = {
     ...ratings,
     ...honestNotes,
   ],
-  reviewed: "2026-10-06",
+  reviewed: "2026-12-18",
 };
 
 
@@ -444,7 +450,7 @@ const trainTickets: Guide = {
   description: `How to buy Laos–China Railway tickets yourself in Vientiane: the official ${app.value.name} app, station ticket offices, passports and getting to the station.`,
   question: "How do I buy Laos–China Railway tickets in Vientiane?",
   answer: [
-    `Buy them yourself in ${app.value.name}, the railway’s own app, with ${lowerFirst(railway.passports.value.short)}, or ask the team to book them. Travel sites report that ${lowerFirst(railway.onSale.value.rule)} and that ${lowerFirst(railway.sellOut.value)}, so book on the first day you can.`,
+    `Buy them yourself in ${app.value.name}, the railway’s own app, with ${lowerFirst(railway.passports.value.short)}, or ask reception about train options. Travel sites report that ${lowerFirst(railway.onSale.value.rule)} and that ${lowerFirst(railway.sellOut.value)}, so book on the first day you can.`,
   ],
   glance: {
     variant: "standards",
@@ -455,7 +461,7 @@ const trainTickets: Guide = {
       { term: "The station", value: railway.station.value, note: "Vientiane railway station, travel guides say." },
       { term: "To Vang Vieng", value: railway.journeys.value.vangVieng, note: "By fast train, travel guides say." },
       { term: "To Luang Prabang", value: railway.journeys.value.luangPrabang, note: "By fast train, travel guides say." },
-      { term: "Or", value: "The team books them", note: "Usually for less than the prices online." },
+      { term: "Questions", value: "Ask reception about trains" },
     ],
   },
   sections: [
@@ -490,11 +496,11 @@ const trainTickets: Guide = {
           body: [`${railway.stationTickets.value}, the Lao news agency KPL reported when the app launched in 2023.`],
         },
         {
-          title: "Or let the team book",
+          title: "Questions about your train?",
           body: [
-            `${services.bookingHelp.value}. `,
-            { text: "Send them your trip", href: "/trips?kind=train" },
-            ", or ask at the desk.",
+            "Ask reception about your route, or ",
+            { text: "send us your travel plans", href: "/trips?kind=train" },
+            " for advice.",
           ],
         },
         {
@@ -623,7 +629,7 @@ const gettingAroundTown: Guide = {
           { text: "how to buy tickets", href: "/guides/laos-china-railway-tickets" },
           ".",
         ],
-        [`${services.bookingHelp.value}: `, { text: "send them your trip", href: "/trips?kind=bus" }, "."],
+        [`${services.bookingHelp.value}. For times and fares, `, { text: "send us your trip details", href: "/trips?kind=bus" }, "."],
       ],
     },
     lastChecked("Bus routes, fares and the apps change, so check before you set out."),
@@ -721,7 +727,7 @@ const oneDay: Guide = {
       paragraphs: [
         [`${sights.buddhaPark.value}, travel guides say.`],
         [`${sights.museumMoved.value}, the Laotian Times reported.`],
-        [`Rather go with a guide? ${services.bookingHelp.value}: `, { text: "ask them", href: "/trips?kind=tour" }, "."],
+        ["Want a guide? ", { text: "Ask reception about tours", href: "/trips?kind=tour" }, "."],
       ],
     },
     lastChecked("Opening hours and entry fees differ between sources and change, so they are not on this page: check at the gate, or ask the team."),
@@ -918,8 +924,8 @@ const bestTime: Guide = {
       title: "Booking around the holidays",
       paragraphs: [
         [
-          `${railway.sellOut.value}, travel sites report, and ${lowerFirst(railway.onSale.value.rule)}. ${services.bookingHelp.value}: `,
-          { text: "send them your trip", href: "/trips?kind=train" },
+          `${railway.sellOut.value}, travel sites report, and ${lowerFirst(railway.onSale.value.rule)}. For advice on your route, `,
+          { text: "ask reception about trains", href: "/trips?kind=train" },
           ". For your own bed, ",
           { text: "book with us", href: "/book" },
           ".",

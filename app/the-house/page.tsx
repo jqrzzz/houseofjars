@@ -13,8 +13,8 @@ import { PageHeader } from "@/components/page/PageHeader";
 import { PageJsonLd } from "@/components/PageJsonLd";
 import { ReadNext } from "@/components/guide/ReadNext";
 import { honestNotes } from "@/content/reviews";
-import { amenities, atmosphere, bathrooms, beds, breakfast, building } from "@/content/stay";
-import { countWord, joinList, lowerFirst } from "@/content/text";
+import { amenities, atmosphere, bathrooms, beds, breakfast, building, services } from "@/content/stay";
+import { countWord, lowerFirst } from "@/content/text";
 import { onlineBookingConfigured } from "@/lib/booking/config";
 import { houseOfJars } from "@/lib/house/house-of-jars";
 import { pageMetadata } from "@/lib/metadata";
@@ -65,7 +65,7 @@ export default function TheHousePage() {
           </p>
           <TickList numbered items={beds.perBed.value} />
           <p>
-            Each dorm has {beds.guestPods.value} pods.{" "}
+            Each mixed dorm has {beds.guestPods.value} pods for guests. We keep one extra pod empty on each floor.{" "}
             {onlineBookingConfigured() ? (
               <>
                 To see which beds are free on your dates, see the{" "}
@@ -84,6 +84,7 @@ export default function TheHousePage() {
               </>
             )}
           </p>
+          <p>{beds.preferences.value}</p>
         </Prose>
         <PodDiagram />
       </Block>
@@ -140,7 +141,7 @@ export default function TheHousePage() {
         <Prose>
           <p>
             The bathrooms are shared, with hot showers. Guests say they are {lowerFirst(bathrooms.cleaning.value)},
-            and often single out how clean the whole house is.
+            and often single out how clean the whole house is. {bathrooms.toiletries.value}
           </p>
         </Prose>
         <PhotoFrame caption="A shared bathroom" drawing="shower" />
@@ -150,12 +151,12 @@ export default function TheHousePage() {
         <Block id="breakfast" title="Café and breakfast">
           <Prose>
             <p>
-              The café is on the ground floor, and breakfast is included, served {breakfast.hours.value}:{" "}
-              {joinList(breakfast.items.value.map((item) => item.toLowerCase()))}.
+              Breakfast is included. Join us in the ground-floor café between {breakfast.hours.value.replace("–", " and ")} for {breakfast.plate}.
             </p>
+            <p>{breakfast.options.value}</p>
             <p>
               After breakfast, the café is yours to relax or work in, with coffee and tea served{" "}
-              {building.cafeDrinks.value}.{" "}
+              {building.cafeDrinks.value}. Drink upgrades cost extra. The café takes cash only.{" "}
               <Link href={pages.menu.path} transitionTypes={FORWARD}>
                 The café menu, with prices
               </Link>
@@ -169,6 +170,11 @@ export default function TheHousePage() {
       <Block id="comfort" title="Comfort and convenience">
         {/* What only guests report keeps their credit. */}
         <IconList items={amenities.map((amenity) => (isFirm(amenity) ? amenity.value.name : `${amenity.value.name}, guests say`))} />
+        <Prose>
+          <p>{services.water.value}</p>
+          <p>{services.luggage.value}</p>
+          <p>Feel chilly in the dorm? Ask us for an extra blanket or a pod further from the air conditioner.</p>
+        </Prose>
         <PhotoFrame
           caption={photos.locker.caption}
           photo={photos.locker}

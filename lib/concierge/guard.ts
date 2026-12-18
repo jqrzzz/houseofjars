@@ -1,3 +1,4 @@
+import { airportTransport } from "@/content/area";
 import { identity } from "@/content/identity";
 import { policies, services } from "@/content/stay";
 
@@ -6,7 +7,7 @@ import { policies, services } from "@/content/stay";
  * check_availability supplies them. An unpublished amount was
  * made up or talked into him. The reply is replaced by this line as soon as
  * one appears, before the guest can screenshot a price. The exceptions are
- * the amounts the house publishes itself: the fees on its rules board (the
+ * the exact rates and arrival fare supplied by the team, the fees on its rules board (the
  * deposit for the padlock and towel, a second towel) and what the laundries
  * nearby start at, each only in a sentence about it. Anywhere else the same
  * amount is still a price he can't see.
@@ -17,13 +18,13 @@ const NUMBER_WORDS =
   "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million";
 const AMOUNT = String.raw`(?:\d[\d,.]*(?:\s?(?:k|m|mil)\b)?|\b(?:${NUMBER_WORDS})\b)(?:[\s-]+(?:${NUMBER_WORDS}|and)\b)*`;
 /** A currency named in words, with what may stand between it and the amount ("Lao kip", "US dollars"). */
-const CURRENCY_WORD = String.raw`(?:(?:lao|thai|us|u\.s\.|american)\s+)?(?:kip|lak|baht|thb|usd|dollars?|bucks?|eur|euros?|gbp|pounds?)\b`;
+const CURRENCY_WORD = String.raw`(?:(?:lao|thai|us|u\.s\.|american)\s+)?(?:kip|lak|baht|thb|cny|yuan|usd|dollars?|bucks?|eur|euros?|gbp|pounds?)\b`;
 
 const MONEY = new RegExp(
   [
-    String.raw`(?:US\$|\$|₭|฿|€|£)\s?\d`,
-    String.raw`\d\s?(?:US\$|\$|₭|฿|€|£)`,
-    String.raw`\b(?:USD|LAK|THB|EUR|GBP|kip|baht)\s?\d`,
+    String.raw`(?:US\$|\$|₭|฿|¥|€|£)\s?\d`,
+    String.raw`\d\s?(?:US\$|\$|₭|฿|¥|€|£)`,
+    String.raw`\b(?:USD|LAK|THB|CNY|EUR|GBP|kip|baht)\s?\d`,
     String.raw`${AMOUNT}\s*${CURRENCY_WORD}`,
   ].join("|"),
   "i",
@@ -46,6 +47,10 @@ function feePattern(amount: string): RegExp {
 export function withoutPublishedAmounts(text: string): string {
   return text
     .replaceAll(policies.nightlyRate.value, " ")
+    // Only the published sentences are allowed. A guessed fare or currency
+    // conversion falls back to the corresponding house-written FAQ.
+    .replaceAll(policies.payment.value, " ")
+    .replaceAll(airportTransport.value.fare, " ")
     .split(/(?<=[.!?])\s+|\n/)
     .map((sentence) =>
       PUBLISHED_AMOUNTS.reduce((rest, known) => (known.about.test(sentence) ? rest.replace(feePattern(known.amount), " ") : rest), sentence),

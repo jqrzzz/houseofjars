@@ -15,8 +15,9 @@ import { ReadNext } from "@/components/guide/ReadNext";
 import { location, plainOfJars } from "@/content/area";
 import { identity } from "@/content/identity";
 import { photos } from "@/content/photos";
+import { airportTransport } from "@/content/area";
 import { atmosphere, building, staff } from "@/content/stay";
-import { countWord, joinList, lowerFirst } from "@/content/text";
+import { countWord, joinList } from "@/content/text";
 import { pageMetadata } from "@/lib/metadata";
 import { pages } from "@/lib/site";
 import styles from "./about.module.css";
@@ -123,8 +124,9 @@ export default function AboutPage() {
         <Prose>
           <p>
             {staff.hours.value.summary}. {staff.hours.value.late} Reception staff speak {joinList(staff.languages.value)}. Guests
-            say {lowerFirst(staff.transport.value)}, and that the team replies to messages quickly.
+            say the team replies to messages quickly.
           </p>
+          <p>{airportTransport.value.departure}</p>
         </Prose>
       </Block>
 

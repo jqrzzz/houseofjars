@@ -15,15 +15,15 @@ export const openQuestions: readonly OpenQuestion[] = [
     guestTopic: "the exact map pin",
   },
   {
-    ask: "Airport transport: how the team arranges it (taxi, tuk-tuk or car), what it costs and how long the ride takes (for the airport guide).",
-    guestTopic: "what airport transport costs and how long the ride takes",
+    ask: "Typical fare and journey time from the hostel to Wattay Airport.",
+    guestTopic: "the fare to the airport from the hostel and how long the ride takes",
   },
   {
     ask: "Other places guests often walk to from the house, with walking times (for the guide to what is nearby).",
     guestTopic: "walking times to places the website doesn't list",
   },
-  { ask: "Whether there is a female-only dorm.", guestTopic: "whether there is a female-only dorm" },
-  { ask: "Whether there are private rooms.", guestTopic: "private rooms" },
+  { ask: "Is luggage storage free and how long can bags stay?", guestTopic: "luggage storage fees and time limits" },
+  { ask: "Can guests get breakfast to go before 08:00?", guestTopic: "breakfast before 08:00 or to go" },
   { ask: "Late check-out: possible or not, and on what terms.", guestTopic: "late check-out" },
   {
     ask: "Photos of the bathrooms and showers, the café and breakfast, and the outside in daylight (the dorms, pods, stairs and front of the house have photos; drawings stand in for the rest).",
@@ -58,8 +58,8 @@ export const openQuestions: readonly OpenQuestion[] = [
     guestTopic: "SIM cards, changing money and cash machines nearby",
   },
   {
-    ask: "Bicycle or scooter rental near the house: where, and on what terms.",
-    guestTopic: "renting a bicycle or scooter",
+    ask: "Which bicycle or scooter shops nearby do you recommend, and on what terms?",
+    guestTopic: "recommended bicycle and scooter shops and their terms",
   },
   // The menu cards give hours, not days (content/menu.ts, content/stay.ts).
   {

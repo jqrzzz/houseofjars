@@ -21,7 +21,16 @@ export const location = {
   },
 } as const;
 
-export const airportTransport = fact("The team can arrange transport from the airport.", sources.reviews);
+export const airportTransport = fact(
+  {
+    arrival: "We don’t offer airport pickup. Please book your own ride from Wattay and show the driver our address.",
+    apps: "Maxim, Kokkok Move or LOCA",
+    fare: "An app ride from Wattay Airport to the hostel typically costs 50,000–110,000 kip.",
+    departure: "Heading to the airport from the hostel? Reception can book a ride through a local app for you. Pay the driver in cash. If you’d like to book it yourself, we can help you download the app.",
+  },
+  sources.team,
+  { confirmed: true },
+);
 
 export const immigration = {
   ldif: fact(

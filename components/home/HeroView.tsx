@@ -50,8 +50,7 @@ export function HeroView({
         </h1>
         {/* A non-breaking hyphen (&#8209;) keeps "air-conditioning" on one line. */}
         <p className={styles.lede}>
-          Curtained pod beds, air&#8209;conditioning, breakfast in our café downstairs, and a team that looks after every
-          detail.
+          Sleep in your own curtained pod in an air&#8209;conditioned mixed dorm. Join us for breakfast in the café downstairs.
         </p>
         <p className={styles.direct}>{direct}</p>
         <div className={styles.actions}>

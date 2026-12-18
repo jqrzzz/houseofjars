@@ -33,7 +33,16 @@ const types: Readonly<Record<string, WebPageType>> = {
 };
 
 /** Pages whose content has its own date; the rest change with the facts (CONTENT_UPDATED). */
+const GUEST_INFO_UPDATED = "2026-12-18";
 const ownDates: Readonly<Record<string, string>> = {
+  [pages.home.path]: GUEST_INFO_UPDATED,
+  [pages.house.path]: GUEST_INFO_UPDATED,
+  [pages.rules.path]: GUEST_INFO_UPDATED,
+  [pages.vientiane.path]: GUEST_INFO_UPDATED,
+  [pages.faq.path]: GUEST_INFO_UPDATED,
+  [pages.about.path]: GUEST_INFO_UPDATED,
+  [pages.book.path]: GUEST_INFO_UPDATED,
+  [pages.trips.path]: GUEST_INFO_UPDATED,
   [pages.privacy.path]: PRIVACY_UPDATED,
   [pages.guides.path]: latest(guideList.map((guide) => guide.reviewed)),
 };
@@ -52,7 +61,7 @@ export const guidePages: readonly SitePage[] = guideList.map((guide) => ({
 }));
 
 /** When the words of /book with online booking last changed. */
-const ONLINE_BOOKING_UPDATED = "2026-09-27";
+const ONLINE_BOOKING_UPDATED = GUEST_INFO_UPDATED;
 
 /**
  * /book as a build shows it: online booking when Shadow Check-in's address

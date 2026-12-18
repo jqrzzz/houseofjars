@@ -24,8 +24,8 @@ describe("house knowledge", () => {
   });
 
   it("lists what is not published, so Shadow says he doesn't know", () => {
-    expect(knowledge).toContain("female-only dorm");
-    expect(knowledge).toContain("private rooms");
+    expect(knowledge).toContain("mixed dorms only");
+    expect(knowledge).toContain("luggage storage fees and time limits");
     expect(knowledge).toContain("late check-out");
   });
 
@@ -105,7 +105,7 @@ describe("with online booking (W3)", () => {
   });
 
   it("says a seat can be booked by card where the trips page offers it, for more than cash, with no price", () => {
-    expect(prompt).toContain("Where the trips page offers it, a bus, minivan or train seat can also be booked there by card");
+    expect(prompt).toContain("Where the trips page offers it, a bus or minivan seat can also be booked there by card");
     expect(prompt).toContain("paying cash at reception costs less");
     expect(knowledge).toContain("for a higher price than paying cash at the desk");
     expect(knowledge).not.toContain("There is no online payment on this website.");

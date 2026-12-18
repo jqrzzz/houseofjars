@@ -120,7 +120,7 @@ export interface GameGraph {
   readonly says: Readonly<Record<SayId, string>>;
   /** The front door's locked hours, in minutes after midnight. */
   readonly door: { readonly from: number; readonly until: number };
-  /** Quiet hours, as content/stay.ts writes them: "21:00–07:00". */
+  /** Quiet hours, as content/stay.ts writes them, e.g. "from 22:00". */
   readonly quiet: string;
   /** The house's lamps, for the last scene: board units, in walking order. */
   readonly lights: readonly (readonly [number, number])[];

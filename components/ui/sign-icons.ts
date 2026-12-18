@@ -26,6 +26,7 @@ const byWords: readonly [RegExp, HouseIconName][] = [
   [/wi-?fi/i, "wifi"],
   [/breakfast/i, "breakfast"],
   [/café|cafe/i, "coffee"],
+  [/drinking water/i, "drinking-water"],
   [/locker|safe\b/i, "locker"],
   [/shower|hot water/i, "shower"],
 ];

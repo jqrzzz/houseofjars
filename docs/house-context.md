@@ -36,12 +36,12 @@ In it: 1 back counter, 1 coffee machine, 1 counter, 1 set of open shelves, 1 sin
 
 Rules here:
 - Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh. (At the front desk, the café counter.)
-- Arriving after 21:00? Message the team before you travel. So the team knows when to expect you. (Message the team before you travel, so the front desk expects you.)
-- Early check-in is possible when a bed is free. It depends on who checked out and whether the bed is ready. (Ask at the front desk.)
+- Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings. (Arrange your late check-in with reception before you travel.)
+- Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city. (Ask at the front desk.)
 - Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities. (Shown at the front desk at check-in.)
-- A deposit of 100,000 kip for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)
+- A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)
 - Check-out from 08:00 until 11:30. So beds are ready for the guests arriving that afternoon. (Pods in Dorm H and Dorm J are left by 11:30, and guests check out at the front desk.)
-- Leaving before 08:00? Tell the team beforehand, so they can return your deposit. Check-out at the desk starts at 08:00. (Tell the front desk beforehand.)
+- Leaving before 08:00? If you paid a deposit, tell reception at check-in or at least a day ahead. We’ll arrange your deposit refund before you go. (Tell the front desk beforehand.)
 - Coming by motorbike or bicycle? Tell reception. Overnight parking outside is not allowed. (Tell the front desk: bikes may not stay outside the terrace overnight.)
 
 ### Stairs
@@ -204,12 +204,12 @@ Assumed:
 
 - No hen or stag parties. The house is built for rest, not for parties. (About who books, not about a place.)
 - Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh. (At the front desk, the café counter.)
-- Arriving after 21:00? Message the team before you travel. So the team knows when to expect you. (Message the team before you travel, so the front desk expects you.)
-- Early check-in is possible when a bed is free. It depends on who checked out and whether the bed is ready. (Ask at the front desk.)
+- Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings. (Arrange your late check-in with reception before you travel.)
+- Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city. (Ask at the front desk.)
 - Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities. (Shown at the front desk at check-in.)
-- A deposit of 100,000 kip for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)
+- A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)
 - Check-out from 08:00 until 11:30. So beds are ready for the guests arriving that afternoon. (Pods in Dorm H and Dorm J are left by 11:30, and guests check out at the front desk.)
-- Leaving before 08:00? Tell the team beforehand, so they can return your deposit. Check-out at the desk starts at 08:00. (Tell the front desk beforehand.)
+- Leaving before 08:00? If you paid a deposit, tell reception at check-in or at least a day ahead. We’ll arrange your deposit refund before you go. (Tell the front desk beforehand.)
 - If you cancel your stay after paying, there is no refund. Your bed is kept for you from the moment you pay. (About the booking, not about a place.)
 
 ## Walks through the house
@@ -252,7 +252,7 @@ For guests.
 
 For guests.
 
-1. Free water, Water: Free drinking water at the dispenser, at the start of the corridor, with glasses in the cupboard below.
+1. Free water, Water: Help yourself to free drinking water from the dispenser at the start of the corridor by the café. Glasses are in the cupboard below.
 
 ### From Dorm H to the women’s bathroom
 

@@ -36,7 +36,7 @@ export function BookingCard() {
   return (
     <BookingCardView
       online={onlineBookingConfigured()}
-      directPrice={policies.directPrice.value}
+      directPrice={policies.directPriceShort.value}
       morning={[lead, rest.join(": ")]}
       bookPath={pages.book.path}
       whatsapp={whatsappUrl()}

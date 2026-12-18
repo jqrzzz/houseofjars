@@ -10,7 +10,8 @@ import { Block, Prose } from "@/components/page/Block";
 import { PageHeader } from "@/components/page/PageHeader";
 import { PageJsonLd } from "@/components/PageJsonLd";
 import { RatingStrip } from "@/components/RatingStrip";
-import { addressLines, identity, whatsappUrl } from "@/content/identity";
+import { Ledger } from "@/components/ui/Ledger";
+import { addressLines, identity, mapsSearch, whatsappUrl } from "@/content/identity";
 import { breakfast, policies, rules, times } from "@/content/stay";
 import { lowerFirst } from "@/content/text";
 import { onlineBookingConfigured } from "@/lib/booking/config";
@@ -43,15 +44,37 @@ const house: HouseNotes = {
  * Either way the booking sits on a paper ticket, the same as the booking
  * card's: following a link here from the card, the card's ticket glides into
  * it (the "booking-ticket" morph). Once dates are chosen, the stay's rail
- * appears on it: check-in, breakfast, check-out. Right after the booking come
- * the house's real photographs, which no other page shows.
+ * appears on it: check-in, breakfast, check-out. Right after the booking comes
+ * the full gallery of the house’s real photographs.
  */
 export default function BookPage() {
   const online = onlineBookingConfigured();
-  // The real photographs, right after the booking itself: the only page that shows them (the rest of the site shows them drawn).
+  // The full gallery follows the booking form, linked from the three photos on the homepage.
   const photosBlock = (
     <Block id="photos" title="Real photos" aside="The house as it is. Every drawing on this site is drawn from these photos.">
       <RealPhotos />
+    </Block>
+  );
+  const rates = policies.directRates.value;
+  const bookingNotes = (
+    <Block id="before-you-arrive" title="Direct rates" aside="Per person, per night, with breakfast included.">
+      <Ledger rows={[
+        { term: "Card", value: `US$${rates.usd}`, note: "No card fee." },
+        { term: "Cash in kip", value: rates.kip },
+        { term: "Cash in baht", value: rates.baht, note: "We give change in kip at the daily bank rate." },
+        { term: "Alipay", value: rates.alipay },
+      ]} />
+      <Prose>
+        <p>{policies.unpaidHold.value}</p>
+        <p>
+          <strong>Check-in {times.checkIn.value}–{times.checkInUntil.value}.</strong> Arriving later? Book before{" "}
+          {times.checkInUntil.value} and tell us when to expect you. JUU, our night guard, can help you check in.
+        </p>
+        <p>
+          <strong>Check-out {times.checkOutFrom.value}–{times.checkOut.value}.</strong> Return {policies.deposit.value.covers} for
+          your {policies.deposit.value.amount} refund. {policies.earlyDeparture.value}
+        </p>
+      </Prose>
     </Block>
   );
   return (
@@ -62,9 +85,10 @@ export default function BookPage() {
             eyebrow="Book"
             morph="book"
             title="Book a bed"
-            lede={`Choose your dates to see the free beds, and book directly with the house: pay when you arrive, or online where your booking offers it. ${policies.directPrice.value}`}
+            lede={`${policies.directPriceShort.value} Choose your dates to see available pods.`}
           />
           <OnlineBooking house={house} />
+          {bookingNotes}
           {photosBlock}
           <Block id="message" title="Send the team a message" aside="For dates, questions or anything you need before you arrive.">
             <InquiryForm labelledBy="message-title" />
@@ -76,10 +100,10 @@ export default function BookPage() {
             eyebrow="Book"
             morph="book"
             title="Book direct"
-            lede={`${policies.directPrice.value} Send your dates to the team on WhatsApp or by email, and book with the house itself.`}
+            lede={`${policies.directPriceShort.value} Send us your dates on WhatsApp or by email. Your bed is booked once our team confirms.`}
           />
           {/* Every "message the team" link lands here: the guest's dates, written out for their own WhatsApp or mail app. */}
-          <Block id="message" title="Send your dates" aside="The team replies on WhatsApp or by email with what is free.">
+          <Block id="message" title="Send your dates" aside="We’ll check availability and reply to you directly.">
             <ViewTransition name="booking-ticket" share="morph" default="none">
               {/* A booking form: Shadow's dock steps aside while it is at the bottom of the screen. */}
               <div className={styles.ticket} data-hides-launcher="">
@@ -88,6 +112,7 @@ export default function BookPage() {
               </div>
             </ViewTransition>
           </Block>
+          {bookingNotes}
           {photosBlock}
         </>
       )}
@@ -101,6 +126,9 @@ export default function BookPage() {
               <span key={line}>{line}</span>
             ))}
           </address>
+          <p><a href={mapsSearch} target="_blank" rel="noopener noreferrer">
+            Find House of Jars on Google Maps<span className="visually-hidden"> (opens in a new tab)</span>
+          </a></p>
         </Prose>
       </Block>
 

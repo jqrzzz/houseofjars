@@ -33,8 +33,7 @@ export function StandardsView({ rows, rules }: { rows: readonly StandardRow[]; r
           Small things, done well, every day.
         </h2>
         <p className={styles.lede}>
-          A calm stay is mostly routine: clean bathrooms, fixed times and someone at the desk whenever you need them. These
-          are the house’s standards.
+          We check the bathrooms throughout the day and keep the dorms quiet at night. If you’re arriving late, let us know before you travel.
         </p>
         <Link href={rules} className={buttons.textLink} transitionTypes={["nav-forward"]}>
           <span>Read the house rules</span>

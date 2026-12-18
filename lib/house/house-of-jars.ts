@@ -9,7 +9,7 @@
  * public/house/ is drawn from this file (npm run house:render). See
  * docs/HOUSE_MODEL.md.
  */
-import { breakfast, policies, times } from "@/content/stay";
+import { breakfast, policies, services, times } from "@/content/stay";
 import { joinList, lowerFirst } from "@/content/text";
 import { box, centred } from "./geometry";
 import type { Area, Box3, Facing, Fixture, FixtureType, Floor, FloorId, HouseModel, Mount, Rect, Route, RoutePoint, Wall } from "./types";
@@ -1069,7 +1069,7 @@ const routes: readonly Route[] = [
     name: "From the counter to the free water",
     who: "guest",
     segments: [{ floor: "ground", points: [[2.3, 6.4], [2.35, 7.3], [2.85, 8.45], [3.25, 9.2], [3.3, 10.45]] }],
-    stops: [{ floor: "ground", at: [3.3, 10.45], label: "Free water", area: "water", does: "Free drinking water at the dispenser, at the start of the corridor, with glasses in the cupboard below." }],
+    stops: [{ floor: "ground", at: [3.3, 10.45], label: "Free water", area: "water", does: services.water.value }],
   },
   {
     id: "bathroom-women",

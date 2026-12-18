@@ -17,7 +17,7 @@ import styles from "./Hero.module.css";
  */
 export function Hero() {
   const [booking] = ratings;
-  // Only the drawing is shown here (the photograph is on the booking page), so the photograph's address stays off this page.
+  // Use the drawing in the hero. The real photo appears in HousePhotos below.
   const { alt, focus, caption, drawing, drawnAlt } = photos.dormCorridor;
   return (
     <section className={styles.hero} aria-labelledby="hero-title" data-hides-launcher="">

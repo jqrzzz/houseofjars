@@ -82,16 +82,16 @@ export const pages = {
     nav: "Book",
     title: "Book direct",
     description:
-      "Book direct with House of Jars, for less than on the booking sites: send your dates on WhatsApp (+856 20 23 978 946) or by email.",
+      "Book a pod with breakfast at House of Jars. Send your dates by WhatsApp (+856 20 23 978 946) or email and wait for the team to confirm.",
     teaser: "Your dates to the team on WhatsApp or by email, written out for you.",
   },
   trips: {
     path: "/trips",
     nav: "Trips",
-    title: "Train, bus and tour tickets",
+    title: "Trains, buses, minivans and tours",
     description:
-      "The House of Jars team in Vientiane books train tickets, buses and tours for guests, usually for less than online. Send your trip on WhatsApp or by email.",
-    teaser: "Trains, buses and tours, booked by the team for less than online.",
+      "Ask House of Jars about trains and tours in Vientiane. Buy bus and minivan tickets at reception. We can’t hold seats in advance.",
+    teaser: "Ask reception about times and prices for trains, buses, minivans and tours.",
   },
   guides: {
     path: "/guides",

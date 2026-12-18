@@ -10,8 +10,12 @@ export const standardRows: readonly StandardRow[] = [
     value: `${times.checkIn.value} to ${times.checkInUntil.value}`,
     note: `Early check-in: ${lowerFirst(times.earlyCheckIn.value)}.`,
   },
-  { term: "Check-out", value: `Until ${times.checkOut.value}`, note: "Luggage storage if you leave later in the day." },
-  { term: "Reception", value: staff.hours.value.summary, note: `The team speaks ${joinList(staff.languages.value)}.` },
+  {
+    term: "Check-out",
+    value: `${times.checkOutFrom.value} to ${times.checkOut.value}`,
+    note: "Leaving earlier? Tell reception at check-in so we can arrange your deposit refund.",
+  },
+  { term: "Reception", value: staff.hours.value.summary, note: `We speak ${joinList(staff.languages.value)}. Book before ${times.checkInUntil.value} for late check-in with JUU, our night guard.` },
   {
     term: "Bathrooms",
     value: `Looked over ${staff.housekeepingRound.value}`,

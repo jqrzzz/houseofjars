@@ -12,7 +12,7 @@ const rooms: readonly (readonly [DrawingName, string, string])[] = [
         [
           "cafe",
           "Breakfast downstairs",
-          `Included, in the café on the ground floor: ${joinList(breakfast.items.value.map((item) => item.toLowerCase()))}.`,
+          `Join us in the café between ${breakfast.hours.value.replace("–", " and ")} for ${breakfast.plate}.`,
         ] as const,
       ]
     : []),
