@@ -22,7 +22,7 @@ const topics: [string, RegExp][] = [
   ["shoes", /shoe/],
   ["station", /from (?:the )?(?:vientiane )?(?:train |railway )?station|station to (?:the |your )?(?:hostel|house)|bus (?:no\.? )?28\b/],
   ["bicycles", /bicycle|rent (?:a )?bike/],
-  ["train-tickets", /train|railway|lcr ticket/],
+  ["train-tickets", /train|railway|rail tickets?|lcr ticket/],
   ["bus-routes", /pakse|konglor|thakhek|4[ ,]?000 islands|hanoi|\bhue\b|da ?nang|\bvinh\b|phnom penh|siem reap/],
   ["book-for-me", /bus tickets?|minivan|tours?\b/],
   ["shadow", /who (?:is shadow|are you)/],

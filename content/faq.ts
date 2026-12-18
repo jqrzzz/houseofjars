@@ -255,7 +255,7 @@ export const faq: readonly FaqGroup[] = [
         id: "train-tickets",
         question: "How do I buy train tickets to Vang Vieng or Luang Prabang?",
         answer: [
-          `Ask reception about train options. You can buy tickets directly through ${railway.app.value.name}, the Laos–China Railway’s official app. Travel sites report that ${lowerFirst(railway.onSale.value.rule)}, so book early. `,
+          `Ask reception about train options. Only reception can confirm whether tickets for your route and date are sold at the hostel. You can buy tickets directly through ${railway.app.value.name}, the Laos–China Railway’s official app. Travel sites report that ${lowerFirst(railway.onSale.value.rule)}, so book early. `,
           { text: "How to buy Laos–China Railway tickets", href: "/guides/laos-china-railway-tickets" },
           ".",
         ],

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { BookingCard } from "@/components/BookingCard";
 import { AskShadowButton } from "@/components/concierge/AskShadowButton";
@@ -12,10 +13,9 @@ import { PageHeader } from "@/components/page/PageHeader";
 import buttons from "@/components/ui/button.module.css";
 import { PageJsonLd } from "@/components/PageJsonLd";
 import { ReadNext } from "@/components/guide/ReadNext";
-import { location, plainOfJars } from "@/content/area";
+import { airportTransport, location, plainOfJars } from "@/content/area";
 import { identity } from "@/content/identity";
 import { photos } from "@/content/photos";
-import { airportTransport } from "@/content/area";
 import { atmosphere, building, staff } from "@/content/stay";
 import { countWord, joinList } from "@/content/text";
 import { pageMetadata } from "@/lib/metadata";
@@ -133,9 +133,9 @@ export default function AboutPage() {
       <Block id="shadow" title="Shadow, the AI concierge">
         <Prose>
           <p>
-            Shadow is the friendly ghost butler who answers questions on this website. He is an AI, not a member of
-            staff: he answers from what the house has published, can pass your message to the team, and can be wrong.
-            For anything important, the team is a message away.
+            Shadow is our AI concierge. He answers questions using information from the House of Jars team.
+            He can make mistakes. For availability, booking confirmation or anything important, please{" "}
+            <Link href={`${pages.book.path}#contact`} transitionTypes={["nav-forward"]}>contact the team</Link>.
           </p>
         </Prose>
         <AskShadowButton className={`${buttons.button} ${buttons.secondary} ${styles.ask}`}>Ask Shadow</AskShadowButton>
