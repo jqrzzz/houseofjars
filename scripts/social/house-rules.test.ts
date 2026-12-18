@@ -31,10 +31,10 @@ describe("house rules: the facts", () => {
     expect(rule("quiet").rule).toBe("Keep your voice down at all times.");
   });
 
-  it("shows the quiet hours exactly as content/stay.ts has them, on the 24-hour clock", () => {
+  it("shows the confirmed quiet start from content/stay.ts without an end time", () => {
     expect(times.quietHours).not.toBeNull();
     expect(copy.quiet.times).toBe(times.quietHours!.value);
-    expect(copy.quiet.times).toMatch(/^\d\d:\d\d–\d\d:\d\d$/);
+    expect(copy.quiet.times).toBe("from 22:00");
     // The film and the board show the same time.
     expect(houseRules.board.rows[2]!.times).toBe(copy.quiet.times);
     expect(houseRules.video.captions.find((c) => c.id === "rule-3")!.blocks.flatMap((b) => b.lines)).toContain(copy.quiet.times);

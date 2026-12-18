@@ -40,6 +40,7 @@
 :global(:root[data-vt-phase="quiet"]) .now > [data-phase="quiet"],
 :global(:root[data-vt-phase="morning"]) .now > [data-phase="morning"],
 :global(:root[data-vt-phase="day"]) .now > [data-phase="day"],
+:global(:root[data-vt-phase="late"]) .now > [data-phase="late"],
 :global(:root[data-vt-phase="arrivals"]) .now > [data-phase="arrivals"] {
   display: inline;
 }

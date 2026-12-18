@@ -219,7 +219,7 @@ function moreFacts(model: HouseModel): ProfileFact[] {
   }
   if (times.quietHours) {
     facts.push({
-      content: `Quiet hours are ${span(times.quietHours.value)}, and guests keep their voices down at all times: most guests come here to sleep well.`,
+      content: `Quiet hours ${times.quietHours.value}. Please keep your voice down in the dorms throughout the day.`,
       category: "policies",
       audience: "guests",
       source: "content/stay.ts (times.quietHours)",

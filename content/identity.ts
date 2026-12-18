@@ -63,6 +63,9 @@ export function addressLines(): string[] {
   return [a.street.value, `${a.village.value}, ${a.district.value}`, `${a.city.value}, ${a.country.value}`];
 }
 
+/** Search by the Google listing name until the team confirms an entrance pin. */
+export const mapsSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${identity.fullName.value}, ${identity.address.country.value}`)}`;
+
 /** WhatsApp click-to-chat link for the house's number. */
 export function whatsappUrl(): string {
   return `https://wa.me/${identity.contact.phone.value.e164.replace(/\D/g, "")}`;

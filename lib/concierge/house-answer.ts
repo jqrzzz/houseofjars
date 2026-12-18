@@ -6,27 +6,30 @@ import { policies } from "@/content/stay";
 // Use the same public FAQ that supplies Shadow Check-in's guest facts.
 // Only return house-written text, never a guest's input or staff notes.
 const topics: [string, RegExp][] = [
-  ["airport", /airport|wattay|\bvte\b/],
   ["reception", /reception|front desk|\bjuu\b|night (guard|staff)|late (arrival|check|entry)|midnight|after (?:9 ?pm|21)|(?:arriv|check).*?(?:10|11|12) ?pm|(?:check in|arriv\w*).*(late|after|midnight|night)|24\s*(?:h|\/)/],
   ["late-at-night", /come back|return late|locked|curfew/],
-  ["check-in-times", /check ?(?:in|out)/],
-  ["breakfast", /breakfast/],
+  ["check-in-times", /check ?(?:in|out)|early (?:departure|arrival)|leav(?:e|ing) (?:at|early|before)/],
+  ["breakfast", /breakfast|\beggs?\b|baguette|espresso|americano|lipton|café|coffee/],
   ["quiet", /quiet|party|noise|noisy|smok/],
   ["luggage", /luggage|bags?|baggage/],
   ["deposit", /deposit|towel|padlock/],
   ["laundry", /laundry|wash.*clothes/],
-  ["bathrooms", /shower|bathroom|toilet/],
-  ["comfort", /wi ?fi|air con|\bac\b/],
+  ["bathrooms", /shower|bathroom|toilet|soap|shampoo/],
+  ["water", /drinking water|refill|water (?:bottle|dispenser)|free water|drink water/],
+  ["comfort", /wi ?fi|air con|\bac\b|blanket|chilly/],
   ["cancel", /cancel|refund/],
   ["passport", /passport/],
   ["shoes", /shoe/],
-  ["train-tickets", /train/],
-  ["book-for-me", /bus tickets?|tours?\b/],
+  ["station", /from (?:the )?(?:vientiane )?(?:train |railway )?station|station to (?:the |your )?(?:hostel|house)|bus (?:no\.? )?28\b/],
+  ["bicycles", /bicycle|rent (?:a )?bike/],
+  ["train-tickets", /train|railway|rail tickets?|lcr ticket/],
+  ["bus-routes", /pakse|konglor|thakhek|4[ ,]?000 islands|hanoi|\bhue\b|da ?nang|\bvinh\b|phnom penh|siem reap/],
+  ["book-for-me", /bus tickets?|minivan|tours?\b/],
   ["shadow", /who (?:is shadow|are you)/],
   ["nearby", /nearby|mekong|night market/],
-  ["how-to-book", /\bbook\b|availability|available|free beds?|reservation/],
+  ["how-to-book", /\bbook\b|availability|available|free beds?|reservation|unpaid|hold my/],
   ["dorms", /dorm|how many|capacity|number of|\d+ (?:pods|beds)|pods per|beds per/],
-  ["beds", /pod|bed/],
+  ["beds", /pod|bed|locker|(?:lower|bottom) bunk/],
 ];
 
 export function houseAnswer(question: string, site: string, online: boolean): string {
@@ -36,17 +39,32 @@ export function houseAnswer(question: string, site: string, online: boolean): st
   const answer = (id: string) => inlineToTextWithUrls(entries.find((entry) => entry.id === id)!.answer, site);
   if (exact) return answer(exact.id);
 
+  const airport = /airport|wattay|\bvte\b/.test(q);
+  const transport = airport || /taxi|transfer|train|railway|station|\bbus\b|minivan|tour|bike|bicycle/.test(q);
+  const otherCharge = transport || /deposit|towel|laundry|breakfast|coffee|food|caf[eé]|menu|luggage|storage|water|soap|shampoo/.test(q);
+  if (/booking\.com.*(?:declin|card|visa|mastercard)|(?:declin|card|visa|mastercard).*booking\.com/.test(q)) return answer("booking-card");
+  if (!otherCharge && /\b(?:alipay|cash|pay|payment|cards?|baht|thb|kip|lak|cny|yuan)\b|支付宝/.test(q)) return answer("payment");
+
   const rate = /price|\brates?\b|cost|how much|per night|a night|usd|dollar|\$\d/.test(q)
-    && (!/airport|taxi|transfer|deposit|towel|laundry|train|bus|tour|breakfast|coffee|food|café|menu|bike/.test(q)
+    && (!otherCharge
       || /(?:price|rate|cost|how much).*?(?:bed|pod|dorm)|(?:bed|pod|dorm).*?(?:price|rate|cost)/.test(q));
   const replies: string[] = [];
   if (rate) replies.push(policies.nightlyRate.value);
-  if (/airport|wattay/.test(q) && /cost|price|how much|fare/.test(q)) replies.push("Please ask the team for the airport transfer price.");
+  if (airport) {
+    const leaving = /(?:to|for|back to) (?:the )?(?:wattay|airport|vte)|(?:from|leave|leaving) (?:the |your )?(?:hostel|house)|drop off|departure/.test(q);
+    const arriving = /from (?:the )?(?:wattay|airport|vte)|pick (?:me |us )?up|pickup|land(?:ing)? at/.test(q);
+    if (arriving || !leaving || /distance|how far/.test(q)) replies.push(answer("airport"));
+    if (leaving || (!arriving && !/distance|how far/.test(q))) replies.push(answer("to-airport"));
+  }
   if (/address|located|where are you/.test(q)) replies.push(formatAddress());
   for (const [id, pattern] of topics) {
     if (!pattern.test(q)) continue;
+    if (id === "book-for-me" && replies.includes(answer("bus-routes"))) continue;
+    if (id === "train-tickets" && replies.includes(answer("station"))) continue;
+    if (id === "cancel" && /deposit|towel|padlock/.test(q) && !/cancel/.test(q)) continue;
+    if (id === "how-to-book" && transport && !/bed|pod|dorm/.test(q)) continue;
     if (id === "check-in-times" && replies.includes(answer("reception")) && !/check ?out/.test(q)) continue;
-    if (id === "beds" && replies.length) continue;
+    if (id === "beds" && replies.length && !/locker|lower|bottom/.test(q)) continue;
     if (id === "dorms" && rate && !/how many|capacity|number of|per (floor|dorm)/.test(q)) continue;
     if (id === "dorms" && !/dorm|pods?|beds?|capacity/.test(q)) continue;
     replies.push(answer(id));

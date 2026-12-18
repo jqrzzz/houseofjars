@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { airportTransport } from "@/content/area";
+import { policies } from "@/content/stay";
 import { identity } from "@/content/identity";
 import { buildSystemPrompt } from "./prompt";
 import { bookingPriceLine, mentionsMoney, priceLine } from "./guard";
@@ -28,6 +30,16 @@ describe("price guard", () => {
       "5 euros",
     ]) {
       expect(mentionsMoney(text), text).toBe(true);
+    }
+  });
+
+  it("accepts only published fare and payment wording, without authorizing unrelated prices", () => {
+    expect(mentionsMoney(policies.payment.value)).toBe(false);
+    expect(mentionsMoney(airportTransport.value.fare)).toBe(false);
+    expect(mentionsMoney(policies.payment.value.replace("65 CNY", "66 CNY"))).toBe(true);
+    expect(mentionsMoney(airportTransport.value.fare.replace("110,000", "115,000"))).toBe(true);
+    for (const value of ["205,000 LAK", "300 THB", "65 CNY", "CNY 65", "¥65", "65 yuan"]) {
+      expect(mentionsMoney(`An airport ride costs ${value}.`)).toBe(true);
     }
   });
 

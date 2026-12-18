@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { beds, rules } from "@/content/stay";
+import { beds, rules, times } from "@/content/stay";
 import { houseOfJars } from "@/lib/house/house-of-jars";
 import { BOARD_TOP, buildGameGraph, gameJson, PLAN_IMAGES, PLAN_SCALE } from "./build-graph";
 import {
@@ -48,6 +48,11 @@ describe("Find your pod: the board", () => {
 
   it("stays within 6 kB", () => {
     expect(Buffer.byteLength(committed)).toBeLessThanOrEqual(6 * 1024);
+  });
+
+  it("gives only the confirmed quiet start in the closing message", () => {
+    expect(graph.quiet).toBe(times.quietHours?.value);
+    expect(graph.quiet).toBe("from 22:00");
   });
 
   it("numbers no pod 4, 13 or 14, as the house skips them", () => {

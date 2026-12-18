@@ -68,10 +68,10 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
           ? `Booking page, with the free beds, booking requests and a message form: ${book.page}`
           : `Booking page, with links to Booking.com and Agoda and the team's contact details: ${url(pages.book.path)}`,
         `Staff: ${staff.hours.value.summary}. Reception speaks ${joinList(staff.languages.value)}. ${said(staff.replies, `${staff.replies.value}.`)}`,
-        `Trains, buses and tours: ${lowerFirst(services.bookingHelp.value)}. Guests send their trip from ${url(pages.trips.path)} (it opens WhatsApp or email with the request written out), or ask at the desk.`,
+        `${services.bookingHelp.value}. Guests send their trip from ${url(pages.trips.path)} (it opens WhatsApp or email with the request written out), or ask at the desk.`,
         ...(options.onlineBooking
           ? [
-              `Where the trips page offers it, a bus, minivan or train seat can also be booked there by card, for a higher price than paying cash at the desk: the card is held, not charged, until the team confirms the seat, and a confirmed seat can't be cancelled, changed or refunded. Paying cash at reception costs less, and you never quote either price.`,
+              `Where the trips page offers it, a bus or minivan seat can also be booked there by card, for a higher price than paying cash at the desk: the card is held, not charged, until the team confirms the seat, and a confirmed seat can't be cancelled, changed or refunded. Paying cash at reception costs less, and you never quote either price.`,
             ]
           : []),
       ]),
@@ -100,8 +100,8 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
     [
       "Times",
       bullet([
-        `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}; arriving later, message the team before travelling.`,
-        `Check-out until ${times.checkOut.value}.`,
+        `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}. ${staff.hours.value.late}`,
+        `Check-out ${times.checkOutFrom.value} to ${times.checkOut.value}.`,
         `Early check-in: ${times.earlyCheckIn.value.toLowerCase()}.`,
         ...(times.quietHours ? [`Quiet hours: ${times.quietHours.value}.`] : []),
         `The front door is locked ${times.frontDoorLocked.value.from}–${times.frontDoorLocked.value.until}: knock on the glass door and the night staff open it.`,
@@ -113,7 +113,7 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
     ],
     [
       "Getting here and nearby",
-      bullet([...nearby, said(airportTransport, airportTransport.value)]),
+      bullet([...nearby, airportTransport.value.arrival, airportTransport.value.departure]),
     ],
     [
       "Before arriving in Laos",

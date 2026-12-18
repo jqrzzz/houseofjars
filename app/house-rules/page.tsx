@@ -41,7 +41,7 @@ const houseRules: RuleItem[] = [
   ...rules.house.map((rule) => withPlace(rule.value, placeOf(rule.value))),
   // Quiet hours are the house's "voice down" rule, in hours: they live where it does.
   ...(times.quietHours
-    ? [withPlace({ rule: `Quiet hours are ${times.quietHours.value}.`, why: "So everyone can sleep." }, placed.find((p) => p.id === "quiet"))]
+    ? [withPlace({ rule: `Quiet hours ${times.quietHours.value}.`, why: "So everyone can sleep." }, placed.find((p) => p.id === "quiet"))]
     : []),
 ];
 
@@ -74,7 +74,7 @@ const arrival: Step[] = [
           Message the team on WhatsApp
           <span className="visually-hidden"> (opens in a new tab)</span>
         </a>{" "}
-        with your arrival time. Guests say {lowerFirst(airportTransport.value)}{" "}
+        with your arrival time if you’ll arrive after {times.checkInUntil.value}. Please book before {times.checkInUntil.value}. {airportTransport.value.arrival}{" "}
         <Link href="/guides/from-wattay-airport" transitionTypes={FORWARD}>
           From the airport, step by step
         </Link>

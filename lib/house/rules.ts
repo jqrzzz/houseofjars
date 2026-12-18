@@ -102,7 +102,7 @@ export const placedRules: readonly PlacedRule[] = [
     where: "The glass front door, on the left of the shopfront: knock on it when it is locked.",
   },
   { id: "check-in-hours", match: "Check-in from", scope: "stay", places: [{ area: "desk" }], where: "At the front desk, the café counter." },
-  { id: "late-arrival", match: "Arriving after", scope: "stay", places: [{ area: "desk" }], where: "Message the team before you travel, so the front desk expects you." },
+  { id: "late-arrival", match: "Arriving after", scope: "stay", places: [{ area: "desk" }], where: "Arrange your late check-in with reception before you travel." },
   { id: "early-check-in", match: "Early check-in", scope: "stay", places: [{ area: "desk" }], where: "Ask at the front desk." },
   { id: "passport", match: "Bring your passport", scope: "stay", places: [{ area: "desk" }], where: "Shown at the front desk at check-in." },
   { id: "deposit", match: "A deposit of", scope: "stay", places: [{ area: "desk" }], where: "Paid and refunded at the front desk." },

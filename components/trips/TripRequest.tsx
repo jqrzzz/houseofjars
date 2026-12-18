@@ -28,7 +28,7 @@ interface TripRequestProps {
 }
 
 /**
- * Asking the team to book a train, a bus or a tour: the guest chooses what,
+ * Asking about a train, bus, minivan or tour: the guest chooses what,
  * where, when and for how many, sees the message, and the two buttons open
  * their own WhatsApp or mail app with it written out (lib/trips/request.ts).
  * A /trips link can choose the kind and the place (?kind=bus&to=Pakse). The
@@ -57,7 +57,7 @@ function Request({ whatsapp, email, search }: TripRequestProps & { search: strin
   return (
     <div className={styles.request}>
       <fieldset className={styles.kinds}>
-        <legend className="visually-hidden">What should the team book?</legend>
+        <legend className="visually-hidden">Which trip would you like to ask about?</legend>
         {TRIP_KINDS.map((kind) => (
           <label key={kind} className={styles.kind}>
             <input
@@ -144,7 +144,7 @@ function Request({ whatsapp, email, search }: TripRequestProps & { search: strin
           Send by email
         </a>
       </div>
-      <p className={styles.note}>It opens in WhatsApp or your mail app, ready to send. The team replies with the times and the price.</p>
+      <p className={styles.note}>Send the message in WhatsApp or your email app. Asking about a trip doesn’t reserve a seat.</p>
     </div>
   );
 }

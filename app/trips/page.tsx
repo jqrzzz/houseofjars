@@ -31,10 +31,8 @@ export const revalidate = 600;
 const FORWARD = ["nav-forward"];
 
 /**
- * /trips: the team books trains, buses and tours for guests. The guest
- * writes the trip once and sends it on WhatsApp or by email; the team
- * replies with the times and the price. The guides show the way for anyone
- * who would rather do it themselves. In a build with Shadow Check-in's
+ * /trips: guests can ask reception about travel options by WhatsApp or email.
+ * Messages never reserve seats. In a build with Shadow Check-in's
  * address and key, and while Shadow says the house sells trips by card, two
  * things join the page: the rides menu above the message form, every ride
  * with its cash price and its card price (components/trips/RideMenu.tsx), and
@@ -45,7 +43,7 @@ export default async function TripsPage() {
   const byCard = tripsByCardConfigured();
   const published = byCard ? await publishedTrips() : null;
   const ask = (
-    <Block id="ask" title="Ask the team to book" aside="Nothing to pay here: the team replies first.">
+    <Block id="ask" title="Ask for times and prices" aside="Tell us where and when you’d like to go.">
       <TripRequest whatsapp={whatsappUrl()} email={identity.contact.email.value} />
     </Block>
   );
@@ -54,8 +52,8 @@ export default async function TripsPage() {
       <PageHeader
         eyebrow="Trips"
         morph="trips"
-        title="Trains, buses and tours, booked for you"
-        lede={`${services.bookingHelp.value}. Tell them where and when, and they reply with the times and the price.`}
+        title="Plan your next trip"
+        lede={`${services.bookingHelp.value}. Buy bus and minivan tickets at reception. We can’t hold seats in advance.`}
         art={<PaperTrain arrive />}
         artShape="band"
       />
@@ -70,10 +68,10 @@ export default async function TripsPage() {
         ask
       )}
 
-      <Block id="yourself" title="Rather do it yourself?" tone="cream">
+      <Block id="yourself" title="Travel guides" tone="cream">
         <Prose>
           <p>
-            The guides show how, step by step, and say where every fact comes from:{" "}
+            Our step-by-step guides cover{" "}
             <Link href="/guides/laos-china-railway-tickets" transitionTypes={FORWARD}>
               train tickets
             </Link>,{" "}

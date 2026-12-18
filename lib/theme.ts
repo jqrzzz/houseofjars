@@ -27,30 +27,30 @@ export const SPLASH_MS = 9600;
  * The house now, in Vientiane time (UTC+7 all year: Laos keeps no daylight
  * saving). Each phase starts at a time from content/stay, so the line under
  * the hero never disagrees with the house rules:
- * - quiet: quiet hours begin (21:00);
- * - morning: quiet hours end (07:00), with breakfast to come;
+ * - morning: the front door unlocks (07:00), with breakfast to come;
  * - day: breakfast is over (10:30) and check-in hasn't opened;
- * - arrivals: check-in opens (14:00).
+ * - arrivals: check-in opens (14:00);
+ * - late: regular check-in ends (21:00);
+ * - quiet: quiet hours begin (22:00). No end time is published.
  */
-export type VtPhase = "quiet" | "morning" | "day" | "arrivals";
+export type VtPhase = "quiet" | "morning" | "day" | "arrivals" | "late";
 
 export const VIENTIANE_UTC_OFFSET_MINUTES = 7 * 60;
 
-/** The first (or second) "HH:MM" in a text such as "21:00–07:00", in minutes after midnight. */
+/** The first (or second) "HH:MM" in a text such as "from 22:00" or "08:00–10:30", in minutes after midnight. */
 function minutesOf(text: string, which: 0 | 1 = 0): number {
   const found = [...text.matchAll(/(\d{2}):(\d{2})/g)][which];
   if (!found) throw new Error(`No time ${which + 1} in "${text}"`);
   return Number(found[1]) * 60 + Number(found[2]);
 }
 
-const quietHours = times.quietHours?.value;
-
 /** Minutes after midnight, Vientiane time, at which each phase begins. */
 export const vtPhaseStarts: Readonly<Record<VtPhase, number>> = {
-  quiet: quietHours ? minutesOf(quietHours, 0) : minutesOf(times.checkInUntil.value),
-  morning: quietHours ? minutesOf(quietHours, 1) : minutesOf(times.frontDoorLocked.value.until),
+  quiet: minutesOf(times.quietHours?.value ?? times.checkInUntil.value),
+  morning: minutesOf(times.frontDoorLocked.value.until),
   day: minutesOf(breakfast.hours.value, 1),
   arrivals: minutesOf(times.checkIn.value),
+  late: minutesOf(times.checkInUntil.value),
 };
 
 /** The phases in the order they begin, from midnight. */

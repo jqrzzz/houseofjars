@@ -65,7 +65,7 @@ describe("/book, with and without online booking (F1W-07)", () => {
     const online = sitePages(true).find((page) => page.path === "/book")!;
     expect(online.title).toBe("Book a bed");
     expect(online.updated > CONTENT_UPDATED).toBe(true);
-    expect(sitePages(false).find((page) => page.path === "/book")!.updated).toBe(CONTENT_UPDATED);
+    expect(sitePages(false).find((page) => page.path === "/book")!.updated).toBe(online.updated);
   });
 });
 

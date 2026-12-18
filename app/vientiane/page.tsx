@@ -75,12 +75,13 @@ export default function VientianePage() {
         artShape="scene"
       />
 
-      <Block id="airport" title="From the airport">
+      <Block id="airport" title="To and from the airport">
         <Prose>
           <p>
-            {airport.value.place} is {lowerFirst(airport.value.distance)} from the house. Guests say{" "}
-            {lowerFirst(airportTransport.value)} Message them with your flight and arrival time.
+            {airport.value.place} is {lowerFirst(airport.value.distance)} from the house.{" "}
+            {airportTransport.value.arrival}
           </p>
+          <p>{airportTransport.value.departure}</p>
         </Prose>
         <a
           href={whatsappUrl()}
@@ -152,9 +153,9 @@ export default function VientianePage() {
             <Link href="/guides/vientiane-to-thailand" transitionTypes={FORWARD}>
               crossing to Thailand
             </Link>
-            . Or let the team{" "}
+            . You can also{" "}
             <Link href="/trips" transitionTypes={FORWARD}>
-              book your trains, buses and tours
+              ask reception about trains, buses, minivans and tours
             </Link>
             .
           </p>

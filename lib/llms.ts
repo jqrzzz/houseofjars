@@ -76,10 +76,10 @@ function keyFacts(): string[] {
     `Address: ${formatAddress()}`,
     `WhatsApp or phone: ${phone.value.display}`,
     `Email: ${email.value}`,
-    `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}; check-out until ${times.checkOut.value}; early check-in ${lowerFirst(times.earlyCheckIn.value)}`,
+    `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}; check-out ${times.checkOutFrom.value} to ${times.checkOut.value}; early check-in ${lowerFirst(times.earlyCheckIn.value)}`,
     `Front door locked ${times.frontDoorLocked.value.from}–${times.frontDoorLocked.value.until}: knock on the glass door and the night staff open it`,
-    `Deposit: ${policies.deposit.value.amount} for ${policies.deposit.value.covers}, refunded at check-out; no refund once a stay is paid`,
-    `Booking direct: ${lowerFirst(policies.directPrice.value)}`,
+    `Deposit: ${policies.deposit.value.amount} per person for ${policies.deposit.value.covers}, refunded at check-out; no refund once a stay is paid`,
+    `${policies.nightlyRate.value} ${policies.directPrice.value}`,
     `Beds: ${beds.style.value}`,
     `Every bed has ${joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}`))}`,
     `Breakfast included, in the café on the ground floor`,
@@ -110,7 +110,7 @@ function bookingLines(
         ]
       : onlineBooking
       ? [
-          `- [Trips by card](${url(`${pages.trips.path}#card`)}): where the trips page offers it, a bus, minivan or train seat can be booked there by card, for a higher price than paying cash at the desk (cash at reception costs less). The card is held, not charged, until the team confirms the seat; a confirmed seat can't be cancelled, changed or refunded. Assistants can't book a seat: the traveller books it themselves.`,
+          `- [Trips by card](${url(`${pages.trips.path}#card`)}): where the trips page offers it, a bus or minivan seat can be booked there by card, for a higher price than paying cash at the desk (cash at reception costs less). The card is held, not charged, until the team confirms the seat; a confirmed seat can't be cancelled, changed or refunded. Assistants can't book a seat: the traveller books it themselves.`,
         ]
       : []),
     `- [Booking.com](${identity.links.booking.value}): also on Booking.com, with live prices and free beds`,
@@ -271,7 +271,7 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     "## Times",
     ...bullets([
       `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}`,
-      `Check-out until ${times.checkOut.value}`,
+      `Check-out ${times.checkOutFrom.value} to ${times.checkOut.value}`,
       `Front door locked ${times.frontDoorLocked.value.from}–${times.frontDoorLocked.value.until}: knock on the glass door and the night staff open it`,
       `Early check-in: ${lowerFirst(times.earlyCheckIn.value)}`,
       ...(times.quietHours ? [`Quiet hours: ${times.quietHours.value}`] : []),
@@ -283,7 +283,8 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     "## Location and getting here",
     ...bullets([
       ...Object.values(location.nearby).map((nearby) => `${nearby.value.place}: ${lowerFirst(nearby.value.distance)}`),
-      `Airport transport: ${airportTransport.value}`,
+      airportTransport.value.arrival,
+      airportTransport.value.departure,
       `Arriving in Laos: ${immigration.ldif.value.summary} Official page: ${immigration.ldif.value.url}`,
       `At check-in: ${immigration.registration.value}`,
     ]),

@@ -1,6 +1,7 @@
 import { BookingCard } from "@/components/BookingCard";
 import { WovenBand } from "@/components/brand/WovenBand";
 import { Hero } from "@/components/home/Hero";
+import { HousePhotos } from "@/components/home/HousePhotos";
 import { HouseTheatre } from "@/components/home/HouseTheatre";
 import { Neighbourhood } from "@/components/home/Neighbourhood";
 import { RatingTags } from "@/components/home/RatingTags";
@@ -19,7 +20,7 @@ export const metadata = pageMetadata(pages.home);
 
 /*
  * The home page (docs/DESIGN.md §5.1): the hero under its lamps; the woven
- * band; the rating strip (the booking and review sites); ① the house as a
+ * band; three photos; the booking and review sites; ① the house as a
  * paper theatre, then its rooms; ② the standards; ③ the ratings on their
  * thread, then guests in their own words; the team; ④ Ask Shadow at his scrim; ⑤ the
  * neighbourhood; the booking card.
@@ -36,6 +37,7 @@ export default function HomePage() {
       <Hero />
       {/* The house's curtains, woven in under the hero. */}
       <WovenBand pattern="diamond" weave />
+      <HousePhotos />
       {/* The booking and review sites, each badge a link to book or read the reviews there. */}
       <section aria-label="Booking and review sites" className={`container ${styles.sites}`}>
         <RatingStrip />

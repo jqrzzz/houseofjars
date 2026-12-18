@@ -233,7 +233,7 @@ async function film(browser: Browser, server: { origin: string; missing: string[
 
   const mp4 = join(where.social, `${piece.slug}-9x16.mp4`);
   ff(
-    ["-framerate", String(fps), "-i", "%05d.png", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.0"]
+    ["-framerate", String(fps), "-i", "%05d.png", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709", "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.0"]
       .concat(["-preset", "slow", "-crf", "18", "-tune", "animation", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"])
       .concat(["-movflags", "+faststart", "-an", mp4]),
     where.video,

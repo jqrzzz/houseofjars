@@ -243,8 +243,9 @@ async function visit(browser: Browser, route: Route, viewport: Viewport, scheme:
   check(unexpected.length === 0, `${label}: console errors: ${unexpected.join(" | ")}`);
   check(found.h1 === 1, `${label}: ${found.h1} h1 elements, expected 1`);
   check(found.overflow <= 0, `${label}: scrolls sideways by ${found.overflow}px`);
-  // Every page shows the house drawn; only the booking page shows its real photographs (docs/DESIGN.md §10.5).
+  // The home page previews three photographs from the booking gallery.
   if (route.path === "/book") check(found.realPhotos >= 9, `${label}: ${found.realPhotos} real photographs, expected the 9 of "Real photos"`);
+  else if (route.path === "/") check(found.realPhotos === 3, `${label}: ${found.realPhotos} real photographs, expected 3`);
   else check(found.realPhotos === 0, `${label}: ${found.realPhotos} real photographs on a page that should show only drawings`);
   if (route.status === 200) {
     const expected = trimSlash(new URL(route.path, `${siteUrl}/`).toString());

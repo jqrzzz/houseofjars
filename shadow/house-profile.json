@@ -302,7 +302,7 @@
   ],
   "facts": [
     {
-      "content": "What time is check-in and check-out? Check-in is from 14:00 until 21:00, and check-out is until 11:30. Early check-in is possible when a bed is free, so tell us your arrival time. Arriving after 21:00? Message the team before you travel.",
+      "content": "What time is check-in and check-out? Check-in is 14:00–21:00. You can check in after 09:00 if your pod is ready. Arriving after 21:00? Book before 21:00 and let us know when to expect you. Check-out is 08:00–11:30. If you paid a deposit and need to leave before 08:00, tell reception at check-in or at least a day ahead so we can arrange your refund. If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (check-in-times)"
@@ -320,7 +320,7 @@
       "source": "The website's FAQ (shoes)"
     },
     {
-      "content": "Is there a deposit? Yes: 100,000 kip for your padlock and towel, refunded at reception when you return them at check-out. A second towel is 15,000 kip, not refunded.",
+      "content": "Is there a deposit? Yes. The deposit is 100,000 kip per person for your padlock and towel. Return both at check-out for a refund. If you paid a deposit and need to leave before 08:00, tell reception at check-in or at least a day ahead so we can arrange your refund. A second towel costs 15,000 kip and is non-refundable.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (deposit)"
@@ -332,7 +332,7 @@
       "source": "The website's FAQ (money)"
     },
     {
-      "content": "Can I leave my bags before check-in or after check-out? Yes. The house has luggage storage, so you can drop your bags and head out.",
+      "content": "Can I leave my bags before check-in or after check-out? Yes. You can leave your bags at the ground-floor café before check-in or after check-out. Ask reception about storage times and any fees.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (luggage)"
@@ -350,61 +350,85 @@
       "source": "The website's FAQ (ldif)"
     },
     {
-      "content": "How far is the airport, and can you arrange transport? Wattay International Airport is about 5.9 km (3.7 mi) by road from the house. Guests say the team can arrange transport from the airport. Message them with your arrival time. From the airport, step by step (https://www.houseofjars.la/guides/from-wattay-airport).",
+      "content": "How far is Wattay Airport, and do you offer pickup? Wattay International Airport is about 5.9 km (3.7 mi) by road from the house. We don’t offer airport pickup. Please book your own ride from Wattay and show the driver our address. Try Maxim, Kokkok Move or LOCA. An app ride from Wattay Airport to the hostel typically costs 50,000–110,000 kip. Check the fare in the app. Directions and our address (https://www.houseofjars.la/guides/from-wattay-airport).",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (airport)"
     },
     {
-      "content": "Is reception open all night? No. Reception closes at night. Arriving after 21:00? Message the team in advance. JUU, our night guard, can help with late check-in. For other requests, please speak to reception during the day. Reception staff speak English, Lao and Thai.",
+      "content": "Can you help me get from the hostel to the airport? Heading to the airport from the hostel? Reception can book a ride through a local app for you. Pay the driver in cash. If you’d like to book it yourself, we can help you download the app.",
+      "category": "policies",
+      "audience": "guests",
+      "source": "The website's FAQ (to-airport)"
+    },
+    {
+      "content": "Is reception open all night? No. Reception closes at night. Reservations close at 21:00. Arriving later? Book before 21:00 and let us know your arrival time. JUU, our night guard, can help with late check-in for guests who have already booked. JUU doesn’t speak English, so please arrange any details with reception before you arrive. Reception staff speak English, Lao and Thai.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (reception)"
     },
     {
-      "content": "What are the beds like? Every bed is a pod, its own cubicle with a privacy curtain, a reading light, a personal power socket and a locker or safe.",
+      "content": "What are the beds like? Each pod has a privacy curtain, a reading light, a personal power socket and a numbered locker. The locker number matches your pod. Prefer a lower bunk? Ask reception when you book. Lower bunks are limited and the team will need to confirm.",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (beds)"
     },
     {
-      "content": "What kind of dorms do you have? Each dorm has 13 pods for guests. We keep one extra pod empty on each floor. Booking.com lists the beds as a mixed dorm. To see which beds are free on your dates, check Booking.com or Agoda, or ask us (https://www.houseofjars.la/book).",
+      "content": "What kind of dorms do you have? Each dorm has 13 pods for guests. We keep one extra pod empty on each floor. We have mixed dorms only. For availability, ask us (https://www.houseofjars.la/book).",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (dorms)"
     },
     {
-      "content": "Is breakfast included? Yes. Breakfast is included and served 08:00–10:30 in the café on the ground floor: two fried eggs, salad, baguette, fruit and coffee or tea.",
+      "content": "Is breakfast included? Yes. Breakfast is included. Join us in the ground-floor café between 08:00 and 10:30 for 2 fried eggs, salad, baguette and fruit with one hot drink of your choice (Americano, espresso or Lipton tea). If you don’t eat eggs or baguette, tell reception at check-in so the kitchen can prepare extra fruit and salad. Once morning prep is finished, we can’t add portions. Other drinks cost extra. The café takes cash only. See the café menu (https://www.houseofjars.la/menu).",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (breakfast)"
     },
     {
-      "content": "Are the bathrooms shared? Yes. The bathrooms are shared, with hot showers, and guests say they are cleaned several times a day.",
+      "content": "Are the bathrooms shared? Yes. The shared bathrooms have hot showers and guests say they are cleaned several times a day. Soap and shampoo are free in the showers.",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (bathrooms)"
     },
     {
-      "content": "Is there air-conditioning and Wi-Fi? Yes: free Wi-Fi, and guests praise the strong air-conditioning. The dorms are kept cool on purpose, for sleep; if you sleep cold, ask the team for a bed further from the air-conditioning or an extra blanket.",
+      "content": "Where can I refill my water bottle? Help yourself to free drinking water from the dispenser at the start of the corridor by the café. Glasses are in the cupboard below.",
+      "category": "facilities",
+      "audience": "guests",
+      "source": "The website's FAQ (water)"
+    },
+    {
+      "content": "Is there air-conditioning and Wi-Fi? Yes, we have free Wi-Fi. Guests say the air-conditioning is strong. If you feel chilly, ask us for an extra blanket or a pod further from the air conditioner.",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (comfort)"
     },
     {
-      "content": "Is it a party hostel? No. Calm, quiet and respectful. Guests describe it as a place to rest, not a party hostel. Hen and stag parties are not accepted, and there is no smoking in the house or on the terrace (smokers go out past it, to the small jar for cigarette butts). A quiet stay, in brief (https://www.houseofjars.la/guides/quiet-hostel-vientiane).",
+      "content": "Is it a party hostel? No. Quiet hours from 22:00. Calm, quiet and respectful. Guests describe it as a place to rest, not a party hostel. Hen and stag parties are not accepted, and there is no smoking in the house or on the terrace (smokers go out past it, to the small jar for cigarette butts). A quiet stay, in brief (https://www.houseofjars.la/guides/quiet-hostel-vientiane).",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (quiet)"
     },
     {
-      "content": "How much is a bed? The direct rate is 9 USD per pod per night. Booking direct costs less than on the booking sites, because there are no platform fees. Send the team your dates from the booking page (https://www.houseofjars.la/book) and ask, or see live prices on Booking.com and Agoda.",
+      "content": "How much is a bed? The direct rate is 9 USD per pod per night. This is the card rate, with breakfast included and no card fee. Send us your dates on the booking page (https://www.houseofjars.la/book) and wait for the team to confirm.",
       "category": "pricing",
       "audience": "guests",
       "source": "The website's FAQ (prices)"
     },
     {
-      "content": "How do I book? Book direct with the house: choose your dates on the booking page (https://www.houseofjars.la/book) and send them to the team on WhatsApp or by email, and they will reply with what is free. Booking direct costs less than on the booking sites, because there are no platform fees. You can also book on Booking.com or Agoda.",
+      "content": "How can I pay for a direct booking? The direct rate is 9 USD per pod per night. That’s the card rate, including breakfast. Card payments have no fee. The cash rates per person per night are 205,000 LAK or 300 THB. Change for baht is given in kip at the daily bank rate. The Alipay rate is 65 CNY per person per night.",
+      "category": "pricing",
+      "audience": "guests",
+      "source": "The website's FAQ (payment)"
+    },
+    {
+      "content": "What if my card is declined on Booking.com? We charge the Visa or Mastercard on your Booking.com reservation. If a payment is declined, update your card securely in Booking.com before its deadline so the team can try again. Never share card details in chat.",
+      "category": "pricing",
+      "audience": "guests",
+      "source": "The website's FAQ (booking-card)"
+    },
+    {
+      "content": "How do I book? Choose your dates on the booking page (https://www.houseofjars.la/book) and send them on WhatsApp or by email. Your bed is booked once our team confirms. Reservations close at 21:00. We hold unpaid direct reservations until 15:00 on your check-in day. If you’ll arrive later, contact reception in advance. You can also book on Booking.com or Agoda.",
       "category": "pricing",
       "audience": "guests",
       "source": "The website's FAQ (how-to-book)"
@@ -422,19 +446,37 @@
       "source": "The website's FAQ (nearby)"
     },
     {
-      "content": "Can I get my clothes washed? The house doesn’t do laundry, but several laundries within a 5-minute walk wash, dry and fold the same day, with detergent and softener included, from about 100,000 kip a load (prices vary).",
+      "content": "Can I get my clothes washed? The house doesn’t do laundry, but several laundries within a 5-minute walk wash, dry and fold the same day, with detergent and softener included, from about 100,000 kip a load (prices vary). Nearby options include Vientiane Laundry, Haisok Dry Cleaner and Anou Laundry.",
       "category": "local_tips",
       "audience": "guests",
       "source": "The website's FAQ (laundry)"
     },
     {
-      "content": "How do I buy train tickets to Vang Vieng or Luang Prabang? Yourself, in LCR Ticket, the Laos–China Railway’s own app, or through the team, who book train tickets for guests. Travel sites report that tickets for trains within Laos go on sale 7 days before the train, so book early. How to buy Laos–China Railway tickets (https://www.houseofjars.la/guides/laos-china-railway-tickets).",
+      "content": "Can I rent a bicycle at the hostel? We don’t rent out bicycles. There are rental shops nearby.",
+      "category": "local_tips",
+      "audience": "guests",
+      "source": "The website's FAQ (bicycles)"
+    },
+    {
+      "content": "How do I get from Vientiane’s Laos–China Railway station to the hostel? A shared minivan can drop you in town, or book your own ride with Maxim, Kokkok Move or LOCA. Bus 28 goes to Morning Market Bus Station, about a 1.7 km walk from the hostel. Check fares and stops before you travel. Our address (https://www.houseofjars.la/vientiane#airport).",
+      "category": "local_tips",
+      "audience": "guests",
+      "source": "The website's FAQ (station)"
+    },
+    {
+      "content": "How do I buy train tickets to Vang Vieng or Luang Prabang? Ask reception about train options. Only reception can confirm whether tickets for your route and date are sold at the hostel. You can buy tickets directly through LCR Ticket, the Laos–China Railway’s official app. Travel sites report that tickets for trains within Laos go on sale 7 days before the train, so book early. How to buy Laos–China Railway tickets (https://www.houseofjars.la/guides/laos-china-railway-tickets).",
       "category": "local_tips",
       "audience": "guests",
       "source": "The website's FAQ (train-tickets)"
     },
     {
-      "content": "Can the house book tickets or tours for me? Yes. The team books train tickets, buses and tours for guests, usually for less than the prices online. Ask at the desk, or send them your trip (https://www.houseofjars.la/trips).",
+      "content": "Which buses and minivans can I ask about at reception? Ask us about Vang Vieng, Konglor Cave, Thakhek, Pakse and the 4,000 Islands, or onward travel to Hanoi, Hue, Da Nang, Vinh, Phnom Penh and Siem Reap. Buy your ticket at reception. We can’t hold seats in advance. Check the latest fare, pickup and departure times with us before you travel.",
+      "category": "local_tips",
+      "audience": "guests",
+      "source": "The website's FAQ (bus-routes)"
+    },
+    {
+      "content": "Can the house book tickets or tours for me? Ask reception about trains, buses, minivans and tours. Buy bus and minivan tickets at reception. We don’t reserve these seats in advance. For current times, fares and options, send us your trip details (https://www.houseofjars.la/trips).",
       "category": "local_tips",
       "audience": "guests",
       "source": "The website's FAQ (book-for-me)"
@@ -500,7 +542,7 @@
       "source": "The house model (lib/house/house-of-jars.ts)"
     },
     {
-      "content": "Quiet hours are 21:00 to 07:00, and guests keep their voices down at all times: most guests come here to sleep well.",
+      "content": "Quiet hours from 22:00. Please keep your voice down in the dorms throughout the day.",
       "category": "policies",
       "audience": "guests",
       "source": "content/stay.ts (times.quietHours)"
@@ -529,12 +571,12 @@
       "Keep your voice down at all times. Most guests come here to sleep well.",
       "The front door is locked from 23:30 until 07:00. Back late? Knock on the glass door and the night staff will let you in. The house stays locked while guests sleep, and someone is always there to open it.",
       "Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh.",
-      "Arriving after 21:00? Message the team before you travel. So the team knows when to expect you.",
-      "Early check-in is possible when a bed is free. It depends on who checked out and whether the bed is ready.",
+      "Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings.",
+      "Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city.",
       "Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities.",
-      "A deposit of 100,000 kip for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded.",
+      "A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded.",
       "Check-out from 08:00 until 11:30. So beds are ready for the guests arriving that afternoon.",
-      "Leaving before 08:00? Tell the team beforehand, so they can return your deposit. Check-out at the desk starts at 08:00.",
+      "Leaving before 08:00? If you paid a deposit, tell reception at check-in or at least a day ahead. We’ll arrange your deposit refund before you go.",
       "If you cancel your stay after paying, there is no refund. Your bed is kept for you from the moment you pay.",
       "Coming by motorbike or bicycle? Tell reception. Overnight parking outside is not allowed."
     ]

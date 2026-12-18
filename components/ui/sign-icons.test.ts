@@ -32,8 +32,9 @@ describe("icons for rules and amenities", () => {
   it("matches amenities to the right icon, not the first word that fits", () => {
     expect(signIcon("Café on the ground floor")).toBe("coffee");
     expect(signIcon("Breakfast included")).toBe("breakfast");
-    expect(signIcon("A locker or safe for every bed")).toBe("locker");
-    expect(signIcon("24-hour reception")).toBe("check-in");
+    expect(signIcon("A numbered locker for every pod")).toBe("locker");
+    expect(signIcon("Free drinking water")).toBe("drinking-water");
+    expect(signIcon("Late check-in by arrangement")).toBe("check-in");
     expect(signIcon("Non-smoking throughout")).toBe("no-smoking");
   });
 });

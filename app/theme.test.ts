@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { houseNowLines } from "@/components/home/house-now";
 import { breakfast, times } from "@/content/stay";
 import { MOTION_KEY } from "@/lib/motion/prefs";
 import { pages } from "@/lib/site";
@@ -175,15 +176,28 @@ describe("the boot script", () => {
   });
 
   it("takes each phase's start from content/stay", () => {
-    const quiet = times.quietHours!.value.split("–");
     const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
     expect(vtPhaseStarts).toEqual({
-      quiet: minutes(quiet[0]!),
-      morning: minutes(quiet[1]!),
+      quiet: minutes(times.quietHours!.value.replace(/^from /, "")),
+      morning: minutes(times.frontDoorLocked.value.until),
       day: minutes(breakfast.hours.value.split("–")[1]!),
       arrivals: minutes(times.checkIn.value),
+      late: minutes(times.checkInUntil.value),
     });
-    expect(vtPhaseStarts).toEqual({ quiet: 21 * 60, morning: 7 * 60, day: 10 * 60 + 30, arrivals: 14 * 60 });
+    expect(vtPhaseStarts).toEqual({ quiet: 22 * 60, morning: 7 * 60, day: 10 * 60 + 30, arrivals: 14 * 60, late: 21 * 60 });
+  });
+
+  it("separates late check-in from quiet hours and never gives a quiet end time", () => {
+    const lines = houseNowLines();
+    expect(lines.default).toContain("Check-in 14:00–21:00 · quiet hours from 22:00");
+    expect(lines.late).toMatch(/already booked.*JUU.*night guard/i);
+    expect(lines.late).not.toMatch(/quiet hours|check-in is open/i);
+    expect(lines.quiet).toContain("Quiet hours from 22:00");
+    expect(Object.values(lines).join(" ")).not.toMatch(/07:00|quiet hours until/i);
+    const selectors = readFileSync(join(process.cwd(), "components/home/HouseNow.module.css"), "utf8");
+    for (const phase of Object.keys(vtPhaseStarts)) {
+      expect(selectors).toContain(`[data-vt-phase="${phase}"]) .now > [data-phase="${phase}"]`);
+    }
   });
 
   it("names the house's phase from Vientiane time (UTC+7, no daylight saving), wherever the guest is", () => {
@@ -196,7 +210,9 @@ describe("the boot script", () => {
     expect(at(13, 59)).toBe("day");
     expect(at(14, 0)).toBe("arrivals");
     expect(at(20, 59)).toBe("arrivals");
-    expect(at(21, 0)).toBe("quiet");
+    expect(at(21, 0)).toBe("late");
+    expect(at(21, 59)).toBe("late");
+    expect(at(22, 0)).toBe("quiet");
     expect(at(23, 59)).toBe("quiet");
     // Midnight UTC is 07:00 in Vientiane: the date line between them changes nothing.
     expect(boot({ now: Date.UTC(2026, 9, 6, 0, 0) }).phase).toBe("morning");

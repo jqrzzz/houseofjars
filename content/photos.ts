@@ -92,7 +92,7 @@ export const photos = {
       area: "dorm-h",
     },
   ),
-  locker: photo("locker-door-h09.jpg", [1200, 1600], "A teak locker door numbered H09", "Each bed has a locker or safe.", {
+  locker: photo("locker-door-h09.jpg", [1200, 1600], "A teak locker door numbered H09", "Your locker number matches your pod.", {
     drawing: "locker",
     drawnAlt: "Drawing of a teak locker door with a round number plate and a padlock eye, between striped pod curtains",
     area: "dorm-h",

@@ -26,6 +26,14 @@ describe("Shadow guest account", () => {
     expect(reply?.sig).toBe(createSigner(env.SHADOW_CONCIERGE_KEY).signReply(input.session_id, text));
   });
 
+  it.each(["We don't sell train tickets at the house.", "Reception can book your train tickets."])(
+    "defers train sales to reception if the account asserts %s",
+    async (text) => {
+      const ask = shadowAccount(env, async () => Response.json({ text, checked: false }))!;
+      expect(await ask(input, signal)).toBeNull();
+    },
+  );
+
   it("fails back to the FAQ for invented prices or a broken connection", async () => {
     expect(shadowAccount({ ...env, SHADOW_API_URL: "http://example.org" })).toBeNull();
     const ask = shadowAccount(env, async () => Response.json({ text: "It is 8 USD", checked: true }))!;

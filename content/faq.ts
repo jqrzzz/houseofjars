@@ -28,7 +28,7 @@ export const faq: readonly FaqGroup[] = [
         id: "check-in-times",
         question: "What time is check-in and check-out?",
         answer: [
-          `Check-in is from ${times.checkIn.value} until ${times.checkInUntil.value}, and check-out is until ${times.checkOut.value}. Early check-in is possible when a bed is free, so tell us your arrival time. Arriving after ${times.checkInUntil.value}? Message the team before you travel.`,
+          `Check-in is ${times.checkIn.value}–${times.checkInUntil.value}. You can check in ${lowerFirst(times.earlyCheckIn.value)}. Arriving after ${times.checkInUntil.value}? Book before ${times.checkInUntil.value} and let us know when to expect you. Check-out is ${times.checkOutFrom.value}–${times.checkOut.value}. ${policies.earlyDeparture.value} If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.`,
         ],
       },
       {
@@ -51,7 +51,7 @@ export const faq: readonly FaqGroup[] = [
         id: "deposit",
         question: "Is there a deposit?",
         answer: [
-          `Yes: ${policies.deposit.value.amount} for ${policies.deposit.value.covers}, refunded at reception when you return them at check-out. A second towel is ${policies.secondTowel.value}, not refunded.`,
+          `Yes. The deposit is ${policies.deposit.value.amount} per person for ${policies.deposit.value.covers}. Return both at check-out for a refund. ${policies.earlyDeparture.value} A second towel costs ${policies.secondTowel.value} and is non-refundable.`,
         ],
       },
       {
@@ -66,7 +66,7 @@ export const faq: readonly FaqGroup[] = [
       {
         id: "luggage",
         question: "Can I leave my bags before check-in or after check-out?",
-        answer: ["Yes. The house has luggage storage, so you can drop your bags and head out."],
+        answer: [`Yes. ${services.luggage.value} Ask reception about storage times and any fees.`],
       },
       {
         id: "passport",
@@ -86,12 +86,17 @@ export const faq: readonly FaqGroup[] = [
       },
       {
         id: "airport",
-        question: "How far is the airport, and can you arrange transport?",
+        question: "How far is Wattay Airport, and do you offer pickup?",
         answer: [
-          `${airport.value.place} is ${lowerFirst(airport.value.distance)} from the house. Guests say ${lowerFirst(airportTransport.value)} Message them with your arrival time. `,
-          { text: "From the airport, step by step", href: "/guides/from-wattay-airport" },
+          `${airport.value.place} is ${lowerFirst(airport.value.distance)} from the house. ${airportTransport.value.arrival} Try ${airportTransport.value.apps}. ${airportTransport.value.fare} Check the fare in the app. `,
+          { text: "Directions and our address", href: "/guides/from-wattay-airport" },
           ".",
         ],
+      },
+      {
+        id: "to-airport",
+        question: "Can you help me get from the hostel to the airport?",
+        answer: [airportTransport.value.departure],
       },
       {
         id: "reception",
@@ -109,14 +114,14 @@ export const faq: readonly FaqGroup[] = [
         id: "beds",
         question: "What are the beds like?",
         answer: [
-          `Every bed is a pod, its own cubicle with ${joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}`))}.`,
+          `Each pod has ${joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}`))}. The locker number matches your pod. ${beds.preferences.value}`,
         ],
       },
       {
         id: "dorms",
         question: "What kind of dorms do you have?",
         answer: [
-          `Each dorm has ${beds.guestPods.value} pods for guests. We keep one extra pod empty on each floor. Booking.com lists the beds as ${joinList(beds.roomTypes.value.map((type) => `a ${lowerFirst(type)}`))}. To see which beds are free on your dates, check Booking.com or Agoda, or `,
+          `Each dorm has ${beds.guestPods.value} pods for guests. We keep one extra pod empty on each floor. We have mixed dorms only. For availability, `,
           { text: "ask us", href: "/book" },
           ".",
         ],
@@ -125,28 +130,35 @@ export const faq: readonly FaqGroup[] = [
         id: "breakfast",
         question: "Is breakfast included?",
         answer: [
-          `Yes. Breakfast is included and served ${breakfast.hours.value} in the café on the ground floor: ${joinList(breakfast.items.value.map((item) => item.toLowerCase()))}.`,
+          `Yes. Breakfast is included. Join us in the ground-floor café between ${breakfast.hours.value.replace("–", " and ")} for ${breakfast.plate}. ${breakfast.options.value} Other drinks cost extra. The café takes cash only. `,
+          { text: "See the café menu", href: "/menu" },
+          ".",
         ],
       },
       {
         id: "bathrooms",
         question: "Are the bathrooms shared?",
         answer: [
-          `Yes. The bathrooms are shared, with hot showers, and guests say they are ${lowerFirst(bathrooms.cleaning.value)}.`,
+          `Yes. The shared bathrooms have hot showers and guests say they are ${lowerFirst(bathrooms.cleaning.value)}. ${bathrooms.toiletries.value}`,
         ],
+      },
+      {
+        id: "water",
+        question: "Where can I refill my water bottle?",
+        answer: [services.water.value],
       },
       {
         id: "comfort",
         question: "Is there air-conditioning and Wi-Fi?",
         answer: [
-          "Yes: free Wi-Fi, and guests praise the strong air-conditioning. The dorms are kept cool on purpose, for sleep; if you sleep cold, ask the team for a bed further from the air-conditioning or an extra blanket.",
+          "Yes, we have free Wi-Fi. Guests say the air-conditioning is strong. If you feel chilly, ask us for an extra blanket or a pod further from the air conditioner.",
         ],
       },
       {
         id: "quiet",
         question: "Is it a party hostel?",
         answer: [
-          `No. ${atmosphere.summary.value} Hen and stag parties are not accepted, and there is no smoking in the house or on the terrace (smokers go out past it, to the small jar for cigarette butts). `,
+          `No. ${times.quietHours ? `Quiet hours ${times.quietHours.value}. ` : ""}${atmosphere.summary.value} Hen and stag parties are not accepted, and there is no smoking in the house or on the terrace (smokers go out past it, to the small jar for cigarette butts). `,
           { text: "A quiet stay, in brief", href: "/guides/quiet-hostel-vientiane" },
           ".",
         ],
@@ -160,9 +172,9 @@ export const faq: readonly FaqGroup[] = [
         id: "prices",
         question: "How much is a bed?",
         answer: [
-          `${policies.nightlyRate.value} ${policies.directPrice.value} Send the team your dates from the `,
+          `${policies.nightlyRate.value} This is the card rate, with breakfast included and no card fee. Send us your dates on the `,
           { text: "booking page", href: "/book" },
-          " and ask, or see live prices on Booking.com and Agoda.",
+          " and wait for the team to confirm.",
         ],
         online: [
           `${policies.nightlyRate.value} The `,
@@ -171,12 +183,22 @@ export const faq: readonly FaqGroup[] = [
         ],
       },
       {
+        id: "payment",
+        question: "How can I pay for a direct booking?",
+        answer: [`${policies.nightlyRate.value} That’s the card rate, including breakfast. ${policies.payment.value}`],
+      },
+      {
+        id: "booking-card",
+        question: "What if my card is declined on Booking.com?",
+        answer: ["We charge the Visa or Mastercard on your Booking.com reservation. If a payment is declined, update your card securely in Booking.com before its deadline so the team can try again. Never share card details in chat."],
+      },
+      {
         id: "how-to-book",
         question: "How do I book?",
         answer: [
-          "Book direct with the house: choose your dates on the ",
+          "Choose your dates on the ",
           { text: "booking page", href: "/book" },
-          ` and send them to the team on WhatsApp or by email, and they will reply with what is free. ${policies.directPrice.value} You can also book on Booking.com or Agoda.`,
+          ` and send them on WhatsApp or by email. Your bed is booked once our team confirms. Reservations close at ${times.checkInUntil.value}. ${policies.unpaidHold.value} You can also book on Booking.com or Agoda.`,
         ],
         online: [
           "Choose your dates on the ",
@@ -208,7 +230,7 @@ export const faq: readonly FaqGroup[] = [
       {
         id: "laundry",
         question: "Can I get my clothes washed?",
-        answer: [`${services.laundry.value.summary}, ${services.laundry.value.price} (prices vary).`],
+        answer: [`${services.laundry.value.summary}, ${services.laundry.value.price} (prices vary). Nearby options include Vientiane Laundry, Haisok Dry Cleaner and Anou Laundry.`],
       },
     ],
   },
@@ -216,22 +238,43 @@ export const faq: readonly FaqGroup[] = [
     title: "Travelling on",
     entries: [
       {
+        id: "bicycles",
+        question: "Can I rent a bicycle at the hostel?",
+        answer: ["We don’t rent out bicycles. There are rental shops nearby."],
+      },
+      {
+        id: "station",
+        question: "How do I get from Vientiane’s Laos–China Railway station to the hostel?",
+        answer: [
+          `A shared minivan can drop you in town, or book your own ride with ${airportTransport.value.apps}. Bus 28 goes to Morning Market Bus Station, about a 1.7 km walk from the hostel. Check fares and stops before you travel. `,
+          { text: "Our address", href: "/vientiane#airport" },
+          ".",
+        ],
+      },
+      {
         id: "train-tickets",
         question: "How do I buy train tickets to Vang Vieng or Luang Prabang?",
         answer: [
-          `Yourself, in ${railway.app.value.name}, the Laos–China Railway’s own app, or through the team, who book train tickets for guests. Travel sites report that ${lowerFirst(railway.onSale.value.rule)}, so book early. `,
+          `Ask reception about train options. Only reception can confirm whether tickets for your route and date are sold at the hostel. You can buy tickets directly through ${railway.app.value.name}, the Laos–China Railway’s official app. Travel sites report that ${lowerFirst(railway.onSale.value.rule)}, so book early. `,
           { text: "How to buy Laos–China Railway tickets", href: "/guides/laos-china-railway-tickets" },
           ".",
         ],
       },
       {
+        id: "bus-routes",
+        question: "Which buses and minivans can I ask about at reception?",
+        answer: [
+          "Ask us about Vang Vieng, Konglor Cave, Thakhek, Pakse and the 4,000 Islands, or onward travel to Hanoi, Hue, Da Nang, Vinh, Phnom Penh and Siem Reap. Buy your ticket at reception. We can’t hold seats in advance. Check the latest fare, pickup and departure times with us before you travel.",
+        ],
+      },
+      {
         id: "book-for-me",
         question: "Can the house book tickets or tours for me?",
-        answer: [`Yes. ${services.bookingHelp.value}. Ask at the desk, or `, { text: "send them your trip", href: "/trips" }, "."],
+        answer: [`${services.bookingHelp.value}. Buy bus and minivan tickets at reception. We don’t reserve these seats in advance. For current times, fares and options, `, { text: "send us your trip details", href: "/trips" }, "."],
         online: [
-          `Yes. ${services.bookingHelp.value}. Ask at the desk, or `,
+          `${services.bookingHelp.value}, or `,
           { text: "send them your trip", href: "/trips" },
-          ". Where the trips page offers it, you can also book a bus, minivan or train seat there by card; paying cash at reception costs less.",
+          ". Where the trips page offers it, you can also book a bus or minivan seat there by card. Paying cash at reception costs less.",
         ],
       },
       {

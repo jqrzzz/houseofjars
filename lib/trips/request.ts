@@ -1,7 +1,7 @@
 import { formatDay, isIsoDate } from "../dates";
 
 /*
- * Asking the team to book a train, a bus or a tour: what the guest chose,
+ * Asking about train, bus, minivan and tour options: what the guest chose,
  * written out as a message to the team and ready to send from their own
  * WhatsApp or mail app, the way booking direct works (lib/booking/direct.ts).
  * The site sends nothing and books nothing: the team replies with the times
@@ -51,32 +51,24 @@ function parts(trip: TripRequest) {
   const people = peopleOf(trip.people);
   const where = tidy(trip.where);
   const when = isIsoDate(trip.date) ? formatDay(trip.date, "long") : null;
-  return { people, where, when, note: tidy(trip.note), who: `${people} ${people === 1 ? "person" : "people"}` };
+  const kind = TRIP_LABELS[trip.kind].toLowerCase();
+  const destination = where ? (trip.kind === "tour" ? ` (${where})` : ` to ${where}`) : "";
+  return { kind, destination, when, note: tidy(trip.note), who: `${people} ${people === 1 ? "person" : "people"}` };
 }
 
-/** "a train ticket" for one person, "bus tickets" for more. */
-function tickets(kind: TripKind, people: number): string {
-  const what = kind === "train" ? "train" : "bus";
-  return people === 1 ? `a ${what} ticket` : `${what} tickets`;
-}
-
-/** "Hello House of Jars! Could you book train tickets to Luang Prabang for 2 people on Friday 9 October 2026? …" */
+/** Enquiries only. For trains, ask reception where to buy tickets. */
 export function tripRequestText(trip: TripRequest): string {
-  const { where, when, note, who } = parts(trip);
+  const { kind, destination, when, note, who } = parts(trip);
   const on = when ? ` on ${when}` : "";
-  const ask =
-    trip.kind === "tour"
-      ? `Could you book a tour${where ? ` (${where})` : ""} for ${who}${on}? What are the options and the price?`
-      : `Could you book ${tickets(trip.kind, parts(trip).people)}${where ? ` to ${where}` : ""}${parts(trip).people === 1 ? "" : ` for ${who}`}${on}? What are the times and the price?`;
-  return [`Hello House of Jars! ${ask}`, ...(when ? [] : ["My date is still open."]), ...(note ? [`Note: ${note}`] : [])].join(" ");
+  const ask = `Hello House of Jars! Could you send me ${kind} options${destination} for ${who}${on}, with times and prices?`;
+  return [ask, !when && "My date is still open.", trip.kind === "train" && "Where can I buy tickets?", note].filter(Boolean).join(" ");
 }
 
-/** The email's subject: "Trip request: train to Luang Prabang, Fri 9 Oct, 2 people". */
+/** The email's subject: "Trip options: train to Luang Prabang, Fri 9 Oct, 2 people". */
 export function tripRequestSubject(trip: TripRequest): string {
-  const { where, who } = parts(trip);
-  const what = trip.kind === "tour" ? `tour${where ? `: ${where}` : ""}` : `${trip.kind}${where ? ` to ${where}` : ""}`;
+  const { kind, destination, who } = parts(trip);
   const date = isIsoDate(trip.date) ? `, ${formatDay(trip.date)}` : "";
-  return `Trip request: ${what}${date}, ${who}`;
+  return `Trip options: ${kind}${destination}${date}, ${who}`;
 }
 
 /** The two ways to send it: WhatsApp with the message written, and an email with it as the body. */

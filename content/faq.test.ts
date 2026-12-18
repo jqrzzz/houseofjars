@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { collectFacts, factsMentionedIn } from "@/lib/content-audit";
 import { content } from ".";
-import { airportTransport } from "./area";
+import { bathrooms } from "./stay";
 import { creditCues, isFirm, standingOf } from "./certainty";
 import { faq, faqFor, type FaqGroup } from "./faq";
 import { inlineToText } from "./inline";
@@ -29,8 +29,8 @@ describe("the FAQ", () => {
   });
 
   it("would catch what guests say written as certain", () => {
-    const bold: FaqGroup = { title: "Test", entries: [{ id: "bold", question: "Airport?", answer: [airportTransport.value] }] };
-    expect(uncredited([bold])).toEqual(["bold: content.airportTransport without its source"]);
+    const bold: FaqGroup = { title: "Test", entries: [{ id: "bold", question: "Bathrooms?", answer: [bathrooms.cleaning.value] }] };
+    expect(uncredited([bold])).toEqual(["bold: content.bathrooms.cleaning without its source"]);
   });
 
   it("tells smokers the terrace is no place to smoke either", () => {
