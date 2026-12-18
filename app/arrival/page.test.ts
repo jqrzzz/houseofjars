@@ -36,6 +36,21 @@ describe("the arrival guide", () => {
     expect(departure).toContain(airportTransport.value.departure);
   });
 
+  it("offers a driver dialog without duplicating the entrance photo before it opens", () => {
+    expect(html).toContain('aria-haspopup="dialog"');
+    const overlay = html.match(/<dialog\b[^>]*>[\s\S]*?<\/dialog>/)?.[0] ?? "";
+    expect(overlay).toContain('aria-label="Show your driver"');
+    expect(overlay).toContain('aria-label="Close driver view"');
+    expect(overlay).not.toContain(photos.entrance.alt);
+    expect(html.split(photos.entrance.alt)).toHaveLength(2);
+  });
+
+  it("links directly to late arrival help and reception from the guide", () => {
+    expect(html).toContain('href="#late"');
+    expect(html.indexOf('href="#late"')).toBeLessThan(html.indexOf('id="driver"'));
+    expect(html.split('id="late"')[1]?.split("</section>")[0]).toContain(`href="${whatsappUrl()}"`);
+  });
+
   it("keeps each deadline, check-in rule and rate tied to the house's current facts", () => {
     for (const fact of [policies.unpaidHold, staff.hours, policies.earlyDeparture, breakfast.hours]) {
       expect(text).toContain(typeof fact.value === "string" ? fact.value : fact.value.late);

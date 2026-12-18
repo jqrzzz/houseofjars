@@ -16,6 +16,7 @@ import { breakfast, policies, services, staff, times } from "@/content/stay";
 import { lowerFirst } from "@/content/text";
 import { pageMetadata } from "@/lib/metadata";
 import { pages } from "@/lib/site";
+import { DriverView } from "./DriverView";
 import styles from "./arrival.module.css";
 
 export const metadata = pageMetadata(pages.arrival);
@@ -33,7 +34,43 @@ const request = "ກະລຸນາພາຂ້ອຍໄປ";
 const please = "ແດ່";
 const driverText = [`${request} ${identity.name.value} ${please}`, formatAddress(), phone.value.display].join("\n");
 
+function Destination() {
+  return (
+    <>
+      <p lang="lo" className={styles.lao}>
+        {request} <strong lang="en">{identity.name.value}</strong> {please}
+      </p>
+      <address className={styles.address}>
+        {addressLines().map((line) => <span key={line}>{line}</span>)}
+        <a href={`tel:${phone.value.e164}`}>{phone.value.display}</a>
+      </address>
+    </>
+  );
+}
+
+function MapsLink() {
+  return (
+    <a href={mapsSearch} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.secondary}`}>
+      <HouseIcon name="location" />
+      Google Maps<span className="visually-hidden"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
 export default function ArrivalPage() {
+  const copy = <CopyButton value={driverText} what="address and driver message" />;
+  const landmark = (
+    <PhotoFrame
+      real
+      mat={false}
+      preload
+      photo={entrance}
+      drawing={entrance.drawing}
+      aspect={entrance.size.join(" / ")}
+      sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 44vw, 90vw"
+      caption="Look for the wooden sign above our entrance."
+    />
+  );
   return (
     <article className={`container ${styles.guide}`}>
       <header className={styles.header}>
@@ -43,44 +80,40 @@ export default function ArrivalPage() {
         </div>
         <h1>Arriving at {identity.name.value}</h1>
         <p>Check-in {times.checkIn.value}–{times.checkInUntil.value} · Vientiane time</p>
+        <nav aria-label="Arrival help" className={styles.shortcuts}>
+          <a href="#late">Arriving late?</a>
+          <a href="#transport">Getting here</a>
+          <a href="#check-in">Check-in</a>
+        </nav>
       </header>
 
-      <section aria-labelledby="driver" className={styles.ticket}>
+      <section id="driver" aria-label="Address and entrance" className={styles.ticket}>
         <WovenBand pattern="lozenge" />
         <div className={styles.inside}>
           <div className={styles.destination}>
             <div className={styles.row}>
-              <h2 id="driver">Show your driver</h2>
-              <CopyButton value={driverText} what="address and driver message" />
+              <DriverView>
+                <div className={styles.destination}>
+                  <Destination />
+                  <div className={styles.actions}>
+                    <MapsLink />
+                    {copy}
+                  </div>
+                </div>
+                {landmark}
+              </DriverView>
+              {copy}
             </div>
-            <p lang="lo" className={styles.lao}>
-              {request} <strong lang="en">{identity.name.value}</strong> {please}
-            </p>
-            <address className={styles.address}>
-              {addressLines().map((line) => <span key={line}>{line}</span>)}
-              <a href={`tel:${phone.value.e164}`}>{phone.value.display}</a>
-            </address>
+            <Destination />
             <div className={styles.actions} data-hides-launcher="">
-              <a href={mapsSearch} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.secondary}`}>
-                <HouseIcon name="location" />
-                Google Maps<span className="visually-hidden"> (opens in a new tab)</span>
-              </a>
+              <MapsLink />
               <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.secondary}`}>
                 <WhatsAppIcon />
                 WhatsApp<span className="visually-hidden"> the hostel (opens in a new tab)</span>
               </a>
             </div>
           </div>
-          <PhotoFrame
-            real
-            mat={false}
-            preload
-            photo={entrance}
-            drawing={entrance.drawing}
-            aspect={entrance.size.join(" / ")}
-            sizes="(min-width: 64rem) 28rem, (min-width: 48rem) 44vw, 90vw"
-            caption="Look for the wooden sign above our entrance."
-          />
+          {landmark}
         </div>
       </section>
 
@@ -101,7 +134,8 @@ export default function ArrivalPage() {
             <strong>Front door locked {door.from}–{door.until}.</strong> Knock on the glass door and the night guard will let you in.
           </p>
           {times.quietHours && <p>Quiet hours {times.quietHours.value}. Please keep your voice down.</p>}
-          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.secondary} ${styles.lateContact}`} data-hides-launcher="">
+            <WhatsAppIcon />
             Send your arrival time on WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
           </a>
         </section>

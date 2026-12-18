@@ -10,7 +10,7 @@ const [leftPillar, topBlock, middleBlock, bottomBlock, rightPillar] = MARK_PARTS
  * woven with grey diamonds, falling in soft folds from a pale pleated heading
  * on a steel rail. The two pillars rise, the three blocks between them settle
  * in, the name appears, and the two curtains gather to the sides and slide
- * away, as a guest opens their pod, to reveal the page: about 1.7 seconds in
+ * away, as a guest opens their pod, to reveal the page: about 1.2 seconds in
  * all.
  *
  * Shown only when the boot script (lib/theme.ts) marks <html class="splash">:
@@ -26,11 +26,11 @@ export function Splash() {
       <span className={styles.rail} />
       <div className={styles.stage}>
         <svg className={styles.mark} viewBox={MARK_VIEWBOX} focusable="false">
-          <path d={leftPillar} className={`${styles.part} ${styles.rise}`} style={{ animationDelay: "100ms" }} />
-          <path d={rightPillar} className={`${styles.part} ${styles.rise}`} style={{ animationDelay: "260ms" }} />
-          <path d={topBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "510ms" }} />
-          <path d={middleBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "640ms" }} />
-          <path d={bottomBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "770ms" }} />
+          <path d={leftPillar} className={`${styles.part} ${styles.rise}`} style={{ animationDelay: "0ms" }} />
+          <path d={rightPillar} className={`${styles.part} ${styles.rise}`} style={{ animationDelay: "55ms" }} />
+          <path d={topBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "120ms" }} />
+          <path d={middleBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "175ms" }} />
+          <path d={bottomBlock} className={`${styles.part} ${styles.drop}`} style={{ animationDelay: "225ms" }} />
         </svg>
         <p className={styles.name}>{identity.name.value}</p>
         <p className={styles.greeting} lang="lo">

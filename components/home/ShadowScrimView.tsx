@@ -37,13 +37,12 @@ export function ShadowScrimView() {
         />
       </div>
       <div>
-        <Eyebrow number={4}>Ask Shadow</Eyebrow>
+        <Eyebrow>Ask Shadow</Eyebrow>
         <h2 id="shadow-title" className={styles.heading}>
-          Questions at any hour? Ask Shadow.
+          What would you like to know?
         </h2>
         <p className={styles.lede}>
-          Shadow is the house’s AI concierge. He knows our rates, beds, breakfast, check-in and the way from the airport. He is an AI, so he can get things wrong: for anything important, the team is
-          a message away.
+          Ask our AI concierge any time. Check important details with the team.
         </p>
         <ul role="list" className={styles.questions}>
           {questions.map((question) => (

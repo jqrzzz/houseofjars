@@ -214,7 +214,7 @@
     --page: var(--night);
     --surface: var(--night-raised);
     --text: var(--rice);
-    --text-soft: #c9b8a6; /* 8.4:1 on night-raised */
+    --text-soft: #d9caba; /* 10:1 on night-raised */
     --accent-text: var(--jar-orange); /* 5.7:1 on night, 5.2:1 on night-raised */
     --rule: rgb(251 246 238 / 0.13);
     --rule-strong: rgb(251 246 238 / 0.28);
@@ -228,7 +228,7 @@
     --jar-2: #74644f;
     --jar-3: #5e503f;
     --placeholder: var(--night-raised);
-    --placeholder-ink: #c9b8a6;
+    --placeholder-ink: #d9caba;
     --focus: var(--lamplight);
     --danger: #ff8a7a;
     --shadow-soft: 0 1px 0 rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(0 0 0 / 0.7);
@@ -264,7 +264,7 @@
   --page: var(--night);
   --surface: var(--night-raised);
   --text: var(--rice);
-  --text-soft: #c9b8a6; /* 8.4:1 on night-raised */
+  --text-soft: #d9caba; /* 10:1 on night-raised */
   --accent-text: var(--jar-orange); /* 5.7:1 on night, 5.2:1 on night-raised */
   --rule: rgb(251 246 238 / 0.13);
   --rule-strong: rgb(251 246 238 / 0.28);
@@ -278,7 +278,7 @@
   --jar-2: #74644f;
   --jar-3: #5e503f;
   --placeholder: var(--night-raised);
-  --placeholder-ink: #c9b8a6;
+  --placeholder-ink: #d9caba;
   --focus: var(--lamplight);
   --danger: #ff8a7a;
   --shadow-soft: 0 1px 0 rgb(0 0 0 / 0.4), 0 10px 24px -12px rgb(0 0 0 / 0.7);
@@ -508,6 +508,14 @@ strong {
   font-weight: 650;
 }
 
+/* Keep labels and supporting copy legible when reading on a phone. */
+@media (max-width: 47.99rem) {
+  :root {
+    --step--2: 0.8125rem;
+    --step--1: 0.9375rem;
+  }
+}
+
 /* Utilities */
 .container {
   width: 100%;
@@ -564,7 +572,7 @@ strong {
 }
 
 ::view-transition-group(*) {
-  animation-duration: 480ms;
+  animation-duration: 300ms;
   animation-timing-function: var(--ease-out);
 }
 
@@ -583,7 +591,7 @@ strong {
 
 /* Switching Day and Evening: the whole page, header included, cross-fades (theme-store.ts). */
 :root[data-theme-fade]::view-transition-group(*) {
-  animation-duration: 720ms;
+  animation-duration: 380ms;
 }
 
 :root[data-theme-fade]::view-transition-old(site-header) {
@@ -732,45 +740,45 @@ strong {
 @keyframes page-drop-out {
   to {
     opacity: 0;
-    transform: translateY(0.75rem);
+    transform: translateY(0.25rem);
   }
 }
 
 @keyframes page-lower-in {
   from {
     opacity: 0;
-    transform: translateY(-1.25rem);
+    transform: translateY(-0.4rem);
   }
 }
 
 @keyframes page-rise-out {
   to {
     opacity: 0;
-    transform: translateY(-0.75rem);
+    transform: translateY(-0.25rem);
   }
 }
 
 @keyframes page-lift-in {
   from {
     opacity: 0;
-    transform: translateY(1.25rem);
+    transform: translateY(0.4rem);
   }
 }
 
 ::view-transition-old(.page-forward) {
-  animation: 340ms var(--ease-out) both page-drop-out;
+  animation: 180ms var(--ease-out) both page-drop-out;
 }
 
 ::view-transition-new(.page-forward) {
-  animation: 640ms var(--ease-out) both page-lower-in;
+  animation: 300ms var(--ease-out) both page-lower-in;
 }
 
 ::view-transition-old(.page-back) {
-  animation: 340ms var(--ease-out) both page-rise-out;
+  animation: 180ms var(--ease-out) both page-rise-out;
 }
 
 ::view-transition-new(.page-back) {
-  animation: 640ms var(--ease-out) both page-lift-in;
+  animation: 300ms var(--ease-out) both page-lift-in;
 }
 
 @media (prefers-reduced-motion: reduce) {

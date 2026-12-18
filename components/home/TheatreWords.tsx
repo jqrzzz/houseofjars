@@ -53,7 +53,7 @@ export function TheatreWords({
       <div id="theatre-words" className={styles.steps}>
         <div className={styles.act} data-act="a">
           <div className={styles.body}>
-            <Eyebrow number={1} morph="the-house">
+            <Eyebrow morph="the-house">
               The house
             </Eyebrow>
             <h2 id="house-title" className={styles.heading}>

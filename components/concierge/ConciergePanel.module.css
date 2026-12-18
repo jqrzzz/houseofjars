@@ -4,7 +4,8 @@
   flex-direction: column;
   width: 100%;
   max-width: 100%;
-  height: 100dvh;
+  top: var(--chat-top, 0px);
+  height: var(--chat-height, 100dvh);
   max-height: 100dvh;
   margin: 0;
   padding: 0;
@@ -82,7 +83,8 @@
   .panel {
     inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
     width: 25.5rem;
-    height: min(41rem, calc(100dvh - 2rem));
+    height: min(41rem, calc(var(--chat-height, 100dvh) - 2rem));
+    bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 100dvh - var(--chat-height, 100dvh) - var(--chat-top, 0px));
     border: 1px solid var(--glass-edge);
     border-radius: var(--radius-l);
     background: var(--glass-panel);
@@ -119,8 +121,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-s);
-  padding: var(--space-s) var(--space-s) var(--space-s) var(--space-m);
-  padding-top: max(var(--space-s), env(safe-area-inset-top));
+  padding: var(--space-xs) var(--space-s) var(--space-xs) var(--space-m);
+  padding-top: max(var(--space-xs), env(safe-area-inset-top));
   background: var(--deep);
   color: var(--deep-text);
 }
@@ -147,7 +149,8 @@
 }
 
 .subtitle {
-  font-size: var(--step--1);
+  font-size: 0.875rem;
+  line-height: 1.3;
   color: var(--deep-text-soft);
 }
 
@@ -188,13 +191,14 @@
   border-bottom: 1px solid var(--rule);
   background: var(--surface);
   color: var(--text-soft);
-  font-size: var(--step--1);
-  line-height: 1.45;
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
 .log {
   display: flex;
   flex: 1;
+  min-height: 0;
   flex-direction: column;
   gap: var(--space-s);
   padding: var(--space-m);
@@ -202,12 +206,12 @@
   overscroll-behavior: contain;
 }
 
-/* Square slips of paper, like the rest of the chrome: the arch is the only curve. */
+/* Opposite folded corners distinguish Shadow’s messages from the guest’s. */
 .bubble {
-  max-width: 88%;
+  max-width: 92%;
   padding: 0.65rem 0.9rem;
-  border-radius: var(--radius-s);
-  font-size: var(--step-0);
+  border-radius: 0.85rem;
+  font-size: 1rem;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -216,12 +220,14 @@
 /* Shadow's slips carry the paper's card edge (a lamplight rim by Evening). */
 .shadow {
   align-self: flex-start;
+  border-start-start-radius: var(--radius-s);
   background: var(--surface);
   box-shadow: var(--edge-x) var(--edge-y) 0 var(--paper-edge);
 }
 
 .user {
   align-self: flex-end;
+  border-start-end-radius: var(--radius-s);
   background: color-mix(in srgb, var(--jar-orange) 24%, var(--page));
 }
 
@@ -234,43 +240,97 @@
 
 /* While he writes: his clipboard, a pencil at work, and the word. */
 .writing {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.5rem;
   color: var(--text-soft);
   font-size: var(--step--1);
 }
 
-/* Before the first question: Shadow himself, whole, before his lamplight (ShadowMascot). */
+.writing svg {
+  width: 2rem;
+}
+
+/* On tall phones the greeting enjoys the spare room, keeping the questions
+   within thumb reach. On short screens the entire welcome can scroll. */
 .welcome {
-  --mascot-height: 6.5rem;
-  align-self: center;
-  margin: var(--space-xs) 0 var(--space-2xs);
+  margin: auto;
+  max-width: 17ch;
+  text-align: center;
+  text-wrap: balance;
+  white-space: pre-line;
+  font-size: clamp(1.5rem, 4vw, 1.875rem);
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.welcome::first-line {
+  color: var(--accent-text);
+  font-size: var(--step-1);
+  line-height: 2.1;
 }
 
 .starters {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: var(--space-xs);
-  margin: var(--space-xs) 0 0;
+}
+
+.starter,
+.replyActions a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.875rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 550;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+  transition: border-color var(--dur-hover) ease, background-color var(--dur-hover) ease;
 }
 
 .starter {
-  min-height: 2.75rem;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: var(--radius-s);
-  background: transparent;
-  color: var(--text);
-  font-size: var(--step--1);
-  font-weight: 550;
-  text-align: left;
-  transition: border-color 260ms ease, background-color 260ms ease;
+  width: 100%;
+  justify-content: space-between;
 }
 
-.starter:hover {
+.starter svg,
+.replyActions svg {
+  color: var(--accent-text);
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+.starter:is(:hover, :focus-visible),
+.replyActions a:is(:hover, :focus-visible) {
   border-color: var(--accent-text);
-  background: var(--surface);
+  background: var(--paper-near);
+}
+
+.replyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(:root:not([data-motion="still"])) .bubble {
+    animation: reply-in var(--dur-hover) var(--ease-out);
+  }
+}
+
+@keyframes reply-in {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
 }
 
 /* A card in the conversation: a draft for the team, or free beds Shadow looked up. */
@@ -395,8 +455,6 @@
   cursor: not-allowed;
 }
 
-
-
 .contacts {
   padding: 0 var(--space-2xs);
 }
@@ -415,7 +473,7 @@
   flex: 1;
   min-width: 0;
   min-height: 2.75rem;
-  max-height: 8.5rem;
+  max-height: clamp(2.75rem, calc(var(--chat-height, 100dvh) / 5), 8.5rem);
   padding: 0.6rem 0.9rem;
   border: 1px solid var(--field-border);
   border-radius: var(--radius-s);
@@ -429,7 +487,7 @@
 
 .input::placeholder {
   color: var(--text-soft);
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .input:focus-visible {
@@ -464,5 +522,20 @@
 @media (min-width: 48rem) {
   .composer {
     background: transparent;
+  }
+}
+
+/* In landscape, keep the suggestions and message box within easy reach. */
+@media (max-height: 32rem) {
+  .welcome {
+    font-size: var(--step-0);
+    max-width: none;
+    white-space: normal;
+  }
+
+  .welcome::first-line {
+    font-size: inherit;
+    color: inherit;
+    line-height: 1.3;
   }
 }

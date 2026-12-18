@@ -1,6 +1,6 @@
 import { Section } from "@/components/ui/Section";
-import { staff, times } from "@/content/stay";
-import { joinList, lowerFirst } from "@/content/text";
+import { breakfast, staff, times } from "@/content/stay";
+import { lowerFirst } from "@/content/text";
 import { pages } from "@/lib/site";
 import { StandardsView, type StandardRow } from "./StandardsView";
 
@@ -8,14 +8,19 @@ export const standardRows: readonly StandardRow[] = [
   {
     term: "Check-in",
     value: `${times.checkIn.value} to ${times.checkInUntil.value}`,
-    note: `Early check-in: ${lowerFirst(times.earlyCheckIn.value)}.`,
+    note: `Early check-in is possible ${lowerFirst(times.earlyCheckIn.value)}.`,
   },
   {
     term: "Check-out",
     value: `${times.checkOutFrom.value} to ${times.checkOut.value}`,
     note: "Leaving earlier? Tell reception at check-in so we can arrange your deposit refund.",
   },
-  { term: "Reception", value: staff.hours.value.summary, note: `We speak ${joinList(staff.languages.value)}. Book before ${times.checkInUntil.value} for late check-in with JUU, our night guard.` },
+  { term: "Breakfast", value: breakfast.hours.value, note: "Included in your stay, downstairs in the café." },
+  {
+    term: "Late arrival",
+    value: staff.hours.value.summary,
+    note: `Book before ${times.checkInUntil.value} and tell reception if you’ll be late. JUU, our night guard, can help you check in.`,
+  },
   {
     term: "Bathrooms",
     value: `Looked over ${staff.housekeepingRound.value}`,
@@ -32,7 +37,7 @@ export const standardRows: readonly StandardRow[] = [
 ];
 
 /**
- * ② Small things, done well (docs/DESIGN.md §5.1), on the deep band: the
+ * ① Your stay (docs/DESIGN.md §5.1), on the deep band: the
  * house's standards as a ledger, each row ticked off in running stitches as
  * it comes into view. The bathrooms' row stamps the team's hourly round,
  * which the house has confirmed; what guests say about the bathrooms is

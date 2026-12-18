@@ -15,7 +15,10 @@ describe("the direct booking ticket", () => {
     expect(html.indexOf("Estimated US$")).toBeLessThan(html.indexOf("<details"));
     expect(html).toContain("1 guest · 2 nights · Breakfast included");
     expect(html).toContain(`Separate refundable deposit of ${policies.deposit.value.amount} per guest`);
-    expect(html).toContain("Arrival time and lower pod request");
+    expect(html).toContain("Arrival time &amp; pod preferences");
+    expect(html).toContain("Ask about availability on WhatsApp");
+    expect(html).toContain("Your bed is booked once reception confirms.");
+    expect(html.indexOf("</details>")).toBeLessThan(html.indexOf('data-booking-action="whatsapp"'));
     expect(html.match(/data-booking-action=/g)).toHaveLength(2);
     expect(html).toMatch(/href="https:\/\/wa.me\/0\?text=[^"]+" data-booking-action="whatsapp"/);
     expect(html).toMatch(/href="mailto:desk@example.com\?subject=[^"]+" data-booking-action="email"/);

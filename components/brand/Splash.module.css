@@ -12,7 +12,7 @@
   overflow: hidden;
   pointer-events: none;
   /* Gone for good once the curtains are open. */
-  animation: gone 1150ms linear 1600ms forwards;
+  animation: gone 600ms linear 620ms forwards;
 }
 
 /*
@@ -65,11 +65,11 @@
 }
 
 :global(html.splash) .curtain[data-side="left"] {
-  animation: open-left 1100ms cubic-bezier(0.65, 0, 0.35, 1) 1600ms forwards;
+  animation: open-left 560ms cubic-bezier(0.65, 0, 0.35, 1) 620ms forwards;
 }
 
 :global(html.splash) .curtain[data-side="right"] {
-  animation: open-right 1100ms cubic-bezier(0.65, 0, 0.35, 1) 1600ms forwards;
+  animation: open-right 560ms cubic-bezier(0.65, 0, 0.35, 1) 620ms forwards;
 }
 
 /* The steel rail the curtains run on, across the top. */
@@ -91,7 +91,7 @@
 }
 
 :global(html.splash) .stage {
-  animation: settle 1120ms cubic-bezier(0.65, 0, 0.35, 1) 1600ms forwards;
+  animation: settle 580ms cubic-bezier(0.65, 0, 0.35, 1) 620ms forwards;
 }
 
 .mark {
@@ -105,7 +105,7 @@
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
-  animation: 830ms var(--ease-out) both;
+  animation: 350ms var(--ease-out) both;
 }
 
 .rise {
@@ -123,7 +123,7 @@
   letter-spacing: -0.01em;
   color: var(--on-teak);
   opacity: 0;
-  animation: appear 900ms var(--ease-out) 900ms both;
+  animation: appear 330ms var(--ease-out) 240ms both;
 }
 
 .greeting {
@@ -133,7 +133,7 @@
   font-weight: 600;
   color: var(--lamplight);
   opacity: 0;
-  animation: appear 900ms var(--ease-out) 1090ms both;
+  animation: appear 330ms var(--ease-out) 300ms both;
 }
 
 @keyframes rise {

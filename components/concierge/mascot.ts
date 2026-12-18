@@ -16,7 +16,7 @@ export const shadowDock = {
 
 /**
  * The same Shadow, whole, larger: 120px tall (`src`) and twice that for sharp
- * screens (`src2x`), for the chat window's welcome, the 404 and the game's
+ * screens (`src2x`), for the 404 and the game's
  * nudge. Cut by scripts/export-mascot.mjs --figure; under 14 kB together.
  */
 export const shadowFigure = {

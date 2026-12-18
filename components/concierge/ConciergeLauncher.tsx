@@ -197,6 +197,8 @@ export function ConciergeLauncher() {
             Ask Shadow
           </span>
         </button>
+        {/* Native #top also works without script. The dock hides it with the other controls. */}
+        <a href="#top" className={styles.backTop} aria-label="Back to top" title="Back to top">↑</a>
         {pathname === "/book" ? null : (
           <Link href="/book" className={`${buttons.button} ${buttons.primary} ${buttons.small} ${styles.book}`}>
             Book direct

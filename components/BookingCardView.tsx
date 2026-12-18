@@ -97,7 +97,7 @@ export function BookingCardView({ online, directPrice, pricing, morning: [lead, 
                         Book direct with the house.
                       </h2>
                       <p className={styles.text}>
-                        {directPrice} Send your dates by WhatsApp or email. Your bed is booked once our team confirms.
+                        {directPrice}
                       </p>
                       {morning}
                       <DirectRequest whatsapp={whatsapp} email={email} pricing={pricing} />

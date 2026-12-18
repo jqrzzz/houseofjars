@@ -35,10 +35,11 @@ import { uuid } from "@/lib/uuid";
 import { ContactDetails } from "../contact/ContactDetails";
 import { ShadowMascot } from "../shadow/ShadowMascot";
 import { ShadowWriting } from "../shadow/ShadowWriting";
-import { CloseIcon, RestartIcon, SendIcon } from "../ui/icons";
+import { ArrowIcon, CloseIcon, RestartIcon, SendIcon } from "../ui/icons";
 import { AvailabilityCard } from "./AvailabilityCard";
 import styles from "./ConciergePanel.module.css";
 import { DraftCard } from "./DraftCard";
+import { ReplyActions } from "./ReplyActions";
 
 export interface ConciergePanelProps {
   open: boolean;
@@ -90,7 +91,7 @@ async function readEvents(body: ReadableStream<Uint8Array>, onEvent: (event: Con
 }
 
 export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) {
-  const starters = starterQuestions(usePathname());
+  const starters = starterQuestions(usePathname() ?? "/");
   const [state, dispatch] = useReducer(chatReducer, null, () => loadChat() ?? newChat(uuid()));
   const [draft, setDraft] = useState({ text: "", prefillId: -1 });
   const [pending, setPending] = useState(false);
@@ -115,10 +116,31 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
-  // Put the cursor at the end of the message box whenever the window opens or a question is pre-filled.
+  // On mobile the keyboard can cover part of 100dvh. Keep the composer just
+  // above it, including when the browser pans the page to focus the input.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    const dialog = dialogRef.current;
+    if (!open || !viewport || !dialog) return;
+    const fit = () => {
+      if (viewport.scale !== 1) return;
+      dialog.style.setProperty("--chat-height", `${viewport.height}px`);
+      dialog.style.setProperty("--chat-top", `${viewport.offsetTop}px`);
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    viewport.addEventListener("scroll", fit);
+    return () => {
+      viewport.removeEventListener("resize", fit);
+      viewport.removeEventListener("scroll", fit);
+    };
+  }, [open]);
+
+  // Leave the phone keyboard tucked away while the guest chooses a question.
+  // Desktop and prefilled questions still put the cursor at the end.
   useEffect(() => {
     const input = inputRef.current;
-    if (!open || !input) return;
+    if (!open || !input || (!input.value && window.matchMedia("(pointer: coarse)").matches)) return;
     input.focus();
     input.setSelectionRange(input.value.length, input.value.length);
   }, [open, draft.prefillId]);
@@ -129,12 +151,11 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
     if (!streaming) saveChat(state);
   }, [state, streaming]);
 
-  // The newest message in view; before the first question, the top, where Shadow welcomes the guest. (The window
-  // can open in the same moment it first loads, laid out already, and a short screen would hide him.)
+  // Show the newest message, or the welcome on a fresh conversation.
   useEffect(() => {
     const log = logRef.current;
     if (log) log.scrollTop = state.messages.length > 0 || closed ? log.scrollHeight : 0;
-  }, [state, closed]);
+  }, [state, closed, open]);
 
   const send = useCallback(
     async (text: string) => {
@@ -199,7 +220,8 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
   }
 
   const lastReply = state.messages.findLast((message) => message.role === "assistant" && message.state !== "streaming");
-  const showStarters = state.messages.length === 0;
+  const showStarters = state.messages.length === 0 && !state.draft && !closed;
+  const latest = state.messages.at(-1);
 
   return (
     <dialog
@@ -215,7 +237,7 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
           <h2 id={titleId} className={styles.title}>
             Shadow
           </h2>
-          <p className={styles.subtitle}>AI concierge at House of Jars</p>
+          <p className={styles.subtitle}>House of Jars AI concierge</p>
         </div>
         <button
           type="button"
@@ -233,20 +255,21 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
       </header>
 
       <p id={noteId} className={styles.disclaimer}>
-        Shadow is an AI and can make mistakes. For anything important,{" "}
+        AI can make mistakes.{" "}
         <Link href={`${pages.book.path}#contact`} onClick={onClose}>
-          contact the team
+          Contact the team
         </Link>
         .
       </p>
 
-      <div ref={logRef} className={styles.log}>
-        {showStarters ? <ShadowMascot className={styles.welcome} /> : null}
-        <Bubble role="assistant">{shadowLines.greeting}</Bubble>
+      <div ref={logRef} className={styles.log} tabIndex={-1}>
+        {showStarters ? <p className={styles.welcome}>{shadowLines.greeting}</p> : null}
 
         {state.messages.map((message, index) => (
           <Message key={index} message={message} onNavigate={onClose} />
         ))}
+
+        {!closed && !state.draft && latest ? <ReplyActions message={latest} onNavigate={onClose} /> : null}
 
         {showStarters ? (
           <ul role="list" className={styles.starters} aria-label="Example questions">
@@ -256,12 +279,14 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
                   type="button"
                   className={styles.starter}
                   onClick={() => {
-                    // The questions go once one is sent: focus moves to the message box first, so it stays in the window.
-                    inputRef.current?.focus();
+                    // This button disappears on send. On a phone, let guests read the reply without a keyboard.
+                    if (window.matchMedia("(pointer: coarse)").matches) logRef.current?.focus({ preventScroll: true });
+                    else inputRef.current?.focus();
                     void send(question);
                   }}
                 >
                   {question}
+                  <ArrowIcon />
                 </button>
               </li>
             ))}
@@ -342,7 +367,7 @@ function Message({ message, onNavigate }: { message: ChatMessage; onNavigate: ()
       <Bubble role="assistant">
         <span className={styles.writing}>
           <ShadowWriting />
-          <span aria-hidden="true">Writing…</span>
+          <span aria-hidden="true">Thinking…</span>
         </span>
         <span className="visually-hidden">Shadow is writing</span>
       </Bubble>

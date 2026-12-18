@@ -37,8 +37,7 @@ export interface ChatState {
 }
 
 export const shadowLines = {
-  greeting:
-    "Sabaidee! I’m Shadow, the house’s AI concierge. Ask me about rates, beds, breakfast, check-in or getting here.",
+  greeting: "Sabaidee!\nHow can I help with your stay?",
   refusal: "I’m sorry, that’s one I can’t help with. The team can: their WhatsApp and email are below.",
   busy: "I’m looking after a lot of guests at once. Please try again in a moment.",
   slowDown: "That’s a lot of questions in a short time. Please wait a minute, then ask again.",

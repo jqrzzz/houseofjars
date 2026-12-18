@@ -1,10 +1,10 @@
 import { BookingCard } from "@/components/BookingCard";
+import { Drawing } from "@/components/art/Drawing";
 import { WovenBand } from "@/components/brand/WovenBand";
 import { Hero } from "@/components/home/Hero";
 import { HousePhotos } from "@/components/home/HousePhotos";
 import { HouseTheatre } from "@/components/home/HouseTheatre";
 import { Neighbourhood } from "@/components/home/Neighbourhood";
-import { RatingTags } from "@/components/home/RatingTags";
 import { RoomNiches } from "@/components/home/RoomNiches";
 import { ShadowScrim } from "@/components/home/ShadowScrim";
 import { Standards } from "@/components/home/Standards";
@@ -18,40 +18,32 @@ import styles from "./home.module.css";
 
 export const metadata = pageMetadata(pages.home);
 
-/*
- * The home page (docs/DESIGN.md §5.1): the hero under its lamps; the woven
- * band; three photos; the booking and review sites; ① the house as a
- * paper theatre, then its rooms; ② the standards; ③ the ratings on their
- * thread, then guests in their own words; the team; ④ Ask Shadow at his scrim; ⑤ the
- * neighbourhood; the booking card.
- *
- * The quieter sections hand their words, read from content/ on the server,
- * to small views drawn on the client side of the boundary (components/home/
- * *View.tsx): the page is still rendered on the server, every word in its
- * HTML, but carries each section's markup once rather than twice (the HTML
- * and the React payload), which keeps the page within its 150 kB.
- */
 export default function HomePage() {
   return (
     <>
       <Hero />
-      {/* The house's curtains, woven in under the hero. */}
       <WovenBand pattern="diamond" weave />
       <HousePhotos />
-      {/* The booking and review sites, each badge a link to book or read the reviews there. */}
-      <section aria-label="Booking and review sites" className={`container ${styles.sites}`}>
+      <section aria-label="Booking and review sites" id="ratings-title" className={`container ${styles.sites}`}>
         <RatingStrip />
       </section>
-      <div className={styles.house}>
+      <Testimonials />
+      <Standards />
+      {/* Native disclosure keeps the full illustrated walk and deep links available without scripting. */}
+      <details className={styles.house}>
+        <summary className="container">
+          <span className={styles.preview}><Drawing name="house" /></span>
+          <span>
+            <strong>Explore the house</strong>
+            <span>Take an illustrated walk from the front desk to your pod.</span>
+          </span>
+        </summary>
         <HouseTheatre />
         <RoomNiches />
-      </div>
-      <Standards />
-      <RatingTags />
-      <Testimonials />
-      <Team />
-      <ShadowScrim />
+        <Team />
+      </details>
       <Neighbourhood />
+      <ShadowScrim />
       <BookingCard />
       <PageJsonLd path={pages.home.path} />
     </>

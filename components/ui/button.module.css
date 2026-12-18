@@ -169,3 +169,13 @@
   background-position-x: left;
   background-size: 100% 1px;
 }
+
+@media (max-width: 47.99rem) {
+  .button {
+    padding-inline: 1rem;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+}

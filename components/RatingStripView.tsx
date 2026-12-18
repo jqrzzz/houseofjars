@@ -29,7 +29,7 @@ export interface SiteBadge {
  */
 export function RatingStripView({ sites, asOf, className }: { sites: readonly SiteBadge[]; asOf: string; className?: string }) {
   return (
-    <div className={className ? `${styles.strip} ${className}` : styles.strip}>
+    <div className={className ? `${styles.strip} ${className}` : styles.strip} data-compact={sites.length > 2 ? "" : undefined}>
       <ul role="list">
         {sites.map((site) => (
           <li key={site.platform}>
@@ -52,7 +52,8 @@ export function RatingStripView({ sites, asOf, className }: { sites: readonly Si
                 <span>{site.context}</span>
               </span>
               <span>
-                {site.action}
+                <span>{site.action}</span>
+                {sites.length > 2 && <span aria-hidden="true" className={styles.shortAction}>Reviews</span>}
                 <ExternalIcon />
               </span>
               <span className="visually-hidden"> (opens in a new tab)</span>

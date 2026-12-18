@@ -2,23 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { primaryNav } from "@/lib/site";
+import styles from "./SiteHeader.module.css";
 
-export function NavLinks({ className, linkClassName }: { className?: string; linkClassName?: string }) {
+interface NavProps {
+  items: readonly { path: string; nav: string }[];
+  label?: string;
+}
+
+export function NavLinks({ items, label }: NavProps) {
   const pathname = usePathname();
   return (
-    <ul role="list" className={className}>
-      {primaryNav.map((page) => (
-        <li key={page.path}>
-          <Link
-            href={page.path}
-            className={linkClassName}
-            aria-current={pathname === page.path ? "page" : undefined}
-          >
-            {page.nav}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      {label && <p className={styles.group} aria-hidden="true">{label}</p>}
+      <ul role="list" className={label ? styles.mobileLinks : styles.links} aria-label={label}>
+        {items.map(({ path, nav }) => (
+          <li key={path}>
+            <Link href={path} className={label ? styles.mobileLink : styles.link} aria-current={pathname === path ? "page" : undefined}>
+              {nav}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

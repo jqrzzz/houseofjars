@@ -1,10 +1,63 @@
-/* The rating strip, between the woven band and the house. */
 .sites {
-  padding-block: var(--space-l) 0;
+  padding-block: var(--space-l) var(--space-xl);
 }
 
-/* ① The house: the theatre, then its rooms, on the page's paper. */
 .house {
-  padding-top: var(--space-3xl);
   background: var(--page);
+}
+
+.house > summary {
+  display: grid;
+  grid-template-columns: clamp(5rem, 23vw, 14rem) minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: clamp(0.625rem, 3vw, 2rem);
+  padding-block: var(--space-xl);
+  list-style: none;
+  cursor: pointer;
+  line-height: 1.4;
+  color: var(--text-soft);
+  font-size: var(--step--1);
+}
+
+.house > summary::-webkit-details-marker {
+  display: none;
+}
+
+.house > summary strong {
+  display: block;
+  font: var(--display-weight) var(--step-3)/1.12 var(--font-display-stack);
+  letter-spacing: -0.02em;
+  margin-bottom: var(--space-xs);
+  color: var(--text);
+}
+
+.preview img {
+  width: 100%;
+  height: auto;
+}
+
+.house > summary::after {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--rule-strong);
+  color: var(--accent-text);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.house > summary:is(:hover, :focus-visible)::after {
+  border-color: currentColor;
+}
+
+.house[open] > summary::after {
+  content: "−";
+}
+
+@media (min-width: 48rem) {
+  .house > summary {
+    font-size: var(--step-1);
+  }
 }

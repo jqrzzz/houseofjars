@@ -26,14 +26,14 @@ export function StandardsView({ rows, rules }: { rows: readonly StandardRow[]; r
   return (
     <div className={`container ${styles.split}`}>
       <div className={styles.intro}>
-        <Eyebrow number={2} morph="house-rules">
-          How we run the house
+        <Eyebrow morph="house-rules">
+          Your stay
         </Eyebrow>
         <h2 id="standards-title" className={styles.heading}>
-          Small things, done well, every day.
+          Good to know before you arrive
         </h2>
         <p className={styles.lede}>
-          We check the bathrooms throughout the day and keep the dorms quiet at night. If you’re arriving late, let us know before you travel.
+          Sleep in a curtained pod in an air-conditioned mixed dorm. You’ll have your own locker and a reading light.
         </p>
         <Link href={rules} className={buttons.textLink} transitionTypes={["nav-forward"]}>
           <span>Read the house rules</span>

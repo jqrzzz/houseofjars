@@ -31,7 +31,7 @@ export function TestimonialsView({ quotes, replies }: { quotes: readonly QuoteCa
           <h2 id="testimonials-title" className={styles.heading}>
             In guests’ own words
           </h2>
-          <ul role="list" className={styles.quotes}>
+          <ul role="list" aria-labelledby="testimonials-title" className={styles.quotes}>
             {quotes.map((q) => (
               <li key={q.who}>
                 <figure>
@@ -62,10 +62,8 @@ export function TestimonialsView({ quotes, replies }: { quotes: readonly QuoteCa
         </>
       ) : null}
       {replies.length > 0 ? (
-        <>
-          <h3 className={quotes.length > 0 ? styles.subheading : styles.heading} id={quotes.length > 0 ? undefined : "testimonials-title"}>
-            What a few guests wish were different
-          </h3>
+        <details className={styles.disclosure}>
+          <summary id={quotes.length > 0 ? undefined : "testimonials-title"}>What a few guests wish were different</summary>
           <ul role="list" className={styles.replies}>
             {replies.map((r) => (
               <li key={r.said}>
@@ -77,7 +75,7 @@ export function TestimonialsView({ quotes, replies }: { quotes: readonly QuoteCa
               </li>
             ))}
           </ul>
-        </>
+        </details>
       ) : null}
     </div>
   );
