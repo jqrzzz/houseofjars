@@ -5,6 +5,7 @@ import type { Tally } from "../stats/lines";
 import { asksNotToBeCounted } from "../stats/visitor";
 import { availabilityChecker, type CheckAvailability } from "./availability";
 import { worstCaseCost, type SpendBudget } from "./budget";
+import type { shadowAccount } from "./account";
 import { houseAnswer } from "./house-answer";
 import { trustedHistory } from "./history";
 import { bookingPriceLine } from "./guard";
@@ -17,6 +18,7 @@ import { buildParams, classifyError, describeFailure, runConcierge, type StreamM
 import type { Signer } from "./signing";
 
 export interface ConciergeHandlerDeps {
+  readonly account?: ReturnType<typeof shadowAccount>;
   /** Returns a streaming function, or null when ANTHROPIC_API_KEY is not set. */
   readonly streamer: () => StreamMessages | null;
   /** Signs Shadow's replies; null when ANTHROPIC_API_KEY is not set. */
@@ -68,13 +70,15 @@ export function createConciergeHandler(deps: ConciergeHandlerDeps) {
       return json({ error: "rate_limited" }, 429, { "retry-after": String(decision.retryAfterSeconds) });
     }
 
-    if (!stream || !signer) {
+    if (deps.account || !stream || !signer) {
       if (!deps.conversations.take(sessionId).allowed) return json({ error: "conversation_limit" }, 429);
       const tally = asksNotToBeCounted(request.headers) ? undefined : deps.tally?.();
       if (parsed.data.messages.length === 1) tally?.add("chat");
       tally?.add("question");
-      const text = houseAnswer(parsed.data.messages.at(-1)!.content, deps.siteUrl, deps.onlineBooking?.() ?? false);
-      return new Response(encodeEvent({ type: "text", text }) + encodeEvent({ type: "done" }), {
+      const reply = await deps.account?.(parsed.data, request.signal);
+      if (reply?.checked) tally?.add("check");
+      const text = reply?.text ?? houseAnswer(parsed.data.messages.at(-1)!.content, deps.siteUrl, deps.onlineBooking?.() ?? false);
+      return new Response(encodeEvent({ type: "text", text }) + encodeEvent({ type: "done", sig: reply?.sig }), {
         headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
       });
     }

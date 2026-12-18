@@ -1,3 +1,4 @@
+import { shadowAccount } from "@/lib/concierge/account";
 import { sharedAvailabilityCache } from "@/lib/booking/cache";
 import { onlineBookingConfigured } from "@/lib/booking/config";
 import { sharedLookupLimiters } from "@/lib/booking/limits";
@@ -22,6 +23,7 @@ const conversations = createRateLimiter({ capacity: MAX_CONVERSATION_TURNS, refi
 const budget = createDailyBudget({ limit: dailyTokenBudget() });
 
 export const POST = createConciergeHandler({
+  account: shadowAccount(),
   streamer: () => anthropicStreamer(),
   signer: () => conciergeSigner(),
   limiter,
