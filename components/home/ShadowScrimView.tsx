@@ -42,8 +42,7 @@ export function ShadowScrimView() {
           Questions at any hour? Ask Shadow.
         </h2>
         <p className={styles.lede}>
-          Shadow is the house’s AI concierge. He knows the beds, the breakfast, check-in and the way from the airport, and
-          he can pass a message to the team. He is an AI, so he can get things wrong: for anything important, the team is
+          Shadow is the house’s AI concierge. He knows our rates, beds, breakfast, check-in and the way from the airport. He is an AI, so he can get things wrong: for anything important, the team is
           a message away.
         </p>
         <ul role="list" className={styles.questions}>

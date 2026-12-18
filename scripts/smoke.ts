@@ -21,7 +21,7 @@
  * file, the security headers, and that the API routes refuse cross-site
  * posts. Then it opens Shadow's window, checks that a /book link fills in the
  * dates and guests, and tries the booking form. Without API keys Shadow must
- * fall back to the team's contact details, and /book must offer booking
+ * answer from the guest FAQ, and /book must offer booking
  * direct (the stay written out for WhatsApp and email), those contact
  * details and the booking sites, and no form that could never send. Against the fake Shadow
  * Check-in it walks online booking on a phone and a desktop (dates by
@@ -347,9 +347,6 @@ async function concierge(browser: Browser, viewport: Viewport, scheme: Scheme) {
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${outDir}/concierge-${viewport.width}-${scheme}.png` });
 
-  // Send it. Without ANTHROPIC_API_KEY, Shadow says he is offline and shows the team's details.
-  const concierge = await page.request.post(`${base}/api/concierge`, { data: {} });
-  const configured = concierge.status() !== 503;
   await dialog.getByRole("button", { name: "Send" }).click();
   // The status line says Shadow is writing, then announces his reply.
   await page.waitForFunction(
@@ -360,15 +357,12 @@ async function concierge(browser: Browser, viewport: Viewport, scheme: Scheme) {
     undefined,
     { timeout: 60_000 },
   );
-  if (!configured) {
-    await dialog.getByText("Open WhatsApp").waitFor({ state: "visible" });
-    await page.screenshot({ path: `${outDir}/concierge-offline-${viewport.width}-${scheme}.png` });
-  }
+  check(await input.isEnabled(), `${label}: chat closed after the breakfast question`);
+  await page.screenshot({ path: `${outDir}/concierge-reply-${viewport.width}-${scheme}.png` });
 
   await page.keyboard.press("Escape");
   await dialog.waitFor({ state: "hidden" });
-  const unexpected = errors.filter((error) => !(error.includes("503") && !configured));
-  check(unexpected.length === 0, `${label}: console errors: ${unexpected.join(" | ")}`);
+  check(errors.length === 0, `${label}: console errors: ${errors.join(" | ")}`);
   await context.close();
 }
 

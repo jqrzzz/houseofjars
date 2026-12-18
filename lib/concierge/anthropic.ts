@@ -5,7 +5,7 @@ let client: Anthropic | null = null;
 
 /**
  * The real Claude client, created on first use. Returns null without an
- * API key so the route can answer 503 instead of failing mid-stream.
+ * API key so the route can use the house FAQ instead of failing mid-stream.
  */
 export function anthropicStreamer(env: NodeJS.ProcessEnv = process.env): StreamMessages | null {
   if (!env.ANTHROPIC_API_KEY) return null;

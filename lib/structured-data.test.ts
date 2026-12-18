@@ -105,15 +105,10 @@ describe("the hostel", () => {
     });
   });
 
-  it("gives check-in and check-out times and round-the-clock opening hours from the content", () => {
+  it("gives check-in and check-out times without inventing reception hours from the content", () => {
     expect(hostel.checkinTime).toBe(`${times.checkIn.value}:00`);
     expect(hostel.checkoutTime).toBe(`${times.checkOut.value}:00`);
-    expect(hostel.openingHoursSpecification).toMatchObject({
-      dayOfWeek: expect.arrayContaining(["https://schema.org/Monday", "https://schema.org/Sunday"]),
-      opens: `${staff.hours.value.opens}:00`,
-      closes: `${staff.hours.value.closes}:00`,
-    });
-    expect((hostel.openingHoursSpecification as Node).dayOfWeek).toHaveLength(7);
+    expect(hostel.openingHoursSpecification).toBeUndefined();
   });
 
   it("names the team's languages with their codes", () => {

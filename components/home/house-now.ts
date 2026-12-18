@@ -1,4 +1,4 @@
-import { breakfast, staff, times } from "@/content/stay";
+import { breakfast, times } from "@/content/stay";
 import { VIENTIANE_UTC_OFFSET_MINUTES, type VtPhase } from "@/lib/theme";
 
 /**
@@ -14,11 +14,10 @@ export function houseNowLines(): Readonly<Record<VtPhase | "default", string>> {
   const until = times.checkInUntil.value;
   const quiet = times.quietHours?.value;
   const quietEnd = quiet?.split("–")[1];
-  const allNight = staff.hours.value.closes === "23:59";
   return {
     default: `Check-in ${checkIn}–${until}${quiet ? ` · quiet hours ${quiet}` : ""} (${zone}).`,
     quiet: quietEnd
-      ? `Quiet hours in Vientiane until ${quietEnd}.${allNight ? " The team is on site all night: message any time." : ""}`
+      ? `Quiet hours in Vientiane until ${quietEnd}.`
       : `Check-in opens at ${checkIn} (Vientiane time).`,
     morning: `Morning in Vientiane: breakfast ${breakfast.hours.value} in the café.`,
     day: `Check-in opens at ${checkIn} (Vientiane time).`,

@@ -5,6 +5,7 @@ import type { Tally } from "../stats/lines";
 import { asksNotToBeCounted } from "../stats/visitor";
 import { availabilityChecker, type CheckAvailability } from "./availability";
 import { worstCaseCost, type SpendBudget } from "./budget";
+import { houseAnswer } from "./house-answer";
 import { trustedHistory } from "./history";
 import { bookingPriceLine } from "./guard";
 import { bookingPageLinks } from "./knowledge";
@@ -51,7 +52,6 @@ export function createConciergeHandler(deps: ConciergeHandlerDeps) {
 
     const stream = deps.streamer();
     const signer = deps.signer();
-    if (!stream || !signer) return json({ error: "not_configured" }, 503);
 
     const body = await readJsonBody(request, MAX_REQUEST_BYTES);
     if (!body.ok) {
@@ -61,11 +61,22 @@ export function createConciergeHandler(deps: ConciergeHandlerDeps) {
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
     const sessionId = parsed.data.session_id;
 
-    // Rate-limit only requests that would reach Claude.
+    // Both answer paths share the same client and conversation limits.
     const client = clientKey(request.headers);
     const decision = deps.limiter.take(client);
     if (!decision.allowed) {
       return json({ error: "rate_limited" }, 429, { "retry-after": String(decision.retryAfterSeconds) });
+    }
+
+    if (!stream || !signer) {
+      if (!deps.conversations.take(sessionId).allowed) return json({ error: "conversation_limit" }, 429);
+      const tally = asksNotToBeCounted(request.headers) ? undefined : deps.tally?.();
+      if (parsed.data.messages.length === 1) tally?.add("chat");
+      tally?.add("question");
+      const text = houseAnswer(parsed.data.messages.at(-1)!.content, deps.siteUrl, deps.onlineBooking?.() ?? false);
+      return new Response(encodeEvent({ type: "text", text }) + encodeEvent({ type: "done" }), {
+        headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
+      });
     }
 
     // Read once, like the static pages: the prompt, the price line and the tools always agree.

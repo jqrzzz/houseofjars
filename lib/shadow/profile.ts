@@ -147,7 +147,7 @@ function rooms(model: HouseModel): ProfileRoom[] {
       bathroom: "shared" as const,
       floor: level,
       description: oneLine(
-        `${pods.length} pods on ${floorName(model, dorm.floor)}, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket${lockers === pods.length ? ", and a locker with the pod's number" : ""}. ${bathroomsLine}`,
+        `${beds.guestPods.value} guest pods on ${floorName(model, dorm.floor)}, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket${lockers === pods.length ? ", and a locker with the pod's number" : ""}. ${bathroomsLine}`,
       ),
       features: ["Pods with privacy curtains", "Reading light and socket in every pod", "A numbered locker for every pod", "Air-conditioning"],
       staffNotes: oneLine(
@@ -203,7 +203,7 @@ function moreFacts(model: HouseModel): ProfileFact[] {
       source: "The house model (lib/house/house-of-jars.ts)",
     },
     {
-      content: `Each dorm has ${numbers.length} pods in stacks of two, numbered ${two(numbers[0])} to ${two(numbers.at(-1))} without ${joinList(beds.numbering.value.skipped.map(String))}, ${beds.numbering.value.why}. Each pod has a locker with the same number.`,
+      content: `Each dorm offers ${beds.guestPods.value} guest pods. One extra pod stays empty. Pods are numbered ${two(numbers[0])} to ${two(numbers.at(-1))} without ${joinList(beds.numbering.value.skipped.map(String))}, ${beds.numbering.value.why}. Each pod has a locker with the same number.`,
       category: "facilities",
       audience: "guests",
       source: "content/stay.ts (beds.numbering) and the house model",

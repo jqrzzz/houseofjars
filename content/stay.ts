@@ -25,10 +25,10 @@ export const policies = {
   refunds: fact("No refund once a stay is paid", sources.signs, {
     note: 'House rules board, under Check-in: "If you decide to cancel your stay after payment, you do not get a refund."',
   }),
-  /** Why to book direct. No figures until the house publishes its prices. */
+  nightlyRate: fact("The direct rate is 9 USD per pod per night.", sources.team, { confirmed: true }),
   directPrice: fact("Booking direct costs less than on the booking sites, because there are no platform fees.", sources.team, {
     confirmed: true,
-    note: "The house's answer on 4 October 2026: book direct for a lower price; prices to be published later.",
+    note: "The house's answer on 4 October 2026: book direct for a lower price.",
   }),
   /** The same, short, for the hero. */
   directPriceShort: fact("Book direct and pay less: no booking-site fees.", sources.team, { confirmed: true }),
@@ -74,7 +74,8 @@ export const beds = {
     ["Privacy curtain", "Reading light", "Personal power socket", "Locker or safe"] as const,
     sources.booking,
   ),
-  /** How many pods each dorm has: written as "Each dorm has 14 pods". */
+  guestPods: fact(13, sources.team, { confirmed: true, note: "One pod per dorm stays empty." }),
+  /** Physical inventory for Shadow Check-in. */
   podsPerDorm: fact(14, sources.team, {
     confirmed: true,
     note: "The owner's bed register, 2026-10-05: each dorm has 14 pods.",
@@ -110,8 +111,10 @@ export const breakfast = {
 } as const;
 
 export const staff = {
-  /** `opens` and `closes` (HH:MM) give search engines the opening hours; 00:00 to 23:59 means around the clock. */
-  hours: fact({ summary: "On site 24 hours", opens: "00:00", closes: "23:59" }, sources.booking),
+  hours: fact({
+    summary: "Reception closes at night",
+    late: `Arriving after ${times.checkInUntil.value}? Message the team in advance. JUU, our night guard, can help with late check-in. For other requests, please speak to reception during the day.`,
+  }, sources.team, { confirmed: true }),
   languages: fact(["English", "Lao", "Thai"] as const, sources.booking),
   transport: fact("Staff can arrange transport, including from the airport", sources.reviews),
   replies: fact("Quick replies to messages", sources.reviews),
@@ -131,7 +134,7 @@ export const amenities = [
   fact({ name: "Breakfast included", schemaName: "Free breakfast" }, sources.booking),
   fact({ name: "Café on the ground floor", schemaName: "Café" }, sources.booking),
   fact({ name: "Luggage storage", schemaName: "Luggage storage" }, sources.booking),
-  fact({ name: "24-hour reception", schemaName: "24-hour front desk" }, sources.booking),
+  fact({ name: "Late check-in by arrangement", schemaName: "Late check-in by arrangement" }, sources.team, { confirmed: true }),
   fact({ name: "A locker or safe for every bed", schemaName: "Lockers" }, sources.booking),
   fact({ name: "Hot showers", schemaName: "Hot water" }, sources.booking),
   fact({ name: "Non-smoking throughout", schemaName: "Non-smoking" }, sources.booking),

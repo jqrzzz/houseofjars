@@ -54,7 +54,7 @@ const linkHosts = [
   whatsappUrl(),
 ].map((url) => new URL(url).hostname);
 
-const starters = ["What time is check-in?", "Is breakfast included?", "How far is the airport?", "Is it a quiet hostel?"];
+const starters = ["How much is a bed?", "What time is check-in?", "Is breakfast included?", "How far is the airport?", "Is it a quiet hostel?"];
 
 // sessionStorage can be missing or throw (private mode, blocked storage): the chat still works without it.
 function loadChat(): ChatState | null {

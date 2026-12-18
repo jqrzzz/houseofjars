@@ -52,7 +52,7 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
       "The house",
       bullet([
         `Name: ${identity.name.value} (full name: ${identity.fullName.value}).`,
-        `Run by its own team, on site day and night. The house speaks as a brand: if asked who owns it, say the team runs it and offer to pass the question on; never name or describe an owner.`,
+        `Run by its own team. The house speaks as a brand: if asked who owns it, say the team runs it and offer to pass the question on; never name or describe an owner.`,
         `Address: ${formatAddress()}.`,
         `Neighbourhood: ${location.neighbourhood.value}.`,
         `${countWord(building.floors.value)} floors of pod dorms, above ${lowerFirst(building.cafe.value)}.`,
@@ -81,7 +81,7 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
       bullet([
         beds.style.value + ".",
         `Every bed has: ${joinList(beds.perBed.value.map((i) => i.toLowerCase()))}.`,
-        `Each dorm has ${beds.podsPerDorm.value} pods.`,
+        `Each dorm has ${beds.guestPods.value} pods.`,
         `There is no pod ${orList(beds.numbering.value.skipped)}, ${beds.numbering.value.why}.`,
         `Room types listed for booking: ${joinList(beds.roomTypes.value)}.`,
       ]),
@@ -145,13 +145,13 @@ export function buildHouseKnowledge(siteUrl: string, options: KnowledgeOptions =
       bullet(
         options.onlineBooking
           ? [
-              "You can look up free beds with check_availability, but you cannot see prices, and you never promise a bed: free now is not held for the guest, and nothing is held until they send a booking request on the booking page.",
+              "You can look up free beds with check_availability, but you cannot see live prices, and you never promise a bed: free now is not held for the guest, and nothing is held until they send a booking request on the booking page.",
               `Book on this website: ${book.page} shows the free beds for any dates and, where the house has set them, the price. The guest books there directly with the house: the page says whether the booking is confirmed straight away or once the team has checked it (they reply by email or WhatsApp), and the guest pays at the house. With the guest's dates and party filled in: ${book.withDates}`,
               `Live prices are also on Booking.com (${identity.links.booking.value}) and Agoda (${identity.links.agoda.value}).`,
               "Where the booking page or the trips page offers paying by card, the guest pays on the payment company's own page: never in this chat.",
             ]
           : [
-              "You cannot see prices or availability. Live prices and availability are on Booking.com and Agoda.",
+              "You cannot see live prices or availability. Live prices and availability are on Booking.com and Agoda.",
               `Booking.com: ${identity.links.booking.value}`,
               `Agoda: ${identity.links.agoda.value}`,
               `Or the team answers directly via ${url(pages.book.path)}.`,

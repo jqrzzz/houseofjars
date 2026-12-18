@@ -79,11 +79,11 @@ describe("with online booking (W3)", () => {
     // The questions and answers agree with the rest (F1W-07).
     expect(knowledge).toContain("Q: How do I book?\nA: Choose your dates on the booking page");
     expect(knowledge).not.toContain("so we don’t list them here");
-    expect(buildHouseKnowledge(site)).toContain("so we don’t list them here");
+    expect(buildHouseKnowledge(site)).toContain("9 USD per pod per night");
   });
 
-  it("still never quotes a price or promises a bed", () => {
-    expect(prompt).toContain("You can't see prices. Never quote or estimate one");
+  it("gives the direct rate without promising a bed", () => {
+    expect(prompt).toContain("You can't see live prices. Never estimate them");
     expect(prompt).toContain("never promise a bed: free now is not held for the guest, and nothing is held until they send a booking request");
     expect(knowledge).toContain("never promise a bed");
     expect(knowledge).not.toMatch(/\b(?:LAK|USD|kip)\s?\d/i);

@@ -2,8 +2,8 @@ import { identity } from "@/content/identity";
 import { policies, services } from "@/content/stay";
 
 /*
- * Shadow can't see prices: the house knowledge contains none, and neither
- * does what check_availability tells him, so a money amount in a reply was
+ * Shadow cannot see live prices. Neither the FAQ nor
+ * check_availability supplies them. An unpublished amount was
  * made up or talked into him. The reply is replaced by this line as soon as
  * one appears, before the guest can screenshot a price. The exceptions are
  * the amounts the house publishes itself: the fees on its rules board (the
@@ -45,6 +45,7 @@ function feePattern(amount: string): RegExp {
 /** The text with the amounts the house publishes taken out where a sentence is about them. */
 export function withoutPublishedAmounts(text: string): string {
   return text
+    .replaceAll(policies.nightlyRate.value, " ")
     .split(/(?<=[.!?])\s+|\n/)
     .map((sentence) =>
       PUBLISHED_AMOUNTS.reduce((rest, known) => (known.about.test(sentence) ? rest.replace(feePattern(known.amount), " ") : rest), sentence),
@@ -57,7 +58,7 @@ export function mentionsMoney(text: string): boolean {
 }
 
 export const priceLine =
-  `I can’t see prices or live availability, so I can’t quote a price or promise a bed. ` +
+  `${policies.nightlyRate.value} I can’t see live availability or promise a bed. ` +
   `Booking.com (${identity.links.booking.value}) and Agoda (${identity.links.agoda.value}) show live prices, ` +
   `or I can pass your question to the team.`;
 
@@ -68,7 +69,7 @@ export const priceLine =
  */
 export function bookingPriceLine(bookingPage: string): string {
   return (
-    `I can’t see prices, so I can’t quote one. ` +
+    `${policies.nightlyRate.value} ` +
     `The booking page (${bookingPage}) shows the free beds for your dates, with prices where the house has set them. ` +
     `Booking.com (${identity.links.booking.value}) and Agoda (${identity.links.agoda.value}) show live prices too, ` +
     `or I can pass your question to the team.`

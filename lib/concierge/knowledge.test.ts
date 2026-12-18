@@ -44,7 +44,7 @@ describe("Shadow's house knowledge", () => {
 
   it("knows what the house has confirmed about the dorms, the bed numbers and the team's round", () => {
     const knowledge = buildHouseKnowledge(site);
-    expect(knowledge).toContain(`- Each dorm has ${beds.podsPerDorm.value} pods.`);
+    expect(knowledge).toContain(`- Each dorm has ${beds.guestPods.value} pods.`);
     expect(knowledge).toContain("- There is no pod 4, 13 or 14, so no guest is given an unlucky bed.");
     expect(knowledge).toContain(`- The team looks over and cleans the house ${staff.housekeepingRound.value}.`);
     expect(knowledge).not.toContain("14-bed dorm");

@@ -27,7 +27,7 @@ export function TeamView({ photo, caption, text, about }: { photo: Photo; captio
       <div className={styles.words}>
         <Eyebrow morph="about">The team</Eyebrow>
         <h2 id="team-title" className={styles.heading}>
-          A team on site, day and night.
+          Meet the people at the front desk.
         </h2>
         <p className={styles.text}>{text}</p>
         <Link href={about} className={buttons.textLink} transitionTypes={["nav-forward"]}>

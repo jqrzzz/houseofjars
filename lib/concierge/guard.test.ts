@@ -66,7 +66,7 @@ describe("price guard", () => {
     expect(mentionsMoney("A load of washing is 200,000 kip.")).toBe(true);
   });
 
-  it("never fires on the house knowledge, which quotes no prices", () => {
+  it("never fires on the house knowledge, which quotes only published amounts", () => {
     expect(mentionsMoney(buildSystemPrompt("https://thehouseofjars.com"))).toBe(false);
     expect(mentionsMoney(buildSystemPrompt("https://thehouseofjars.com", { onlineBooking: true }))).toBe(false);
   });
@@ -79,7 +79,7 @@ describe("price guard", () => {
 });
 
 describe("the price line with online booking", () => {
-  it("names the booking page first, and quotes no price itself", () => {
+  it("names the booking page first, along with the published rate", () => {
     const line = bookingPriceLine("https://thehouseofjars.com/book");
     expect(line).toContain("https://thehouseofjars.com/book");
     expect(line).toContain(identity.links.agoda.value);
@@ -88,9 +88,9 @@ describe("the price line with online booking", () => {
 
   it("no longer says Shadow can't see free beds: he can check them then", () => {
     const line = bookingPriceLine("https://thehouseofjars.com/book");
-    expect(line.startsWith("I can’t see prices, so I can’t quote one.")).toBe(true);
+    expect(line.startsWith("The direct rate is 9 USD per pod per night.")).toBe(true);
     expect(line).not.toContain("availability");
     // Without online booking he still can't.
-    expect(priceLine).toContain("I can’t see prices or live availability");
+    expect(priceLine).toContain("I can’t see live availability");
   });
 });
