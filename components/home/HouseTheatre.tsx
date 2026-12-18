@@ -2,7 +2,6 @@ import { PaperStage } from "@/components/stage/PaperStage";
 import { StageDirector } from "@/components/stage/StageDirector";
 import { walkStops } from "@/components/stage/places";
 import { beds, building, times } from "@/content/stay";
-import { houseOfJars } from "@/lib/house/house-of-jars";
 import { pages } from "@/lib/site";
 import { TheatreWords } from "./TheatreWords";
 import styles from "./HouseTheatre.module.css";
@@ -31,7 +30,7 @@ const orList = (items: readonly (string | number)[]) =>
  * straight down.
  */
 export function HouseTheatre() {
-  const pods = houseOfJars.fixtures.filter((f) => f.floor === "floor1" && f.type === "pod").length;
+  const pods = beds.guestPods.value;
   const stops = walkStops("arrival", ["ground", "floor1"]);
   const phrases = ["Café and front desk", `Dorm H: ${pods} pods`, "Shoes off at the stairs"] as const;
   const { skipped, why } = beds.numbering.value;

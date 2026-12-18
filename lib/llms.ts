@@ -63,11 +63,11 @@ export interface LlmsOptions {
 function availabilityText(url: (path: string) => string, onlineBooking: boolean | undefined): string {
   return onlineBooking
     ? `Free beds for any dates, with prices where the house has set them, are on the booking page (${url(pages.book.path)}), not in this file; Booking.com and Agoda show live prices too.`
-    : "Bed prices and availability are not published here: ask the team (book direct), or see Booking.com or Agoda.";
+    : "Live availability is not published here: ask the team (book direct), or see Booking.com or Agoda.";
 }
 
 function summary(): string {
-  return `> A dorm hostel of curtained pod beds in ${location.neighbourhood.value}, ${identity.address.country.value}. Breakfast is included, there is ${lowerFirst(building.cafe.value)}, and staff are ${lowerFirst(staff.hours.value.summary)}.`;
+  return `> A dorm hostel of curtained pod beds in ${location.neighbourhood.value}, ${identity.address.country.value}. Breakfast is included, there is ${lowerFirst(building.cafe.value)}, and ${lowerFirst(staff.hours.value.summary)}.`;
 }
 
 function keyFacts(): string[] {
@@ -83,7 +83,7 @@ function keyFacts(): string[] {
     `Beds: ${beds.style.value}`,
     `Every bed has ${joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}`))}`,
     `Breakfast included, in the café on the ground floor`,
-    `Staff ${lowerFirst(staff.hours.value.summary)}, speaking ${joinList(staff.languages.value)}`,
+    `${staff.hours.value.summary}. Reception staff speak ${joinList(staff.languages.value)}`,
     `Atmosphere: ${atmosphere.summary.value}`,
   ]);
 }
@@ -224,12 +224,12 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     "",
     summary(),
     "",
-    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Bed prices and availability are not published here."}${trips ? " The rides the house sells, with both prices, are under Rides and prices." : ""} Last reviewed ${lastReviewed}.`,
+    `Everything the website ${url("/")} says, as plain text. Facts were last checked on ${CONTENT_UPDATED} against the house's own public listings (Booking.com, Agoda, Google, Tripadvisor, Facebook) and official sources, and the house is confirming them. A line that rests on guest reviews, a single source, general practice or an assumption says so in brackets. ${options.onlineBooking ? availabilityText(url, true) : "Live availability is not published here."}${trips ? " The rides the house sells, with both prices, are under Rides and prices." : ""} Last reviewed ${lastReviewed}.`,
     "",
     "## The house",
     ...bullets([
       `Name: ${identity.name.value} (full name: ${identity.fullName.value})`,
-      `Run by its own team, on site day and night`,
+      `Run by its own team`,
       `Address: ${formatAddress()}`,
       `Neighbourhood: ${location.neighbourhood.value}`,
       `${countWord(building.floors.value)} floors of pod dorms above ${lowerFirst(building.cafe.value)}`,
@@ -240,7 +240,7 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
     ...bullets([
       `WhatsApp or phone: ${phone.value.display} (${whatsappUrl()})`,
       `Email: ${email.value}`,
-      `Staff: ${lowerFirst(staff.hours.value.summary)}; reception speaks ${joinList(staff.languages.value)}`,
+      `${staff.hours.value.summary}. ${staff.hours.value.late} Reception speaks ${joinList(staff.languages.value)}`,
       `${staff.replies.value}`,
     ]),
     "",
@@ -249,7 +249,7 @@ export function buildLlmsFullTxt(siteUrl: string, options: LlmsOptions = {}): st
       beds.style.value,
       `Every bed has ${joinList(beds.perBed.value.map((item) => `a ${item.toLowerCase()}`))}`,
       `Room types listed for booking: ${joinList(beds.roomTypes.value)}`,
-      `Each dorm has ${beds.podsPerDorm.value} pods`,
+      `Each dorm has ${beds.guestPods.value} pods`,
       `There is no pod ${orList(beds.numbering.value.skipped)}, ${beds.numbering.value.why}`,
     ]),
     "",

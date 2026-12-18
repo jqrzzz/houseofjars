@@ -43,10 +43,6 @@ const HOSTEL_ID = `${siteUrl}/#hostel`;
 export const LANGUAGE_CODES: Readonly<Record<string, string>> = { English: "en", Lao: "lo", Thai: "th" };
 /** ISO 3166 codes for the address. */
 export const COUNTRY_CODES: Readonly<Record<string, string>> = { Laos: "LA" };
-const EVERY_DAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(
-  (day) => `https://schema.org/${day}`,
-);
-
 /** Leaves out properties with nothing to say (a fact that isn't firm, or isn't known yet). */
 function compact(node: JsonLdNode): JsonLdNode {
   return Object.fromEntries(
@@ -93,7 +89,7 @@ function hostelDescription(): string | undefined {
     neighbourhood && country ? `A dorm hostel in ${neighbourhood}, ${country}.` : undefined,
     style ? `${style}.` : undefined,
     firm(breakfast.included) && cafe ? `Breakfast included; ${lowerFirst(cafe)}.` : undefined,
-    hours ? `Staff ${lowerFirst(hours.summary)}.` : undefined,
+    hours ? `${hours.summary}.` : undefined,
   ].filter((sentence): sentence is string => Boolean(sentence));
   return sentences.length > 0 ? sentences.join(" ") : undefined;
 }
@@ -124,7 +120,6 @@ function hostelNode(): JsonLdNode | undefined {
   const name = firm(identity.fullName);
   if (!name) return undefined;
   const { links, contact } = identity;
-  const hours = firm(staff.hours);
   const geo = firm(location.geo);
   const spoken = languages();
   const perBed = firm(beds.perBed);
@@ -146,9 +141,6 @@ function hostelNode(): JsonLdNode | undefined {
     sameAs: [links.booking, links.agoda, links.tripadvisor, links.facebook].flatMap((link) => firm(link) ?? []),
     checkinTime: asTime(firm(times.checkIn)),
     checkoutTime: asTime(firm(times.checkOut)),
-    openingHoursSpecification: hours
-      ? { "@type": "OpeningHoursSpecification", dayOfWeek: EVERY_DAY, opens: asTime(hours.opens), closes: asTime(hours.closes) }
-      : undefined,
     smokingAllowed: nonSmoking ? false : undefined,
     availableLanguage: spoken,
     knowsLanguage: spoken,

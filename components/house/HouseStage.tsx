@@ -40,7 +40,7 @@ const NOTES: readonly StageHotspot[] = [
     text: `Shared, with hot showers; guests say they are ${lowerFirst(bathrooms.cleaning.value)}.`,
     anchor: "area-bath-women",
   },
-  { id: "team", title: "The team", text: `${staff.hours.value.summary}, speaking ${joinList(staff.languages.value)}.`, anchor: "area-desk" },
+  { id: "team", title: "The team", text: `${staff.hours.value.summary}. Reception staff speak ${joinList(staff.languages.value)}.`, anchor: "area-desk" },
   {
     id: "cafe",
     title: "Café and breakfast",

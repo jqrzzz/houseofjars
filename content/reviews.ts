@@ -138,8 +138,8 @@ export const honestNotes = [
     "Lockers suit a day pack better than a big backpack, so keep valuables in a small bag.",
     sources.reviews,
   ),
-  fact(`The dorms have ${beds.podsPerDorm.value} pods each and can feel full.`, sources.reviews, {
-    note: "Guests say the dorm can feel full. The number of pods is the owner's (beds.podsPerDorm).",
+  fact(`The dorms have ${beds.guestPods.value} pods each and can feel full.`, sources.reviews, {
+    note: "Guests say the dorm can feel full. The number of pods is the owner's (beds.guestPods).",
   }),
 ] as const;
 

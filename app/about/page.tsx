@@ -87,7 +87,7 @@ export default function AboutPage() {
           <p>{atmosphere.summary.value}</p>
           <p>
             Guests write about the care that goes into the house: how clean it is, the comfortable beds, the breakfast
-            and the quick replies. Its own team runs the house, on site day and night.
+            and the quick replies. Its own team runs the house.
           </p>
         </Prose>
         <PhotoFrame
@@ -122,7 +122,7 @@ export default function AboutPage() {
       <Block id="team" title="The team">
         <Prose>
           <p>
-            The team is {lowerFirst(staff.hours.value.summary)} and speaks {joinList(staff.languages.value)}. Guests
+            {staff.hours.value.summary}. {staff.hours.value.late} Reception staff speak {joinList(staff.languages.value)}. Guests
             say {lowerFirst(staff.transport.value)}, and that the team replies to messages quickly.
           </p>
         </Prose>

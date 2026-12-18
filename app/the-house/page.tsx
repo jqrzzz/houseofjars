@@ -65,7 +65,7 @@ export default function TheHousePage() {
           </p>
           <TickList numbered items={beds.perBed.value} />
           <p>
-            Each dorm has {beds.podsPerDorm.value} pods.{" "}
+            Each dorm has {beds.guestPods.value} pods.{" "}
             {onlineBookingConfigured() ? (
               <>
                 To see which beds are free on your dates, see the{" "}

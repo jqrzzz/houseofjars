@@ -69,7 +69,7 @@ describe("llms-full.txt", () => {
     expect(full).toContain("There is no payment on this website.");
   });
 
-  it("publishes no prices: only the house's own fees and the laundries' starting price, where it talks about them", () => {
+  it("publishes the direct rate, the house's own fees and the laundries' starting price, where it talks about them", () => {
     expect(full).toContain("100,000 kip for your padlock and towel");
     expect(full).toContain("from about 100,000 kip a load");
     // No amount anywhere else (the same test Shadow's replies get); the money guide may name the currency.
@@ -85,7 +85,7 @@ describe("llms-full.txt", () => {
   it("counts the floors as the house has them, and gives the dorms, bed numbers and round the house confirmed", () => {
     expect(full).toContain("- Two floors of pod dorms above a café on the ground floor\n");
     expect(full).not.toMatch(/\b\d+ floors\b/);
-    expect(full).toContain(`- Each dorm has ${beds.podsPerDorm.value} pods\n`);
+    expect(full).toContain(`- Each dorm has ${beds.guestPods.value} pods\n`);
     expect(full).toContain("- There is no pod 4, 13 or 14, so no guest is given an unlucky bed\n");
     expect(full).toContain(`the team looks over and cleans the house ${staff.housekeepingRound.value}`);
     expect(full).not.toContain("14-bed dorm");
@@ -141,10 +141,10 @@ describe("with online booking (W3)", () => {
     expect(short).toContain(`[Book direct · House of Jars Hostel, Vientiane](${site}/book)`);
     expect(fullOnline).toMatch(/\*\*How do I book\?\*\*\nChoose your dates on the booking page/);
     expect(fullOnline).not.toContain("so we don’t list them here");
-    expect(full).toContain("so we don’t list them here");
+    expect(full).toContain("9 USD per pod per night");
   });
 
-  it("still publishes no prices, and names no fact it can't stand behind", () => {
+  it("publishes only approved amounts, and names no fact it can't stand behind", () => {
     expect(mentionsMoney(fullOnline)).toBe(false);
     expect(uncredited(fullOnline)).toEqual([]);
   });

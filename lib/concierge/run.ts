@@ -174,11 +174,11 @@ export async function runConcierge(options: RunConciergeOptions): Promise<string
             sendText("\n\n");
             needsSeparator = false;
           }
-          sendText(event.delta.text);
-          if (mentionsMoney(reply)) {
+          if (mentionsMoney(reply + event.delta.text)) {
             quotedMoney = true;
             break; // Leaving the loop aborts the request: nothing more is generated or billed.
           }
+          sendText(event.delta.text);
         }
       }
       if (quotedMoney) {

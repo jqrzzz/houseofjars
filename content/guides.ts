@@ -107,7 +107,7 @@ const fromTheAirport: Guide = {
   name: "From the airport",
   teaser: `${airport.value.distance} from ${airport.value.place}: asking the team for a ride, and the address for your driver.`,
   title: "Wattay Airport to the house",
-  description: `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. How to ask the team for a ride, the address for your driver, and check-in times.`,
+  description: `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. Find our address, check-in times and how to request a ride.`,
   question: `How do I get from Wattay Airport to ${identity.name.value}?`,
   answer: [
     `${identity.name.value} is ${lowerFirst(airport.value.distance)} from ${airport.value.place}. Guests say ${lowerFirst(airportTransport.value)} `,
@@ -154,7 +154,7 @@ const fromTheAirport: Guide = {
         {
           title: "At the house",
           body: [
-            `The team is ${lowerFirst(staff.hours.value.summary)}, so someone is at the desk whenever you arrive. Check-in is from ${times.checkIn.value} until ${times.checkInUntil.value}; arriving later, message the team before you travel. ${earlyCheckIn.value.rule} Until then there is ${lowerFirst(luggage.value.name)} for your bags. ${registration.value}`,
+            `Check-in is from ${times.checkIn.value} until ${times.checkInUntil.value}. ${staff.hours.value.summary}. ${staff.hours.value.late} ${earlyCheckIn.value.rule} Until then there is ${lowerFirst(luggage.value.name)} for your bags. ${registration.value}`,
           ],
         },
       ],
@@ -348,10 +348,10 @@ const nearby: Guide = {
 const quietStay: Guide = {
   slug: "quiet-hostel-vientiane",
   name: "A quiet stay",
-  teaser: "Curtained pods, no hen or stag parties and a team on site day and night: why guests call the house calm.",
+  teaser: "Curtained pods, no hen or stag parties and quiet hours: why guests call the house calm.",
   title: "A quiet, clean hostel in Vientiane",
   fullTitle: `A quiet, clean hostel in Vientiane · ${identity.name.value}`,
-  description: `Guests describe ${identity.name.value} as calm, quiet and very clean: curtained pod beds, no hen or stag parties, no smoking and a team on site 24 hours.`,
+  description: `Guests describe ${identity.name.value} as calm, quiet and very clean: curtained pod beds, no hen or stag parties, no smoking and quiet hours.`,
   question: `Is ${identity.name.value} a quiet hostel?`,
   answer: [`${atmosphere.summary.value} ${noParties.value.rule} ${noSmoking.value.rule}`],
   glance: {

@@ -97,7 +97,7 @@ export const faq: readonly FaqGroup[] = [
         id: "reception",
         question: "Is reception open all night?",
         answer: [
-          `Yes. The team is ${lowerFirst(staff.hours.value.summary)}, and reception speaks ${joinList(staff.languages.value)}.`,
+          `No. ${staff.hours.value.summary}. ${staff.hours.value.late} Reception staff speak ${joinList(staff.languages.value)}.`,
         ],
       },
     ],
@@ -116,7 +116,7 @@ export const faq: readonly FaqGroup[] = [
         id: "dorms",
         question: "What kind of dorms do you have?",
         answer: [
-          `All the beds are pods, and each dorm has ${beds.podsPerDorm.value} of them. Booking.com lists the beds as ${joinList(beds.roomTypes.value.map((type) => `a ${lowerFirst(type)}`))}. To see which beds are free on your dates, check Booking.com or Agoda, or `,
+          `Each dorm has ${beds.guestPods.value} pods for guests. We keep one extra pod empty on each floor. Booking.com lists the beds as ${joinList(beds.roomTypes.value.map((type) => `a ${lowerFirst(type)}`))}. To see which beds are free on your dates, check Booking.com or Agoda, or `,
           { text: "ask us", href: "/book" },
           ".",
         ],
@@ -160,12 +160,12 @@ export const faq: readonly FaqGroup[] = [
         id: "prices",
         question: "How much is a bed?",
         answer: [
-          `Prices change with the dates and the season, so we don’t list them here. ${policies.directPrice.value} Send the team your dates from the `,
+          `${policies.nightlyRate.value} ${policies.directPrice.value} Send the team your dates from the `,
           { text: "booking page", href: "/book" },
           " and ask, or see live prices on Booking.com and Agoda.",
         ],
         online: [
-          "Prices change with the dates and the season. The ",
+          `${policies.nightlyRate.value} The `,
           { text: "booking page", href: "/book" },
           ` shows the free beds for your dates, with the price wherever the house has set one; Booking.com and Agoda show live prices too. ${policies.directPrice.value}`,
         ],
@@ -278,13 +278,13 @@ export const faq: readonly FaqGroup[] = [
       {
         id: "team",
         question: "Who runs the house?",
-        answer: [`${identity.name.value} is run by its own team, on site day and night and speaking ${joinList(staff.languages.value)}.`],
+        answer: [`${identity.name.value} is run by its own team. Reception speaks ${joinList(staff.languages.value)}.`],
       },
       {
         id: "shadow",
         question: "Who is Shadow?",
         answer: [
-          "Shadow is the AI concierge on this website. He answers questions about the house and can pass a message to the team. He is an AI, not a person, so he can be wrong: for anything important, ",
+          "Shadow is the AI concierge on this website. He answers questions about the house. He is an AI, not a person, so he can be wrong: for anything important, ",
           { text: "contact the team", href: "/book#contact" },
           ".",
         ],

@@ -27,7 +27,7 @@ export const pages = {
     title: "Calm, clean pod hostel in central Vientiane",
     fullTitle: "House of Jars · Calm, clean pod hostel in central Vientiane",
     description:
-      "A calm, very clean dorm hostel in Ban Anou, central Vientiane: curtained pod beds, breakfast in the café and a team on site 24 hours.",
+      "A calm, very clean dorm hostel in Ban Anou, central Vientiane: curtained pod beds, breakfast in the café and late check-in by arrangement.",
   },
   house: {
     path: "/the-house",
@@ -58,7 +58,7 @@ export const pages = {
     nav: "Vientiane",
     title: "Location and getting here",
     description:
-      "House of Jars is in Ban Anou, central Vientiane: about 3 km from Wattay International Airport and 7 minutes’ walk from the Mekong riverside.",
+      "House of Jars is in Ban Anou, central Vientiane: about 5.9 km by road from Wattay International Airport and 7 minutes’ walk from the Mekong riverside.",
     teaser: "The airport, walking distances and arriving in Laos.",
   },
   faq: {

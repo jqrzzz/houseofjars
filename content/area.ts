@@ -14,8 +14,9 @@ export const location = {
     mekong: fact<Distance>({ place: "Mekong riverside", distance: "7 minutes’ walk" }, sources.booking),
     nightMarket: fact<Distance>({ place: "Night food market", distance: "Next door" }, sources.reviews),
     airport: fact<Distance>(
-      { place: "Wattay International Airport", distance: "About 3 km (1.9 mi)" },
-      sources.booking,
+      { place: "Wattay International Airport", distance: "About 5.9 km (3.7 mi) by road" },
+      sources.team,
+      { confirmed: true, note: "Google Maps driving distance reported by the hostel." },
     ),
   },
 } as const;

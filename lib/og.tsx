@@ -89,7 +89,7 @@ export async function renderOgImage(page: PageInfo, options: { eyebrow?: string 
               {title}
             </div>
             <div style={{ fontSize: 24, fontWeight: 500, marginTop: 24, color: color.soft }}>
-              {`${identity.address.village.value}, Vientiane · A team on site day and night`}
+              {`${identity.address.village.value}, Vientiane · Late check-in by arrangement`}
             </div>
           </div>
         </div>

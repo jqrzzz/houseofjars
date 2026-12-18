@@ -20,7 +20,7 @@
       "kind": "mixed_dorm",
       "bathroom": "shared",
       "floor": 1,
-      "description": "14 pods on the 1st floor, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket, and a locker with the pod's number. Bathrooms are shared: the women's on the 1st floor and the men's on the 2nd floor.",
+      "description": "13 guest pods on the 1st floor, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket, and a locker with the pod's number. Bathrooms are shared: the women's on the 1st floor and the men's on the 2nd floor.",
       "features": [
         "Pods with privacy curtains",
         "Reading light and socket in every pod",
@@ -162,7 +162,7 @@
       "kind": "mixed_dorm",
       "bathroom": "shared",
       "floor": 2,
-      "description": "14 pods on the 2nd floor, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket, and a locker with the pod's number. Bathrooms are shared: the women's on the 1st floor and the men's on the 2nd floor.",
+      "description": "13 guest pods on the 2nd floor, in stacks of two. Every pod is its own cubicle with a privacy curtain, a reading light and a personal power socket, and a locker with the pod's number. Bathrooms are shared: the women's on the 1st floor and the men's on the 2nd floor.",
       "features": [
         "Pods with privacy curtains",
         "Reading light and socket in every pod",
@@ -350,13 +350,13 @@
       "source": "The website's FAQ (ldif)"
     },
     {
-      "content": "How far is the airport, and can you arrange transport? Wattay International Airport is about 3 km (1.9 mi) from the house. Guests say the team can arrange transport from the airport. Message them with your arrival time. From the airport, step by step (https://www.houseofjars.la/guides/from-wattay-airport).",
+      "content": "How far is the airport, and can you arrange transport? Wattay International Airport is about 5.9 km (3.7 mi) by road from the house. Guests say the team can arrange transport from the airport. Message them with your arrival time. From the airport, step by step (https://www.houseofjars.la/guides/from-wattay-airport).",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (airport)"
     },
     {
-      "content": "Is reception open all night? Yes. The team is on site 24 hours, and reception speaks English, Lao and Thai.",
+      "content": "Is reception open all night? No. Reception closes at night. Arriving after 21:00? Message the team in advance. JUU, our night guard, can help with late check-in. For other requests, please speak to reception during the day. Reception staff speak English, Lao and Thai.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (reception)"
@@ -368,7 +368,7 @@
       "source": "The website's FAQ (beds)"
     },
     {
-      "content": "What kind of dorms do you have? All the beds are pods, and each dorm has 14 of them. Booking.com lists the beds as a mixed dorm. To see which beds are free on your dates, check Booking.com or Agoda, or ask us (https://www.houseofjars.la/book).",
+      "content": "What kind of dorms do you have? Each dorm has 13 pods for guests. We keep one extra pod empty on each floor. Booking.com lists the beds as a mixed dorm. To see which beds are free on your dates, check Booking.com or Agoda, or ask us (https://www.houseofjars.la/book).",
       "category": "facilities",
       "audience": "guests",
       "source": "The website's FAQ (dorms)"
@@ -398,7 +398,7 @@
       "source": "The website's FAQ (quiet)"
     },
     {
-      "content": "How much is a bed? Prices change with the dates and the season, so we don’t list them here. Booking direct costs less than on the booking sites, because there are no platform fees. Send the team your dates from the booking page (https://www.houseofjars.la/book) and ask, or see live prices on Booking.com and Agoda.",
+      "content": "How much is a bed? The direct rate is 9 USD per pod per night. Booking direct costs less than on the booking sites, because there are no platform fees. Send the team your dates from the booking page (https://www.houseofjars.la/book) and ask, or see live prices on Booking.com and Agoda.",
       "category": "pricing",
       "audience": "guests",
       "source": "The website's FAQ (prices)"
@@ -464,7 +464,7 @@
       "source": "The website's FAQ (thailand)"
     },
     {
-      "content": "Who runs the house? House of Jars is run by its own team, on site day and night and speaking English, Lao and Thai.",
+      "content": "Who runs the house? House of Jars is run by its own team. Reception speaks English, Lao and Thai.",
       "category": "faqs",
       "audience": "guests",
       "source": "The website's FAQ (team)"
@@ -488,7 +488,7 @@
       "source": "The house model (lib/house/house-of-jars.ts)"
     },
     {
-      "content": "Each dorm has 14 pods in stacks of two, numbered 01 to 17 without 4, 13 and 14, so no guest is given an unlucky bed. Each pod has a locker with the same number.",
+      "content": "Each dorm offers 13 guest pods. One extra pod stays empty. Pods are numbered 01 to 17 without 4, 13 and 14, so no guest is given an unlucky bed. Each pod has a locker with the same number.",
       "category": "facilities",
       "audience": "guests",
       "source": "content/stay.ts (beds.numbering) and the house model"
