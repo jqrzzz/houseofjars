@@ -73,7 +73,7 @@ describe("pages", () => {
   it("are all listed once, guides included", () => {
     const paths = allPages.map((page) => page.path);
     expect(new Set(paths).size).toBe(paths.length);
-    expect(paths).toEqual(expect.arrayContaining(["/", "/guides", "/guides/from-wattay-airport", "/guides/quiet-hostel-vientiane"]));
+    expect(paths).toEqual(expect.arrayContaining(["/", "/arrival", "/guides", "/guides/from-wattay-airport", "/guides/quiet-hostel-vientiane"]));
     expect(() => findPage("/nowhere")).toThrow();
   });
 

@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { starterQuestions } from "@/lib/concierge/starters";
 import {
   useCallback,
   useEffect,
@@ -54,8 +56,6 @@ const linkHosts = [
   whatsappUrl(),
 ].map((url) => new URL(url).hostname);
 
-const starters = ["How much is a bed?", "What time is check-in?", "Is breakfast included?", "How far is the airport?", "Is it a quiet hostel?"];
-
 // sessionStorage can be missing or throw (private mode, blocked storage): the chat still works without it.
 function loadChat(): ChatState | null {
   try {
@@ -90,6 +90,7 @@ async function readEvents(body: ReadableStream<Uint8Array>, onEvent: (event: Con
 }
 
 export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) {
+  const starters = starterQuestions(usePathname());
   const [state, dispatch] = useReducer(chatReducer, null, () => loadChat() ?? newChat(uuid()));
   const [draft, setDraft] = useState({ text: "", prefillId: -1 });
   const [pending, setPending] = useState(false);
@@ -173,7 +174,7 @@ export function ConciergePanel({ open, prefill, onClose }: ConciergePanelProps) 
         setPending(false);
       }
     },
-    [pending, state],
+    [pending, state, dispatch, setDraft],
   );
 
   function restart() {

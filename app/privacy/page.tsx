@@ -133,8 +133,9 @@ export default function PrivacyPage() {
             To see how the website is used, our server counts each page it shows. With the first page of a visit it also
             counts where you came from, by name only (a search engine, an AI assistant such as ChatGPT, a booking site,
             or another website’s address; never what you searched for or the page you were on), your country as our
-            host works it out from your IP address, and whether you use a phone, tablet or computer. Conversations with
-            Shadow are counted the same way: how many, never what was said. These become daily totals in Shadow
+            host works it out from your IP address, and whether you use a phone, tablet or computer. We also count
+            booking links opened, trip enquiries by destination and conversations with Shadow. When Shadow needs help,
+            we count the topic of the question. These counts contain no messages or travel dates. They become daily totals in Shadow
             Check-in, the house’s own system, with nothing that could identify you: no IP address, no cookie and no
             identifier, so a visit cannot be linked to you or to another visit. If your browser sends Do Not Track or
             Global Privacy Control, nothing is counted.

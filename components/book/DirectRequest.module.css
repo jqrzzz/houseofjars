@@ -1,7 +1,8 @@
-/* The stay's three fields, then the two ways to send it. Fields as on the online booking card. */
+/* The same paper ticket appears on /book and on narrower booking cards. */
 .request {
+  container-type: inline-size;
   display: grid;
-  gap: var(--space-l);
+  gap: var(--space-m);
 }
 
 .fields {
@@ -27,6 +28,8 @@
 
 .field input,
 .field select {
+  min-width: 0;
+  width: 100%;
   min-height: 2.9rem;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--field-border);
@@ -53,6 +56,73 @@
   font-weight: 600;
 }
 
+.preferences,
+.summary {
+  font-size: var(--step--1);
+  color: var(--text-soft);
+}
+
+.preferences summary {
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  color: var(--accent-text);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.preferences p {
+  margin-top: var(--space-xs);
+}
+
+.options {
+  display: grid;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  gap: var(--space-xs);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--jar-orange);
+}
+
+.check:has(:disabled) {
+  cursor: default;
+  color: var(--text-soft);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-2xs);
+  border-block: 1px dotted var(--rule-strong);
+  padding-block: var(--space-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-s);
+  color: var(--text);
+}
+
+.summary strong {
+  color: var(--accent-text);
+  font-size: var(--step-1);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -60,18 +130,33 @@
 }
 
 .note {
-  margin-top: calc(var(--space-xs) - var(--space-l));
+  margin-top: calc(var(--space-xs) - var(--space-m));
   max-width: 32rem;
   font-size: var(--step--1);
   color: var(--text-soft);
 }
 
-@media (min-width: 40rem) {
+@container (max-width: 24rem) {
+  .actions a {
+    width: 100%;
+    padding-inline: var(--space-xs);
+    white-space: normal;
+  }
+}
+
+@container (min-width: 25rem) {
   .fields {
     grid-template-columns: minmax(0, 1.6fr) repeat(2, minmax(0, 1fr));
   }
 
   .date {
     grid-column: auto;
+  }
+}
+
+@container (min-width: 29rem) {
+  .options {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: var(--space-m);
   }
 }

@@ -1,6 +1,6 @@
 import { identity, whatsappUrl } from "@/content/identity";
 import { reviewSites } from "@/content/reviews";
-import { breakfast, policies } from "@/content/stay";
+import { breakfast, policies, times } from "@/content/stay";
 import { onlineBookingConfigured } from "@/lib/booking/config";
 import { firstMorningText } from "@/lib/booking/stay-rail";
 import { pages } from "@/lib/site";
@@ -37,6 +37,7 @@ export function BookingCard() {
     <BookingCardView
       online={onlineBookingConfigured()}
       directPrice={policies.directPriceShort.value}
+      pricing={{ usd: policies.directRates.value.usd, deposit: policies.deposit.value.amount, cutoff: times.checkInUntil.value }}
       morning={[lead, rest.join(": ")]}
       bookPath={pages.book.path}
       whatsapp={whatsappUrl()}

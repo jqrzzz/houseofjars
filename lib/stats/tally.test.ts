@@ -14,8 +14,9 @@ describe("a request's tally", () => {
     tally.add("chat", "question");
     tally.add("check");
     tally.add("check");
+    tally.unanswered("transport");
     expect(sent).toEqual([]);
     for (const callback of finished.splice(0)) await callback();
-    expect(sent).toEqual([[{ measure: "chat" }, { measure: "question" }, { measure: "check", n: 2 }]]);
+    expect(sent).toEqual([[{ measure: "chat" }, { measure: "question" }, { measure: "check", n: 2 }, { measure: "unanswered", value: "transport" }]]);
   });
 });

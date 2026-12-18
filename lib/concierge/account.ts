@@ -4,7 +4,7 @@ import { trustedHistory } from "./history";
 import type { ConciergeRequest } from "./request";
 import { createSigner } from "./signing";
 
-const response = z.strictObject({ text: z.string().trim().min(1).max(4000), checked: z.boolean() });
+const response = z.strictObject({ text: z.string().trim().min(1).max(4000), checked: z.boolean(), needsTeam: z.boolean().optional() });
 
 // Reception confirms train options case by case. If the model makes a
 // definite claim either way, use the house-written answer for this topic.

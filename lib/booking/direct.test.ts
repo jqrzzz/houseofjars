@@ -1,7 +1,55 @@
 import { describe, expect, it } from "vitest";
-import { directLinks, directRequestSubject, directRequestText, directStayFromLink } from "./direct";
+import { policies, times } from "@/content/stay";
+import { directLinks, directRequestSubject, directRequestText, directStayFromLink, directSummary } from "./direct";
+import { directPreferences } from "./direct-preferences";
 
 const contact = { whatsapp: "https://wa.me/8562023978946", email: "house@example.com" };
+const pricing = { usd: policies.directRates.value.usd, deposit: policies.deposit.value.amount, cutoff: times.checkInUntil.value };
+
+describe("a direct stay estimate", () => {
+  it("multiplies the shared card rate by guests and nights, excluding the refundable deposit", () => {
+    const stay = { checkIn: null, nights: 3, guests: 2 };
+    expect(directSummary(stay, pricing)).toEqual({ total: 54, stay: "2 guests · 3 nights" });
+    expect(directSummary(stay, { ...pricing, usd: 10 })).toEqual({ total: 60, stay: "2 guests · 3 nights" });
+    expect(directSummary({ checkIn: null, nights: 1, guests: 1 }, pricing)).toEqual({ total: 9, stay: "1 guest · 1 night" });
+  });
+
+  it.each([
+    ["14:00", false, false],
+    ["15:00", false, false],
+    ["15:01", true, false],
+    ["21:00", true, false],
+    ["21:01", true, true],
+    ["00:30", true, true],
+  ])("shows the relevant arrival advice for %s in Vientiane", (arrival, afterHold, needsLateCheckIn) => {
+    const details = directPreferences({ arrival, lower: false, late: false }, pricing.cutoff);
+    expect(details).toMatchObject({ afterHold, needsLateCheckIn });
+    expect(details.message).toContain(`${arrival} Vientiane time`);
+    expect(details.message.includes("secure my booking")).toBe(afterHold);
+    expect(details.message.includes("late check-in")).toBe(needsLateCheckIn);
+    expect(details.message.includes("Which night")).toBe(arrival === "00:30");
+  });
+
+  it("handles an unknown arrival time, ignores malformed times and honours a specified time", () => {
+    const options = { arrival: "", lower: false, late: true };
+    expect(directPreferences(options, pricing.cutoff).message).toContain("after 21:00");
+    expect(directPreferences({ ...options, arrival: "14:30" }, pricing.cutoff).needsLateCheckIn).toBe(false);
+    expect(directPreferences({ ...options, arrival: "24:99", late: false }, pricing.cutoff).message).toBe("");
+  });
+
+  it("includes late arrival and lower pod requests in both channels without confirming a bed", () => {
+    const { message } = directPreferences({ arrival: "22:30", lower: true, late: false }, pricing.cutoff);
+    const stay = { checkIn: "2026-10-09", nights: 2, guests: 2, requests: message };
+    const links = directLinks(stay, contact);
+    for (const text of [new URL(links.whatsapp).searchParams.get("text"), new URL(links.email).searchParams.get("body")]) {
+      expect(text).toBe(directRequestText(stay));
+      expect(text).toContain("Do you have space?");
+      expect(text).toContain("22:30 Vientiane time");
+      expect(text).toContain("confirm late check-in");
+      expect(text).toContain("lower pod if available?");
+    }
+  });
+});
 
 describe("booking direct", () => {
   it("writes the stay out as a message to the team", () => {

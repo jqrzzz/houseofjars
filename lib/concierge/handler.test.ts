@@ -9,7 +9,7 @@ import { createRateLimiter } from "../rate-limit";
 import type { ChatMeasure, Tally } from "../stats/lines";
 import { createDailyBudget } from "./budget";
 import { MAX_CONVERSATION_TURNS } from "./limits";
-import { createConciergeHandler } from "./handler";
+import { createConciergeHandler, type ConciergeHandlerDeps } from "./handler";
 import { parseEvents } from "./protocol";
 import type { StreamMessages } from "./run";
 import { createSigner } from "./signing";
@@ -62,9 +62,11 @@ function handler(
   onlineBooking = false,
   availability: AvailabilityDeps = bookingPath(onlineBooking),
   tally?: () => Tally,
+  account?: ConciergeHandlerDeps["account"],
 ) {
   return createConciergeHandler({
     tally,
+    account,
     onlineBooking: () => onlineBooking,
     streamer: () => streamer,
     signer: () => (streamer ? signer : null),
@@ -409,4 +411,18 @@ describe("the house's numbers in Shadow (Insights › Website)", () => {
     expect((await handle(post({ ...body, messages: [] }))).status).toBe(400);
     expect(counted).toEqual([]);
   });
+});
+
+
+it("counts missing information once by topic, excluding routine availability checks and privacy opt-outs", async () => {
+  const gaps: string[] = [];
+  const tally = () => ({ add() {}, unanswered(topic: string) { gaps.push(topic); } });
+  const ask = (checked: boolean) => handler(null, 5, undefined, undefined, false, undefined, tally,
+    async () => ({ checked, text: "Ask reception.", sig: "sig", needsTeam: true }));
+  const question = { ...body, messages: [{ role: "user", content: "Can I park my scooter overnight?" }] };
+  await ask(false)(post(question));
+  await ask(true)(post(question));
+  await ask(false)(post(question, { dnt: "1" }));
+  await handler(null, 5, undefined, undefined, false, undefined, tally)(post(question));
+  expect(gaps).toEqual(["transport", "transport"]);
 });

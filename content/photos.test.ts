@@ -77,12 +77,12 @@ function tsxFiles(dir: string): string[] {
 }
 
 describe("real photographs", () => {
-  it("are asked for only by the home page and the booking gallery", () => {
+  it("are asked for only by the arrival guide, home page and booking gallery", () => {
     const root = process.cwd();
     const asking = ["app", "components"]
       .flatMap((dir) => tsxFiles(join(root, dir)))
       .filter((file) => /<PhotoFrame\b[^>]*\sreal(?=[\s/>=])/.test(readFileSync(file, "utf8")))
       .map((file) => relative(root, file));
-    expect(asking).toEqual(["components/book/RealPhotos.tsx", "components/home/HousePhotos.tsx"]);
+    expect(asking).toEqual(["app/arrival/page.tsx", "components/book/RealPhotos.tsx", "components/home/HousePhotos.tsx"]);
   });
 });

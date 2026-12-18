@@ -154,6 +154,11 @@ describe("the boot script", () => {
     expect(boot({ path: "/menu", motion: "still" })).toMatchObject({ splash: false, seen: true, motion: "still" });
   });
 
+  it("opens a shared arrival guide immediately so the guest can show their driver", () => {
+    expect(pages.arrival.path).toBe("/arrival");
+    expect(boot({ path: pages.arrival.path })).toMatchObject({ splash: false, seen: true, timers: [] });
+  });
+
   it("takes the splash class off after 9600 ms, once the curtain and the hero's lamps have finished", () => {
     const first = boot({});
     expect(SPLASH_MS).toBe(9600);

@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useId, useState, useSyncExternalStore } from "react";
+import { tripDestination } from "@/lib/stats/actions";
 import { houseToday, isIsoDate } from "@/lib/dates";
 import {
   MAX_TRAVELLERS,
@@ -51,6 +52,7 @@ function Request({ whatsapp, email, search }: TripRequestProps & { search: strin
   const trip: Trip = { ...tripFromLink(search), ...chosen };
   const choose = (change: Partial<Trip>) => setChosen((previous) => ({ ...previous, ...change }));
   const floor = useSyncExternalStore(subscribeNothing, houseToday, () => undefined);
+  const destination = tripDestination(trip.where);
   const links = tripLinks(trip, { whatsapp, email });
   const suggestions = TRIP_SUGGESTIONS[trip.kind];
 
@@ -134,12 +136,12 @@ function Request({ whatsapp, email, search }: TripRequestProps & { search: strin
       </figure>
 
       <div className={styles.actions}>
-        <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.primary}`}>
+        <a data-destination={destination} href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.primary}`}>
           <WhatsAppIcon />
           Send on WhatsApp
           <span className="visually-hidden"> (opens WhatsApp in a new tab)</span>
         </a>
-        <a href={links.email} className={`${buttons.button} ${buttons.secondary}`}>
+        <a data-destination={destination} href={links.email} className={`${buttons.button} ${buttons.secondary}`}>
           <MailIcon />
           Send by email
         </a>

@@ -18,12 +18,13 @@ const topics: [string, RegExp][] = [
   ["water", /drinking water|refill|water (?:bottle|dispenser)|free water|drink water/],
   ["comfort", /wi ?fi|air con|\bac\b|blanket|chilly/],
   ["cancel", /cancel|refund/],
+  ["ldif", /immigration form|ldif/],
   ["passport", /passport/],
   ["shoes", /shoe/],
   ["station", /from (?:the )?(?:vientiane )?(?:train |railway )?station|station to (?:the |your )?(?:hostel|house)|bus (?:no\.? )?28\b/],
   ["bicycles", /bicycle|rent (?:a )?bike/],
   ["train-tickets", /train|railway|rail tickets?|lcr ticket/],
-  ["bus-routes", /pakse|konglor|thakhek|4[ ,]?000 islands|hanoi|\bhue\b|da ?nang|\bvinh\b|phnom penh|siem reap/],
+  ["bus-routes", /vang vieng|bus routes?|pakse|konglor|thakhek|4[ ,]?000 islands|hanoi|\bhue\b|da ?nang|\bvinh\b|phnom penh|siem reap/],
   ["book-for-me", /bus tickets?|minivan|tours?\b/],
   ["shadow", /who (?:is shadow|are you)/],
   ["nearby", /nearby|mekong|night market/],
@@ -68,6 +69,7 @@ export function houseAnswer(question: string, site: string, online: boolean): st
       replies.push(policies.unpaidHold.value);
       continue;
     }
+    if (id === "bus-routes" && /train|railway/.test(q) && !/bus|minivan/.test(q)) continue;
     if (id === "book-for-me" && replies.includes(answer("bus-routes"))) continue;
     if (id === "train-tickets" && replies.includes(answer("station"))) continue;
     if (id === "cancel" && /deposit|towel|padlock/.test(q) && !/cancel/.test(q)) continue;
@@ -80,6 +82,9 @@ export function houseAnswer(question: string, site: string, online: boolean): st
     replies.push(answer(id));
   }
   if (replies.length) return replies.join("\n\n");
+  if (/\bsolo\b|travell?ing alone/.test(q)) return [answer("dorms"), answer("quiet")].join("\n\n");
   if (/^(hi|hello|hey|sabaidee)\b/.test(q)) return "Sabaidee! Ask me about our pods, rates, breakfast or getting here.";
-  return `I don’t have a confirmed answer for that. Please ask the team on WhatsApp at ${identity.contact.phone.value.display} or email ${identity.contact.email.value}. I can still help with check-in, rates and directions.`;
+  return unknownAnswer;
 }
+
+export const unknownAnswer = `I don’t have a confirmed answer for that. Please ask the team on WhatsApp at ${identity.contact.phone.value.display} or email ${identity.contact.email.value}. I can still help with check-in, rates and directions.`;

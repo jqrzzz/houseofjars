@@ -39,6 +39,7 @@ const ownDates: Readonly<Record<string, string>> = {
   [pages.house.path]: GUEST_INFO_UPDATED,
   [pages.rules.path]: GUEST_INFO_UPDATED,
   [pages.vientiane.path]: GUEST_INFO_UPDATED,
+  [pages.arrival.path]: GUEST_INFO_UPDATED,
   [pages.faq.path]: GUEST_INFO_UPDATED,
   [pages.about.path]: GUEST_INFO_UPDATED,
   [pages.book.path]: GUEST_INFO_UPDATED,

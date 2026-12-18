@@ -4,6 +4,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import type { SiteMark } from "@/content/reviews";
+import type { DirectPricing } from "@/lib/booking/direct";
 import { DirectRequest } from "./book/DirectRequest";
 import { WovenBand } from "./brand/WovenBand";
 import styles from "./BookingCard.module.css";
@@ -21,6 +22,7 @@ export interface BookingCardWords {
   /** Online booking is on (lib/booking/config.ts). */
   readonly online: boolean;
   readonly directPrice: string;
+  readonly pricing: DirectPricing;
   /** "Your first morning" and the rest of its sentence. */
   readonly morning: readonly [lead: string, rest: string];
   readonly bookPath: string;
@@ -35,7 +37,7 @@ export interface BookingCardWords {
  * and passes them; this side draws them, so the many pages that close with
  * the card carry its markup once (the HTML is still rendered on the server).
  */
-export function BookingCardView({ online, directPrice, morning: [lead, rest], bookPath, whatsapp, email, platforms }: BookingCardWords) {
+export function BookingCardView({ online, directPrice, pricing, morning: [lead, rest], bookPath, whatsapp, email, platforms }: BookingCardWords) {
   // "Your first morning: breakfast from 08:00.", its lead set off like a label.
   const morning = (
     <p className={styles.morning}>
@@ -98,7 +100,7 @@ export function BookingCardView({ online, directPrice, morning: [lead, rest], bo
                         {directPrice} Send your dates by WhatsApp or email. Your bed is booked once our team confirms.
                       </p>
                       {morning}
-                      <DirectRequest whatsapp={whatsapp} email={email} />
+                      <DirectRequest whatsapp={whatsapp} email={email} pricing={pricing} />
                     </div>
                   )}
                 </div>

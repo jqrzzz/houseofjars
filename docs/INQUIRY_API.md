@@ -107,6 +107,8 @@ Sending the same body again returns `200` with the same `id`.
 
 With a key of the house's (its own, or the inquiry key), the website tells Shadow how it is used: each page it shows and, on the first page of a visit, where the visit came from, its country and the kind of device; and for Shadow the concierge, each talk begun, each question, each look at free beds and each talk sent to the team. Nothing about the visitor is sent or kept: no IP address, no cookie, no identifier, nothing anyone typed. Shadow keeps only each day's totals (its `migrations/086_site_counts.sql`; the contract is in its `docs/INQUIRY_API.md`, "Website counts").
 
+Migration 136 adds three daily breakdowns. `booking_click` counts links opened for direct stay drafts (WhatsApp or email), Booking.com and Agoda. `destination` counts trip draft links by destination selected on /trips. Neither proves a sent message, a sale or a confirmed stay. `unanswered` counts only broad topics for missing facts in the account and FAQ paths. Staff confirmation of availability is expected and does not count as a missing fact. The browser can send only one of the first two, as a closed category to `/api/page-view`. The server rejects unknown labels and extra fields. No guest words or stay details go into the totals.
+
 `POST {SHADOW_API_URL}/api/public/site-counts`, `Authorization: Bearer <SHADOW_STATS_KEY or SHADOW_INQUIRY_KEY>`:
 
 ```jsonc
