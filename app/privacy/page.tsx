@@ -112,20 +112,12 @@ export default function PrivacyPage() {
 
           <h3>When you talk to Shadow</h3>
           <p>
-            The questions you type are sent to our server and to Anthropic, which writes Shadow’s replies. The website
-            does not save the conversation: it stays in your browser tab until you close it.
+            Our server sends your questions and recent conversation to Shadow Check-in and Anthropic to answer
+            using the hostel’s guest information. The website keeps your chat in your browser tab until you close it.
           </p>
-          {online ? (
-            <p>
-              If you ask Shadow about free beds, our server looks up your dates and the number of guests in the
-              house’s booking system, just as the booking form does. Nothing else goes with them, and nothing is booked.
-            </p>
-          ) : null}
           <p>
-            If you ask Shadow to pass a message to the team, he shows you exactly what would be sent: your name, how to
-            reach you, your message and, if you give them, your dates, number of guests and bed preference, plus a
-            sentence or two summing up what you asked. Nothing is sent until you tick the box and press Send. He never
-            sends the whole conversation.
+            When you ask about availability, Shadow may check your dates against the house’s booking calendar.
+            A check does not hold a bed or make a booking.
           </p>
 
           <h3>Your IP address</h3>
@@ -167,8 +159,8 @@ export default function PrivacyPage() {
       <Block id="consent" title="Your consent" tone="cream">
         <Prose>
           <p>
-            Nothing you type {online ? "into the booking forms or to Shadow" : "to Shadow"} reaches the team until you
-            tick the box to say you agree to this notice. Laos’ Law on Electronic Data Protection (No. 25/NA, 2017) asks
+            Chat questions go to the AI when you press Send. They do not create a message for reception.
+            Where a form sends details to the team, you tick the consent box before submitting it. Laos’ Law on Electronic Data Protection (No. 25/NA, 2017) asks
             for consent before personal data is collected and used, and this is how we ask for it.
           </p>
           <p>You can withdraw your consent at any time by asking us to delete your details.</p>
@@ -178,11 +170,8 @@ export default function PrivacyPage() {
       <Block id="processors" title="Who handles your data">
         <Prose>
           <p>
-            {online
-              ? "Booking requests, trip bookings and messages you send on this website"
-              : "Messages you send through Shadow"}{" "}
-            reach the team through Shadow Check-in, the system the house uses to run the front desk, which also keeps the
-            website’s daily visit counts. Shadow Check-in is hosted by Vercel and Supabase.
+            Shadow Check-in handles AI questions and the website’s daily visit counts.
+            {online ? " It also handles booking requests, trip bookings and messages sent through forms." : ""} Shadow Check-in is hosted by Vercel and Supabase.
           </p>
           {online ? (
             <p>

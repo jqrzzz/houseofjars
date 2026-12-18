@@ -25,7 +25,7 @@ describe("the privacy notice", () => {
     expect(text).not.toContain("When you send a message from the booking page");
     expect(text).not.toContain("When you request a booking");
     expect(text).not.toMatch(/booking form|the form\b/);
-    expect(text).toContain("Nothing you type to Shadow reaches the team until you tick the box");
+    expect(text).toContain("Chat questions go to the AI when you press Send");
   });
 
   it("with online booking, describes both forms, and the trips page's hand-off", () => {
@@ -33,7 +33,7 @@ describe("the privacy notice", () => {
     expect(text).toContain("When you request a booking");
     expect(text).toContain("When you send a message from the booking page");
     expect(text).toContain("When you send us a trip");
-    expect(text).toContain("Nothing you type into the booking forms or to Shadow reaches the team");
+    expect(text).toContain("you tick the consent box before submitting it");
   });
 
   it("with online booking, says what a trip booked by card sends, and that card details never touch the site", () => {
@@ -51,8 +51,12 @@ describe("the privacy notice", () => {
     expect(offline).not.toContain("by card");
   });
 
-  it("was last changed when trips by card were added", () => {
-    expect(notice(false)).toContain("Last updated 13 December 2026");
+  it("describes the Shadow account connection and calendar check", () => {
+    expect(notice(false)).toContain("Last updated 18 December 2026");
+    for (const text of [notice(false), notice(true)]) {
+      expect(text).toContain("recent conversation to Shadow Check-in and Anthropic");
+      expect(text).toContain("A check does not hold a bed or make a booking.");
+    }
   });
 
   it("names what the browser remembers, and that it stays on the device", () => {
