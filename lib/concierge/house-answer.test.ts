@@ -35,6 +35,23 @@ describe("Shadow without a model key", () => {
     expect(reply).not.toMatch(/\$8|8 USD|24.hour reception|14 pods/);
   });
 
+  it("answers train enquiries without treating reception as a question about opening hours", () => {
+    const response = houseAnswer("Can I buy my train tickets at reception?", "https://www.houseofjars.la", false);
+    expect(response).toMatch(/^Ask reception about train options/);
+    expect(response).not.toMatch(/JUU|closes at night/);
+  });
+
+  it("keeps the hold deadline when payment and booking questions are combined", () => {
+    const response = houseAnswer("Can I pay in baht or Alipay? How long is an unpaid booking held?", "https://www.houseofjars.la", false);
+    for (const detail of ["300 THB", "65 CNY", "15:00"]) expect(response).toContain(detail);
+  });
+
+  it("answers the guest’s own question without replaying the FAQ’s yes or no", () => {
+    const response = houseAnswer("Is it quiet at night?", "https://www.houseofjars.la", false);
+    expect(response).toMatch(/^Quiet hours from 22:00/);
+    expect(houseAnswer("Is it a party hostel?", "https://www.houseofjars.la", false)).toMatch(/^No\./);
+  });
+
   it("keeps airport pickup and outbound help separate", () => {
     const ask = (q: string) => houseAnswer(q, "https://www.houseofjars.la", false);
     expect(ask("How do I get from Wattay Airport?")).not.toContain("Pay the driver");
