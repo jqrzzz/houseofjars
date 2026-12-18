@@ -19,7 +19,7 @@ export function SiteFooter() {
       phone={{ display: phone.value.display, e164: phone.value.e164 }}
       email={email.value}
       whatsapp={whatsappUrl()}
-      nav={primaryNav.map((page) => ({ path: page.path, nav: page.nav }))}
+      nav={[pages.arrival, ...primaryNav].map((page) => ({ path: page.path, nav: page.nav }))}
       paths={{ guides: pages.guides.path, book: pages.book.path, privacy: pages.privacy.path }}
       bookLabel={bookingLabel()}
       elsewhere={elsewhere}

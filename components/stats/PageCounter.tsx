@@ -16,6 +16,33 @@ function cameFrom(): string | null {
   }
 }
 
+function count(report: object) {
+  fetch("/api/page-view", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(report),
+    referrerPolicy: "origin",
+    credentials: "omit",
+    keepalive: true,
+  }).catch(() => {
+    // Not counted; the visitor never notices.
+  });
+}
+
+// Count the link chosen, never its URL, message, or any form fields.
+function clicked(event: MouseEvent) {
+  const link = event.target instanceof Element ? event.target.closest("a") : null;
+  if (!link || (event.type === "auxclick" && event.button !== 1)) return;
+  const { destination, bookingAction } = link.dataset;
+  if (destination) return count({ measure: "destination", value: destination });
+  const platform = link.hostname === "www.booking.com" ? "booking" : link.hostname === "www.agoda.com" ? "agoda" : undefined;
+  if (platform || bookingAction) count({ measure: "booking_click", value: platform || bookingAction });
+}
+
+function optedOut() {
+  return navigator.doNotTrack === "1" || (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
+}
+
 /**
  * Tells the site's server that a page was seen (POST /api/page-view, which
  * adds it to the house's counts in Shadow). Nothing is stored in the browser
@@ -29,8 +56,17 @@ export function PageCounter() {
   const path = usePathname();
 
   useEffect(() => {
-    const browser = navigator as Navigator & { globalPrivacyControl?: boolean };
-    if (browser.doNotTrack === "1" || browser.globalPrivacyControl === true) return;
+    if (optedOut()) return;
+    document.addEventListener("click", clicked, true);
+    document.addEventListener("auxclick", clicked, true);
+    return () => {
+      document.removeEventListener("click", clicked, true);
+      document.removeEventListener("auxclick", clicked, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (optedOut()) return;
     // Once per page seen, however often React runs this (twice in development).
     if (path === counted) return;
     // A page reloaded, or come back to with Back, is not a new visit.
@@ -40,15 +76,7 @@ export function PageCounter() {
     const view = landing
       ? { path, landing, referrer: cameFrom(), utm_source: new URLSearchParams(window.location.search).get("utm_source") }
       : { path };
-    fetch("/api/page-view", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(view),
-      credentials: "omit",
-      keepalive: true,
-    }).catch(() => {
-      // Not counted; the visitor never notices.
-    });
+    count(view);
   }, [path]);
 
   return null;

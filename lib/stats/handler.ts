@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { json, readJsonBody, rejectCrossSite } from "../http";
 import { clientKey, type RateLimitDecision } from "../rate-limit";
+import { bookingLinks, destinations } from "./actions";
 import { pageViewLines, type CountLine } from "./lines";
 import { visitSource } from "./sources";
 import { asksNotToBeCounted, countryOf, deviceOf, isRobot, pageKey } from "./visitor";
@@ -18,6 +19,13 @@ const pageViewSchema = z.strictObject({
   /** The link's own utm_source, sent with the first page only. */
   utm_source: z.string().max(200).nullish(),
 });
+
+// The browser can report only fixed link targets. Only the concierge can count a missing answer.
+const reportSchema = z.union([
+  pageViewSchema,
+  z.strictObject({ measure: z.literal("booking_click"), value: z.enum(bookingLinks) }),
+  z.strictObject({ measure: z.literal("destination"), value: z.enum(destinations) }),
+]);
 
 export interface PageViewDeps {
   readonly siteUrl: string;
@@ -45,13 +53,17 @@ export function createPageViewHandler(deps: PageViewDeps) {
 
     const body = await readJsonBody(request, MAX_BYTES);
     if (!body.ok) return json({ error: body.status === 413 ? "payload_too_large" : "invalid_request" }, body.status);
-    const parsed = pageViewSchema.safeParse(body.value);
+    const parsed = reportSchema.safeParse(body.value);
     if (!parsed.success) return json({ error: "invalid_request" }, 400);
 
     const userAgent = request.headers.get("user-agent");
     if (isRobot(userAgent) || asksNotToBeCounted(request.headers)) return new Response(null, { status: 204 });
     if (!deps.limiter.take(clientKey(request.headers)).allowed) return json({ error: "rate_limited" }, 429);
 
+    if ("measure" in parsed.data) {
+      deps.count([parsed.data]);
+      return new Response(null, { status: 204 });
+    }
     const { path, landing, referrer, utm_source: label } = parsed.data;
     const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() || request.headers.get("host");
     const source = landing ? visitSource(referrer, label, host ? [...ownHosts, host] : ownHosts) : null;

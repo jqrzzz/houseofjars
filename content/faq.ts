@@ -20,6 +20,9 @@ export interface FaqGroup {
 
 const { mekong, nightMarket, airport } = location.nearby;
 
+/** Shared with the arrival guide, which already has the address on its driver card. */
+export const stationArrival = `A shared minivan can drop you in town, or book your own ride with ${airportTransport.value.apps}. Bus 28 goes to Morning Market Bus Station, about a 1.7 km walk from the hostel. Check fares and stops before you travel.`;
+
 export const faq: readonly FaqGroup[] = [
   {
     title: "Arriving and leaving",
@@ -246,7 +249,7 @@ export const faq: readonly FaqGroup[] = [
         id: "station",
         question: "How do I get from Vientiane’s Laos–China Railway station to the hostel?",
         answer: [
-          `A shared minivan can drop you in town, or book your own ride with ${airportTransport.value.apps}. Bus 28 goes to Morning Market Bus Station, about a 1.7 km walk from the hostel. Check fares and stops before you travel. `,
+          `${stationArrival} `,
           { text: "Our address", href: "/vientiane#airport" },
           ".",
         ],

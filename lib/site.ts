@@ -61,6 +61,14 @@ export const pages = {
       "House of Jars is in Ban Anou, central Vientiane: about 5.9 km by road from Wattay International Airport and 7 minutes’ walk from the Mekong riverside.",
     teaser: "The airport, walking distances and arriving in Laos.",
   },
+  arrival: {
+    path: "/arrival",
+    nav: "Arrival guide",
+    title: "Getting here and checking in",
+    description:
+      "Show your driver the address and entrance to House of Jars in Vientiane. Find travel options, check-in times, late arrival instructions and deposit details.",
+    teaser: "Our address for your driver, the entrance at night and everything you need for check-in.",
+  },
   faq: {
     path: "/faq",
     nav: "Questions",

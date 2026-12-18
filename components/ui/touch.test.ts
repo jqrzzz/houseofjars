@@ -60,6 +60,7 @@ describe("text links draw their thread", () => {
       createElement(BookingCardView, {
         online: false,
         directPrice: "Book direct.",
+        pricing: { usd: 9, deposit: "100,000 kip", cutoff: "21:00" },
         morning: ["Your first morning", "breakfast from 08:00."],
         bookPath: "/book",
         whatsapp: "https://wa.me/0",

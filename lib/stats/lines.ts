@@ -1,3 +1,5 @@
+import type { Topic } from "./actions";
+
 /*
  * The house's numbers in Shadow Check-in (Insights › Website): with each page
  * view, a few of the day's counts, never anything about the visitor. Shadow
@@ -7,7 +9,7 @@
  */
 
 /** Counted with a value: the page, and a visit's source, country and device. */
-export type ValueMeasure = "page" | "source" | "country" | "device";
+export type ValueMeasure = "page" | "source" | "country" | "device" | "booking_click" | "destination" | "unanswered";
 /** Counted without one: a page seen, a visit begun, and talks with Shadow on the website. */
 export type PlainMeasure = "view" | "visit" | "chat" | "question" | "check" | "handoff";
 /** What Shadow the concierge counts: a talk begun, a question, free beds looked up, a talk sent to the team. */
@@ -29,6 +31,7 @@ export interface Landing {
 /** One request's talk with Shadow, counted (lib/stats/tally.ts sends it once the response is finished). */
 export interface Tally {
   add(...measures: ChatMeasure[]): void;
+  unanswered?(topic: Topic): void;
 }
 
 /** A page seen; the first page of a visit adds the visit, its source, country and device. */

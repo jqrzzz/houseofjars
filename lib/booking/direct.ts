@@ -19,6 +19,15 @@ export interface DirectStay {
   checkIn: string | null;
   nights: number;
   guests: number;
+  /** Optional guest requests prepared by the arrival and pod controls. */
+  requests?: string;
+}
+
+/** Values passed from the server so the form doesn't ship the house content. */
+export interface DirectPricing {
+  readonly usd: number;
+  readonly deposit: string;
+  readonly cutoff: string;
 }
 
 /** Where the message goes: the house's WhatsApp link (wa.me) and email address. */
@@ -37,6 +46,15 @@ function stayOf(stay: DirectStay) {
   const guests = count(stay.guests, DIRECT_GUESTS);
   const checkIn = isIsoDate(stay.checkIn) ? stay.checkIn : null;
   return { nights, guests, checkIn, nightsText: `${nights} ${nights === 1 ? "night" : "nights"}` };
+}
+
+/** The card rate covers the stay. The refundable deposit is separate, in kip. */
+export function directSummary(stay: DirectStay, pricing: DirectPricing) {
+  const { nights, guests, nightsText } = stayOf(stay);
+  return {
+    total: pricing.usd * guests * nights,
+    stay: `${guests} ${guests === 1 ? "guest" : "guests"} · ${nightsText}`,
+  };
 }
 
 /**
@@ -61,7 +79,8 @@ export function directRequestText(stay: DirectStay): string {
   const when = checkIn
     ? `from ${formatDay(checkIn, "long")} to ${formatDay(addDays(checkIn, nights), "long")} (${nightsText})`
     : `for ${nightsText}`;
-  return `Hello House of Jars! I would like to book ${beds} ${when}. Do you have space?`;
+  const message = `Hello House of Jars! I would like to book ${beds} ${when}. Do you have space?`;
+  return stay.requests ? `${message} ${stay.requests}` : message;
 }
 
 /** The email's subject: "Booking request: Fri 9 Oct, 2 nights, 2 guests". */

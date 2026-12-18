@@ -7,10 +7,14 @@ import { sendCounts, statsConfig } from "./send";
  * finished (for the concierge's stream: once the reply has streamed). For a
  * route handler, during its request.
  */
-export function tallyAfterResponse(send: (lines: readonly CountLine[]) => Promise<void> = (lines) => sendCounts(lines, { config: statsConfig() })): Tally {
+export function tallyAfterResponse(send: (lines: readonly CountLine[]) => Promise<void> = (lines) => sendCounts(lines, { config: statsConfig() })): Required<Tally> {
   const measures: ChatMeasure[] = [];
-  after(() => send(chatLines(measures)));
+  const gaps: CountLine[] = [];
+  after(() => send([...chatLines(measures), ...gaps]));
   return {
+    unanswered(topic) {
+      gaps.push({ measure: "unanswered", value: topic });
+    },
     add(...more) {
       measures.push(...more);
     },

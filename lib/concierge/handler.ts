@@ -1,12 +1,13 @@
 import type { AvailabilityDeps } from "../booking/handler";
 import { json, readJsonBody, rejectCrossSite } from "../http";
 import { clientKey, type RateLimitDecision } from "../rate-limit";
+import { unansweredTopic } from "../stats/actions";
 import type { Tally } from "../stats/lines";
 import { asksNotToBeCounted } from "../stats/visitor";
 import { availabilityChecker, type CheckAvailability } from "./availability";
 import { worstCaseCost, type SpendBudget } from "./budget";
 import type { shadowAccount } from "./account";
-import { houseAnswer } from "./house-answer";
+import { houseAnswer, unknownAnswer } from "./house-answer";
 import { trustedHistory } from "./history";
 import { bookingPriceLine } from "./guard";
 import { bookingPageLinks } from "./knowledge";
@@ -77,7 +78,9 @@ export function createConciergeHandler(deps: ConciergeHandlerDeps) {
       tally?.add("question");
       const reply = await deps.account?.(parsed.data, request.signal);
       if (reply?.checked) tally?.add("check");
-      const text = reply?.text ?? houseAnswer(parsed.data.messages.at(-1)!.content, deps.siteUrl, deps.onlineBooking?.() ?? false);
+      const question = parsed.data.messages.at(-1)!.content;
+      const text = reply?.text ?? houseAnswer(question, deps.siteUrl, deps.onlineBooking?.() ?? false);
+      if (reply ? reply.needsTeam && !reply.checked : text === unknownAnswer) tally?.unanswered?.(unansweredTopic(question));
       return new Response(encodeEvent({ type: "text", text }) + encodeEvent({ type: "done", sig: reply?.sig }), {
         headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
       });

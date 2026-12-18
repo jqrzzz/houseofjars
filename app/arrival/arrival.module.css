@@ -1,0 +1,162 @@
+.guide {
+  max-width: calc(60rem + 2 * var(--gutter));
+  padding-block: var(--space-m) var(--space-3xl);
+}
+
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.row > p {
+  margin: 0;
+}
+
+.header h1 {
+  margin-block: var(--space-xs);
+  font-size: var(--step-4);
+}
+
+.header > p {
+  color: var(--text-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* One slip to show or screenshot, with the entrance visible beside the address where it fits. */
+.ticket {
+  margin-block: var(--space-l) var(--space-xl);
+  border: 1px solid var(--rule);
+  background: var(--paper-near);
+  box-shadow: var(--edge-x) var(--edge-y) 0 var(--paper-edge);
+}
+
+.inside,
+.destination {
+  display: grid;
+  align-items: center;
+  gap: var(--space-m);
+}
+
+.inside {
+  padding: clamp(0.875rem, 3vw, 1.75rem);
+}
+
+.inside > * {
+  min-width: 0;
+}
+
+.row h2 {
+  font-size: var(--step-1);
+}
+
+.lao {
+  font-family: var(--font-lao-stack);
+  font-size: var(--step-1);
+  line-height: 1.6;
+  color: var(--accent-text);
+}
+
+.lao strong {
+  white-space: nowrap;
+}
+
+.address {
+  display: grid;
+  justify-items: start;
+  font-style: normal;
+  font-weight: 550;
+  line-height: 1.4;
+}
+
+.address a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.actions a {
+  flex: 1 0 auto;
+  padding-inline: var(--space-xs);
+}
+
+/* The sign is a landmark, so keep the entire photograph still and in frame. */
+.inside img,
+.inside figure:hover img {
+  animation: none;
+  scale: 1;
+}
+
+.journey {
+  display: grid;
+  gap: var(--space-xl) var(--space-2xl);
+}
+
+.journey section {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-s);
+  border-top: 1px solid var(--rule-strong);
+  padding-top: var(--space-l);
+}
+
+.journey h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  font-size: var(--step-2);
+  margin-bottom: var(--space-xs);
+}
+
+.journey h2 svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  color: var(--accent-text);
+}
+
+.journey h3 {
+  font-size: var(--step-1);
+}
+
+.journey p + h3 {
+  margin-top: var(--space-xs);
+}
+
+@media (min-width: 48rem) {
+  .guide {
+    padding-top: var(--space-xl);
+  }
+
+  .inside,
+  .journey {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .inside {
+    gap: var(--space-xl);
+  }
+}
+
+@media print {
+  .actions,
+  .row button {
+    display: none;
+  }
+
+  .ticket,
+  .journey section {
+    break-inside: avoid;
+  }
+
+  .ticket {
+    box-shadow: none;
+  }
+}

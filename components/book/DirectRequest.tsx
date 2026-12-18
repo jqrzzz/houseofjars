@@ -1,8 +1,8 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useId, useState, useSyncExternalStore } from "react";
-import { DIRECT_GUESTS, DIRECT_NIGHTS, directLinks, directStayFromLink, type DirectContact, type DirectStay } from "@/lib/booking/direct";
+import { lazy, Suspense, useId, useState, useSyncExternalStore } from "react";
+import { DIRECT_GUESTS, DIRECT_NIGHTS, directLinks, directStayFromLink, directSummary, type DirectContact, type DirectPricing, type DirectStay } from "@/lib/booking/direct";
 import { stayRailForNights, type RailTimes } from "@/lib/booking/stay-rail";
 import { houseToday, isIsoDate } from "@/lib/dates";
 import buttons from "../ui/button.module.css";
@@ -14,9 +14,11 @@ import { stayToSend } from "./stay-to-send";
 const subscribeNothing = () => () => {};
 const nightOptions = Array.from({ length: DIRECT_NIGHTS }, (_, index) => index + 1);
 const guestOptions = Array.from({ length: DIRECT_GUESTS }, (_, index) => index + 1);
+const Preferences = lazy(() => import("./DirectRequestPreferences"));
 
 interface DirectRequestProps extends DirectContact {
   className?: string;
+  pricing: DirectPricing;
   /** The house's times (content/stay): with them, the stay's rail appears once a date is chosen (/book). */
   rail?: RailTimes;
 }
@@ -44,8 +46,9 @@ function LinkedRequest(props: DirectRequestProps) {
   return <Request key={search} {...props} search={search} />;
 }
 
-function Request({ whatsapp, email, className, rail, search }: DirectRequestProps & { search: string }) {
+function Request({ whatsapp, email, pricing, className, rail, search }: DirectRequestProps & { search: string }) {
   const id = useId();
+  const [opened, setOpened] = useState(false);
   // The guest's own choices go on top of the link's.
   const [chosen, setChosen] = useState<Partial<DirectStay>>({});
   const stay: DirectStay = { ...directStayFromLink(search), ...chosen };
@@ -55,6 +58,7 @@ function Request({ whatsapp, email, className, rail, search }: DirectRequestProp
   // What goes in the message: a day already gone is left out, and the warning says which day to choose from.
   const { stay: sent, warning } = stayToSend(stay, floor);
   const links = directLinks(sent, { whatsapp, email });
+  const summary = directSummary(sent, pricing);
   const shown = rail ? stayRailForNights(sent.checkIn, sent.nights, rail, { today: floor }) : null;
 
   return (
@@ -81,9 +85,7 @@ function Request({ whatsapp, email, className, rail, search }: DirectRequestProp
           <span>Nights</span>
           <select id={`${id}-nights`} value={stay.nights} onChange={(event) => choose({ nights: Number(event.target.value) })}>
             {nightOptions.map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
+              <option key={count}>{count}</option>
             ))}
           </select>
         </label>
@@ -91,26 +93,36 @@ function Request({ whatsapp, email, className, rail, search }: DirectRequestProp
           <span>Guests</span>
           <select id={`${id}-guests`} value={stay.guests} onChange={(event) => choose({ guests: Number(event.target.value) })}>
             {guestOptions.map((count) => (
-              <option key={count} value={count}>
-                {count}
-              </option>
+              <option key={count}>{count}</option>
             ))}
           </select>
         </label>
       </div>
+      <div className={styles.summary} aria-live="polite" aria-atomic="true">
+        <p><strong>Estimated US${summary.total} by card</strong> {summary.stay} · Breakfast included</p>
+        <p>Separate refundable deposit of {pricing.deposit} per guest for a towel and padlock.</p>
+      </div>
+      <details className={styles.preferences} onToggle={() => setOpened(true)}>
+        <summary>Arrival time and lower pod request (optional)</summary>
+        {opened ? (
+          <Suspense fallback="Loading…">
+            <Preferences cutoff={pricing.cutoff} onChange={(requests) => choose({ requests })} />
+          </Suspense>
+        ) : <noscript>Add your arrival time and requests in your message.</noscript>}
+      </details>
       {shown ? <MiniRail rail={shown} /> : null}
       <div className={styles.actions}>
-        <a href={links.whatsapp} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.primary}`}>
+        <a href={links.whatsapp} data-booking-action="whatsapp" target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.primary}`}>
           <WhatsAppIcon />
           Send on WhatsApp
           <span className="visually-hidden"> (opens WhatsApp in a new tab)</span>
         </a>
-        <a href={links.email} className={`${buttons.button} ${buttons.secondary}`}>
+        <a href={links.email} data-booking-action="email" className={`${buttons.button} ${buttons.secondary}`}>
           <MailIcon />
           Send by email
         </a>
       </div>
-      <p className={styles.note}>Your dates open in WhatsApp or your mail app, written out and ready to send. The team replies there.</p>
+      <p className={styles.note}>Send the request in your app and wait for reception to confirm availability.</p>
     </div>
   );
 }

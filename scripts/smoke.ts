@@ -246,7 +246,9 @@ async function visit(browser: Browser, route: Route, viewport: Viewport, scheme:
   // The home page previews three photographs from the booking gallery.
   if (route.path === "/book") check(found.realPhotos >= 9, `${label}: ${found.realPhotos} real photographs, expected the 9 of "Real photos"`);
   else if (route.path === "/") check(found.realPhotos === 3, `${label}: ${found.realPhotos} real photographs, expected 3`);
-  else check(found.realPhotos === 0, `${label}: ${found.realPhotos} real photographs on a page that should show only drawings`);
+  else if (route.path === "/arrival") {
+    check(found.realPhotos === 1 && await page.getByAltText(photos.entrance.alt, { exact: true }).count() === 1, `${label}: expected the entrance photo`);
+  } else check(found.realPhotos === 0, `${label}: ${found.realPhotos} real photographs on a page that should show only drawings`);
   if (route.status === 200) {
     const expected = trimSlash(new URL(route.path, `${siteUrl}/`).toString());
     check(found.title === route.title, `${label}: title "${found.title}", expected "${route.title}"`);

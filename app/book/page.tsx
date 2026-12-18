@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ViewTransition } from "react";
 import type { HouseNotes } from "@/components/book/BookingSteps";
 import { DirectRequest } from "@/components/book/DirectRequest";
@@ -65,6 +66,10 @@ export default function BookPage() {
         { term: "Alipay", value: rates.alipay },
       ]} />
       <Prose>
+        <p>
+          Already booked? <Link href={pages.arrival.path} transitionTypes={["nav-forward"]}>Open your arrival guide</Link>{" "}
+          for the address to show your driver, a photo of the entrance and help with late check-in.
+        </p>
         <p>{policies.unpaidHold.value}</p>
         <p>
           <strong>Check-in {times.checkIn.value}–{times.checkInUntil.value}.</strong> Arriving later? Book before{" "}
@@ -108,7 +113,13 @@ export default function BookPage() {
               {/* A booking form: Shadow's dock steps aside while it is at the bottom of the screen. */}
               <div className={styles.ticket} data-hides-launcher="">
                 <WovenBand pattern="lozenge" />
-                <DirectRequest whatsapp={whatsappUrl()} email={identity.contact.email.value} rail={rail} className={styles.request} />
+                <DirectRequest
+                  whatsapp={whatsappUrl()}
+                  email={identity.contact.email.value}
+                  rail={rail}
+                  pricing={{ usd: rates.usd, deposit: policies.deposit.value.amount, cutoff: times.checkInUntil.value }}
+                  className={styles.request}
+                />
               </div>
             </ViewTransition>
           </Block>

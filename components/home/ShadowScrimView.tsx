@@ -12,7 +12,7 @@ const questions = [
   "What time can I check in?",
   "Is breakfast included?",
   "How do I get here from the airport?",
-  "Is the house quiet at night?",
+  "Is it good for solo travellers?",
 ];
 
 /**

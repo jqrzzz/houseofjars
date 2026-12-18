@@ -186,6 +186,20 @@ describe("POST /api/page-view", () => {
       body: typeof body === "string" ? body : JSON.stringify(body),
     });
 
+  it("counts link clicks separately without accepting dates, questions, unknown labels or opted-out requests", async () => {
+    const { handle, counted } = setup();
+    for (const action of [{ measure: "booking_click", value: "email" }, { measure: "destination", value: "pakse" }]) {
+      expect((await handle(post(action))).status).toBe(204);
+      expect((await handle(post({ ...action, date: "2027-01-03" }))).status).toBe(400);
+      expect((await handle(post({ ...action, value: "guest" }))).status).toBe(400);
+      await handle(post(action, { dnt: "1" }));
+      await handle(post(action, { "sec-gpc": "1" }));
+      await handle(post(action, { "user-agent": "Googlebot" }));
+    }
+    expect((await handle(post({ measure: "unanswered", value: "food" }))).status).toBe(400);
+    expect(counted).toEqual([[{ measure: "booking_click", value: "email" }], [{ measure: "destination", value: "pakse" }]]);
+  });
+
   it("counts the first page of a visit from Google: 204", async () => {
     const { handle, counted } = setup();
     const response = await handle(post({ path: "/menu", landing: true, referrer: "https://www.google.com/", utm_source: null }));
