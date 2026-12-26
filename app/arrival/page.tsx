@@ -79,9 +79,9 @@ export default function ArrivalPage() {
           <ShareButton label="Share guide" />
         </div>
         <h1>Arriving at {identity.name.value}</h1>
-        <p>Check-in {times.checkIn.value}–{times.checkInUntil.value} · Vientiane time</p>
+        <p>Check-in {times.checkIn.value}–{times.checkInUntil.value} · Last check-in {times.checkInUntil.value} · Vientiane time</p>
         <nav aria-label="Arrival help" className={styles.shortcuts}>
-          <a href="#late">Arriving late?</a>
+          <a href="#late">Running late?</a>
           <a href="#transport">Getting here</a>
           <a href="#check-in">Check-in</a>
         </nav>
@@ -127,7 +127,7 @@ export default function ArrivalPage() {
           <p>{stationArrival}</p>
         </section>
         <section id="late">
-          <h2><HouseIcon name="front-door" /> Arriving late?</h2>
+          <h2><HouseIcon name="front-door" /> Running late?</h2>
           <p>{policies.unpaidHold.value}</p>
           <p><strong>{staff.hours.value.summary}.</strong> {staff.hours.value.late}</p>
           <p>
@@ -136,7 +136,7 @@ export default function ArrivalPage() {
           {times.quietHours && <p>Quiet hours {times.quietHours.value}. Please keep your voice down.</p>}
           <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={`${buttons.button} ${buttons.secondary} ${styles.lateContact}`} data-hides-launcher="">
             <WhatsAppIcon />
-            Send your arrival time on WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
+            Tell reception you’re delayed<span className="visually-hidden"> (opens in a new tab)</span>
           </a>
         </section>
         <section id="check-in">

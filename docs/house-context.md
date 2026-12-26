@@ -35,8 +35,8 @@ Rules here:
 In it: 1 back counter, 1 coffee machine, 1 counter, 1 set of open shelves, 1 sink, 1 track light.
 
 Rules here:
-- Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh. (At the front desk, the café counter.)
-- Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings. (Arrange your late check-in with reception before you travel.)
+- Check-in from 14:00 until 21:00. Last check-in is at 21:00. We clean and make up every bed before you arrive, and reception closes at night. (At the front desk, the café counter.)
+- Delayed past 21:00? If you’ve already booked, message reception before 21:00. There is no regular check-in after that. JUU, our night guard, can let in booked guests we’re expecting. (Arrange your late check-in with reception before you travel.)
 - Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city. (Ask at the front desk.)
 - Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities. (Shown at the front desk at check-in.)
 - A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)
@@ -203,8 +203,8 @@ Assumed:
 ## Rules about the stay
 
 - No hen or stag parties. The house is built for rest, not for parties. (About who books, not about a place.)
-- Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh. (At the front desk, the café counter.)
-- Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings. (Arrange your late check-in with reception before you travel.)
+- Check-in from 14:00 until 21:00. Last check-in is at 21:00. We clean and make up every bed before you arrive, and reception closes at night. (At the front desk, the café counter.)
+- Delayed past 21:00? If you’ve already booked, message reception before 21:00. There is no regular check-in after that. JUU, our night guard, can let in booked guests we’re expecting. (Arrange your late check-in with reception before you travel.)
 - Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city. (Ask at the front desk.)
 - Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities. (Shown at the front desk at check-in.)
 - A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded. (Paid and refunded at the front desk.)

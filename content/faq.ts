@@ -31,7 +31,7 @@ export const faq: readonly FaqGroup[] = [
         id: "check-in-times",
         question: "What time is check-in and check-out?",
         answer: [
-          `Check-in is ${times.checkIn.value}–${times.checkInUntil.value}. You can check in ${lowerFirst(times.earlyCheckIn.value)}. Arriving after ${times.checkInUntil.value}? Book before ${times.checkInUntil.value} and let us know when to expect you. Check-out is ${times.checkOutFrom.value}–${times.checkOut.value}. ${policies.earlyDeparture.value} If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.`,
+          `Check-in is ${times.checkIn.value}–${times.checkInUntil.value}. You can check in ${lowerFirst(times.earlyCheckIn.value)}. Last check-in is at ${times.checkInUntil.value}: there is no regular check-in after that. Already booked and delayed? Message reception before ${times.checkInUntil.value}. Check-out is ${times.checkOutFrom.value}–${times.checkOut.value}. ${policies.earlyDeparture.value} If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.`,
         ],
       },
       {

@@ -21,7 +21,7 @@ const byWords: readonly [RegExp, HouseIconName][] = [
   [/pack your bag|luggage/i, "luggage"],
   [/motorbike|bicycle/i, "motorbike"],
   [/check-out|leaving before/i, "check-out-time"],
-  [/check-in|arriving|reception|front desk/i, "check-in"],
+  [/check-in|arriving|delayed|reception|front desk/i, "check-in"],
   [/air-condition/i, "air-conditioning"],
   [/wi-?fi/i, "wifi"],
   [/breakfast/i, "breakfast"],

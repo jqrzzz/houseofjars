@@ -34,6 +34,7 @@ const rail: RailTimes = { checkIn: times.checkIn.value, checkOut: times.checkOut
 /** What the booking form says about arriving: the rail, and the confirmation's notes. */
 const house: HouseNotes = {
   checkInFrom: times.checkIn.value,
+  checkInUntil: times.checkInUntil.value,
   passport: passport ? `Bring your passport: ${lowerFirst(passport.value.why)}` : "",
   rail,
 };
@@ -70,12 +71,13 @@ export default function BookPage() {
       <Prose>
         <p>
           Already booked? <Link href={pages.arrival.path} transitionTypes={["nav-forward"]}>Open your arrival guide</Link>{" "}
-          for the address to show your driver, a photo of the entrance and help with late check-in.
+          for the address to show your driver, a photo of the entrance and what to do if you’re delayed.
         </p>
         <p>{policies.unpaidHold.value}</p>
         <p>
-          <strong>Check-in {times.checkIn.value}–{times.checkInUntil.value}.</strong> Arriving later? Book before{" "}
-          {times.checkInUntil.value} and tell us when to expect you. JUU, our night guard, can help you check in.
+          <strong>Check-in {times.checkIn.value}–{times.checkInUntil.value}.</strong> Last check-in is at {times.checkInUntil.value}: there is
+          no regular check-in after that. Already booked and delayed? Message reception before {times.checkInUntil.value} so JUU, our
+          night guard, can let you in.
         </p>
         <p>
           <strong>Check-out {times.checkOutFrom.value}–{times.checkOut.value}.</strong> Return {policies.deposit.value.covers} for

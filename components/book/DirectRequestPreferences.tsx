@@ -33,7 +33,7 @@ export default function DirectRequestPreferences({ cutoff, onChange }: { cutoff:
       </div>
       <div aria-live="polite">
         {afterHold && <p>We hold unpaid bookings until 15:00 on check-in day. Contact reception in advance.</p>}
-        {needsLateCheckIn && <p>Book before {cutoff} and confirm your arrival time with reception so JUU, our night guard, can help you check in.</p>}
+        {needsLateCheckIn && <p><strong>Last check-in is at {cutoff}.</strong> Please choose an earlier arrival if you can. If you can’t, wait for reception to confirm that JUU, our night guard, can let you in before you book travel.</p>}
         {overnight && <p>Check which night to book with reception if you arrive after midnight.</p>}
       </div>
     </>

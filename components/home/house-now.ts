@@ -13,13 +13,13 @@ export function houseNowLines(): Readonly<Record<VtPhase | "default", string>> {
   const checkIn = times.checkIn.value;
   const until = times.checkInUntil.value;
   const quiet = times.quietHours?.value;
-  const late = "Already booked? JUU, our night guard, can help you check in.";
+  const late = `Check-in closed at ${until}. Already booked and delayed? Message reception: JUU, our night guard, may be able to let you in.`;
   return {
     default: `Check-in ${checkIn}–${until}${quiet ? ` · quiet hours ${quiet}` : ""} (${zone}).`,
     quiet: quiet ? `Quiet hours ${quiet}. Please keep your voice down.` : late,
     morning: `Morning in Vientiane: breakfast ${breakfast.hours.value} in the café.`,
     day: `Check-in opens at ${checkIn} (Vientiane time).`,
-    arrivals: `Regular check-in ends at ${until} (Vientiane time).`,
+    arrivals: `Check-in is open. Last check-in is at ${until} (Vientiane time).`,
     late,
   };
 }

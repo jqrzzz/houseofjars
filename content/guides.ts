@@ -122,7 +122,7 @@ const fromTheAirport: Guide = {
       {
         term: "Check-in",
         value: `${times.checkIn.value} to ${times.checkInUntil.value}`,
-        note: `Early check-in: ${lowerFirst(times.earlyCheckIn.value)}.`,
+        note: `Last check-in is at ${times.checkInUntil.value}. Early check-in: ${lowerFirst(times.earlyCheckIn.value)}.`,
       },
       { term: "WhatsApp", value: phone.value.display, href: whatsappUrl() },
     ],
@@ -137,9 +137,10 @@ const fromTheAirport: Guide = {
         {
           title: "Before you fly",
           body: [
-            `If you’ll arrive after ${times.checkInUntil.value}, book before ${times.checkInUntil.value} and `,
+            `Last check-in is at ${times.checkInUntil.value}, so choose a flight that gets you here before then. If you’ve booked and are delayed, `,
             { text: "message us on WhatsApp", href: whatsappUrl() },
-            " with your arrival time. JUU, our night guard, can help you check in. Check whether you can fill in the ",
+            ` before ${times.checkInUntil.value} so JUU, our night guard, can let you in. `,
+            "Check whether you can fill in the ",
             { text: "Lao Digital Immigration Form", href: "/guides/lao-digital-immigration-form" },
             " online before you travel.",
           ],
