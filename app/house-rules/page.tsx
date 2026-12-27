@@ -74,7 +74,7 @@ const arrival: Step[] = [
           Message the team on WhatsApp
           <span className="visually-hidden"> (opens in a new tab)</span>
         </a>{" "}
-        with your arrival time if you’ll arrive after {times.checkInUntil.value}. Please book before {times.checkInUntil.value}. {airportTransport.value.arrival}{" "}
+        before {times.checkInUntil.value} if you’re delayed: last check-in is at {times.checkInUntil.value}. {airportTransport.value.arrival}{" "}
         <Link href="/guides/from-wattay-airport" transitionTypes={FORWARD}>
           From the airport, step by step
         </Link>

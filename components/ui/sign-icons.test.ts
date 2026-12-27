@@ -20,7 +20,7 @@ describe("icons for rules and amenities", () => {
     expect(icon("No drugs")).toBe("prohibited");
     expect(icon("The front door is locked")).toBe("front-door");
     expect(icon("A deposit of")).toBe("valuables");
-    expect(icon("Arriving after")).toBe("check-in");
+    expect(icon("Delayed past")).toBe("check-in");
     expect(icon("Keep your voice down")).toBe("quiet-hours");
     expect(icon("Leaving very early")).toBe("luggage");
     expect(icon("Check-in from")).toBe("check-in");

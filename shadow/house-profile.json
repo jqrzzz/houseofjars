@@ -302,7 +302,7 @@
   ],
   "facts": [
     {
-      "content": "What time is check-in and check-out? Check-in is 14:00–21:00. You can check in after 09:00 if your pod is ready. Arriving after 21:00? Book before 21:00 and let us know when to expect you. Check-out is 08:00–11:30. If you paid a deposit and need to leave before 08:00, tell reception at check-in or at least a day ahead so we can arrange your refund. If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.",
+      "content": "What time is check-in and check-out? Check-in is 14:00–21:00. You can check in after 09:00 if your pod is ready. Last check-in is at 21:00: there is no regular check-in after that. Already booked and delayed? Message reception before 21:00. Check-out is 08:00–11:30. If you paid a deposit and need to leave before 08:00, tell reception at check-in or at least a day ahead so we can arrange your refund. If your stay is paid in full and you didn’t leave a deposit, you can leave early at any time.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (check-in-times)"
@@ -362,7 +362,7 @@
       "source": "The website's FAQ (to-airport)"
     },
     {
-      "content": "Is reception open all night? No. Reception closes at night. Reservations close at 21:00. Arriving later? Book before 21:00 and let us know your arrival time. JUU, our night guard, can help with late check-in for guests who have already booked. JUU doesn’t speak English, so please arrange any details with reception before you arrive. Reception staff speak English, Lao and Thai.",
+      "content": "Is reception open all night? No. Reception closes at night. Last check-in is at 21:00. There is no regular check-in after that, so please plan to arrive earlier. Reservations close then too. If you’ve already booked and are delayed, arrange late check-in with reception before 21:00 so JUU, our night guard, can let you in. JUU doesn’t speak English, so please arrange any details with reception before you arrive. Reception staff speak English, Lao and Thai.",
       "category": "policies",
       "audience": "guests",
       "source": "The website's FAQ (reception)"
@@ -570,8 +570,8 @@
       "Leaving very early? Pack your bag on the ground floor. So the dorm can sleep on.",
       "Keep your voice down at all times. Most guests come here to sleep well.",
       "The front door is locked from 23:30 until 07:00. Back late? Knock on the glass door and the night staff will let you in. The house stays locked while guests sleep, and someone is always there to open it.",
-      "Check-in from 14:00 until 21:00. Time to clean every bed and make it up fresh.",
-      "Arriving after 21:00? Book before 21:00 and tell us your arrival time. Reservations close then. JUU, our night guard, helps with late check-in for existing bookings.",
+      "Check-in from 14:00 until 21:00. Last check-in is at 21:00. We clean and make up every bed before you arrive, and reception closes at night.",
+      "Delayed past 21:00? If you’ve already booked, message reception before 21:00. There is no regular check-in after that. JUU, our night guard, can let in booked guests we’re expecting.",
       "Early check-in is possible after 09:00 if your pod is ready. If we’re still getting your pod ready, leave your bags at the café and enjoy the city.",
       "Bring your passport to check-in. Guesthouses in Laos register foreign guests with the local authorities.",
       "A deposit of 100,000 kip per person for your padlock and towel, refunded at reception when you return them at check-out. Both are lent to you for your stay. A second towel is 15,000 kip, not refunded.",

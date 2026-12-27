@@ -420,8 +420,8 @@ Every hook stays:
   - **quiet** "Quiet hours from 22:00. Please keep your voice down."
   - **morning:** "Morning in Vientiane: breakfast 08:00–10:30 in the café."
   - **day:** "Check-in opens at 14:00 (Vientiane time)."
-  - **arrivals** "Regular check-in ends at 21:00 (Vientiane time)."
-  - **late** "Already booked? JUU, our night guard, can help you check in."
+  - **arrivals** "Check-in is open. Last check-in is at 21:00 (Vientiane time)."
+  - **late** "Check-in closed at 21:00. Already booked and delayed? Message reception: JUU, our night guard, may be able to let you in."
 
   Every time is a `content/stay` variable.
 

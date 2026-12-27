@@ -124,7 +124,7 @@ export const breakfast = {
 export const staff = {
   hours: fact({
     summary: "Reception closes at night",
-    late: `Reservations close at ${times.checkInUntil.value}. Arriving later? Book before ${times.checkInUntil.value} and let us know your arrival time. JUU, our night guard, can help with late check-in for guests who have already booked. JUU doesn’t speak English, so please arrange any details with reception before you arrive.`,
+    late: `Last check-in is at ${times.checkInUntil.value}. There is no regular check-in after that, so please plan to arrive earlier. Reservations close then too. If you’ve already booked and are delayed, arrange late check-in with reception before ${times.checkInUntil.value} so JUU, our night guard, can let you in. JUU doesn’t speak English, so please arrange any details with reception before you arrive.`,
   }, sources.team, { confirmed: true }),
   languages: fact(["English", "Lao", "Thai"] as const, sources.booking),
   replies: fact("Quick replies to messages", sources.reviews),
@@ -240,11 +240,11 @@ export const rules = {
   ],
   stay: [
     fact<HouseRule>(
-      { rule: `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}.`, why: "Time to clean every bed and make it up fresh." },
+      { rule: `Check-in from ${times.checkIn.value} until ${times.checkInUntil.value}. Last check-in is at ${times.checkInUntil.value}.`, why: "We clean and make up every bed before you arrive, and reception closes at night." },
       sources.signs,
     ),
     fact<HouseRule>(
-      { rule: `Arriving after ${times.checkInUntil.value}? Book before ${times.checkInUntil.value} and tell us your arrival time.`, why: "Reservations close then. JUU, our night guard, helps with late check-in for existing bookings." },
+      { rule: `Delayed past ${times.checkInUntil.value}? If you’ve already booked, message reception before ${times.checkInUntil.value}.`, why: "There is no regular check-in after that. JUU, our night guard, can let in booked guests we’re expecting." },
       sources.team, { confirmed: true },
     ),
     fact<HouseRule>(

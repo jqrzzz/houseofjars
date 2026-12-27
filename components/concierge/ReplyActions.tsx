@@ -19,7 +19,7 @@ export function ReplyActions({ message, onNavigate }: { message: ChatMessage; on
     || (/\b(?:availability|your dates)\b/i.test(text) && !/\b(?:trains?|tickets?|bus|tours?)\b/i.test(text));
   const arrival = /\b(?:our address|Khun Bu Lom|front door|entrance|from Wattay|arrival guide|google maps|getting here)\b/i.test(text)
     || /\b(?:late check in|night guard|check in (?:is|starts|from))\b/i.test(text);
-  const contact = /\b(?:whatsapp|wa\.me|let us know|(?:ask|message|contact|check with) (?:the |our )?(?:team|reception|us))\b/i.test(text);
+  const contact = /\b(?:whatsapp|wa\.me|let us know|arrange (?:late check in|[a-z ]*details) with reception|(?:ask|message|contact|check with) (?:the |our )?(?:team|reception|us))\b/i.test(text);
   if (!arrival && !booking && !contact) return null;
 
   return (

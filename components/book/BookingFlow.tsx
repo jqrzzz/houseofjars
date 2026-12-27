@@ -754,6 +754,7 @@ function Flow({ house }: { house: HouseNotes }) {
             details={details}
             errors={detailErrors}
             checkInFrom={house.checkInFrom}
+            checkInUntil={house.checkInUntil}
             onChange={(field, value) => setDetails((before) => ({ ...before, [field]: value }))}
             onChangeRoom={() => show("rooms")}
             onContinue={continueToReview}

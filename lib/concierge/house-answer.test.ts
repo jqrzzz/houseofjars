@@ -11,7 +11,7 @@ describe("Shadow without a model key", () => {
     ["How far is the airport?", "5.9 km (3.7 mi) by road"],
     ["What time can I check in?", "14:00"],
     ["Can I check in early?", "09:00"],
-    ["Can I arrive at 11 pm?", "Book before 21:00"],
+    ["Can I arrive at 11 pm?", "no regular check-in after that"],
     ["Can you pick me up at Wattay?", "don’t offer airport pickup"],
     ["How do I get to the airport?", "Pay the driver in cash"],
     ["What if I leave at 6 with a deposit?", "at least a day ahead"],

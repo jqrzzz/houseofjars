@@ -8,7 +8,7 @@ export const standardRows: readonly StandardRow[] = [
   {
     term: "Check-in",
     value: `${times.checkIn.value} to ${times.checkInUntil.value}`,
-    note: `Early check-in is possible ${lowerFirst(times.earlyCheckIn.value)}.`,
+    note: `Last check-in is at ${times.checkInUntil.value}. Early check-in is possible ${lowerFirst(times.earlyCheckIn.value)}.`,
   },
   {
     term: "Check-out",
@@ -18,8 +18,8 @@ export const standardRows: readonly StandardRow[] = [
   { term: "Breakfast", value: breakfast.hours.value, note: "Included in your stay, downstairs in the café." },
   {
     term: "Late arrival",
-    value: staff.hours.value.summary,
-    note: `Book before ${times.checkInUntil.value} and tell reception if you’ll be late. JUU, our night guard, can help you check in.`,
+    value: `No regular check-in after ${times.checkInUntil.value}`,
+    note: `Booked and delayed? Message reception before ${times.checkInUntil.value} so JUU, our night guard, can let you in.`,
   },
   {
     term: "Bathrooms",

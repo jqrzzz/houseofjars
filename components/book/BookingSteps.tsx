@@ -62,6 +62,7 @@ import { TiedThread } from "./TiedThread";
 /** What the form says about arriving, from the content layer (app/book/page.tsx). */
 export interface HouseNotes {
   readonly checkInFrom: string;
+  readonly checkInUntil: string;
   /** Why to bring a passport, in a sentence that says whose rule it is. */
   readonly passport: string;
   /** Check-in, check-out and breakfast times, for the stay's rail once the dates are chosen. */
@@ -491,6 +492,7 @@ export function DetailsStep({
   details,
   errors,
   checkInFrom,
+  checkInUntil,
   onChange,
   onChangeRoom,
   onContinue,
@@ -501,6 +503,7 @@ export function DetailsStep({
   details: GuestDetails;
   errors: Partial<Record<DetailsField, string>>;
   checkInFrom: string;
+  checkInUntil: string;
   onChange: <F extends DetailsField>(field: F, value: GuestDetails[F]) => void;
   onChangeRoom: () => void;
   onContinue: () => boolean;
@@ -614,7 +617,7 @@ export function DetailsStep({
         <Field label="Arrival time" optional htmlFor={fieldId("arrival_time")} error={error("arrival_time")}>
           <input {...text("arrival_time")} type="time" aria-describedby={describedBy("arrival_time", `${id}-arrival-hint`)} />
           <p className={form.hint} id={`${id}-arrival-hint`}>
-            Check-in is from {checkInFrom}.
+            Check-in is {checkInFrom}–{checkInUntil}. Last check-in is at {checkInUntil}.
           </p>
         </Field>
       </div>
@@ -624,7 +627,7 @@ export function DetailsStep({
           {...text("message")}
           rows={4}
           maxLength={MAX_MESSAGE}
-          placeholder="A late arrival, a bed preference, a question…"
+          placeholder="A delayed flight, a bed preference, a question…"
           aria-describedby={describedBy("message")}
         />
       </Field>
@@ -993,8 +996,8 @@ export function Confirmation({
           {saved.shownTotal ? ` The rate changed while you were booking: the page had shown ${saved.shownTotal}.` : ""}
         </li>
         <li>
-          Check-in is from {house.checkInFrom}
-          {saved.arrival ? `, and the team knows you plan to arrive around ${saved.arrival}` : ""}. {house.passport}
+          Check-in is {house.checkInFrom}–{house.checkInUntil}, and last check-in is at {house.checkInUntil}
+          {saved.arrival ? `. The team knows you plan to arrive around ${saved.arrival}` : ""}. {house.passport}
         </li>
         <li>To change or cancel, message the team with your reference.</li>
       </ol>
@@ -1159,8 +1162,8 @@ export function PaymentConfirmation({
             </li>
             <li>If they can’t find it, this page says so and lets you try again. Questions: message the team with your reference.</li>
             <li>
-              Check-in is from {house.checkInFrom}
-              {booking.arrival ? `, and the team knows you plan to arrive around ${booking.arrival}` : ""}. {house.passport}
+              Check-in is {house.checkInFrom}–{house.checkInUntil}, and last check-in is at {house.checkInUntil}
+              {booking.arrival ? `. The team knows you plan to arrive around ${booking.arrival}` : ""}. {house.passport}
             </li>
           </ol>
         </>
@@ -1179,8 +1182,8 @@ export function PaymentConfirmation({
                 : `You paid ${total && total === amount ? "the whole " : ""}${amount} online: nothing more to pay for your beds.`}
             </li>
             <li>
-              Check-in is from {house.checkInFrom}
-              {booking.arrival ? `, and the team knows you plan to arrive around ${booking.arrival}` : ""}. {house.passport}
+              Check-in is {house.checkInFrom}–{house.checkInUntil}, and last check-in is at {house.checkInUntil}
+              {booking.arrival ? `. The team knows you plan to arrive around ${booking.arrival}` : ""}. {house.passport}
             </li>
             <li>To change or cancel, message the team with your reference.</li>
           </ol>
